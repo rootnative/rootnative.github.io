@@ -132,6 +132,6 @@ export const LIBRARIES: Library[] = [
 export const LINKS = {
   org: 'https://github.com/rootnative',
   uiDocs: 'https://rootnative.github.io/ui/',
-  examples: 'https://github.com/rootnative/ui-example',
+  examples: 'https://github.com/raajnadar/waypoint',
   repositories: 'https://github.com/orgs/rootnative/repositories',
 }
