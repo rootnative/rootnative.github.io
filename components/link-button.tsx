@@ -9,10 +9,9 @@ interface LinkButtonProps extends ButtonProps {
 /**
  * The rel and target of an anchor that opens in a new tab.
  *
- * `<Link asChild>` hands `target` to its child as a plain prop, and
- * react-native-web drops it, so the anchor gets no target and Expo Router opens
- * the URL in the same tab. `hrefAttrs` is the prop react-native-web writes onto
- * the `<a>`. With a target set, Expo Router leaves the click to the browser.
+ * `hrefAttrs` is the prop that `@rootnative/components` documents for a new tab,
+ * and the web runtime writes it onto the `<a>`. With a target set, Expo Router
+ * leaves the click to the browser.
  */
 const NEW_TAB = { target: '_blank', rel: 'noopener' }
 

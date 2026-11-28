@@ -1,11 +1,11 @@
 import 'react-native'
 
 /**
- * Props that react-native-web writes to the DOM node and the react-native types
+ * Props that `@rootnative/web` writes to the DOM node and the react-native types
  * do not declare, because they do nothing on iOS and Android.
  *
- * Verified against the installed react-native-web, not assumed: `View` builds
- * its forward list from `forwardedProps`, and `dataSet` is in `defaultProps`.
+ * Verified against the installed `@rootnative/web`, not assumed: its `llms.txt`
+ * says that `dataSet` works and that its types do not declare it.
  *
  * `onFocus` and `onBlur` used to be declared here too. React Native 0.86 has
  * both on `ViewProps` itself, so the local copy is gone. `hrefAttrs` went the

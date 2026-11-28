@@ -36,10 +36,9 @@ function withAlpha(hex: string, alpha: number) {
 /**
  * The resting and hovered shadow of a card, one surface per platform.
  *
- * Web takes `boxShadow`, not the classic `shadow*` keys. react-native-web 0.21
- * deprecated those keys, and Reanimated does not turn their animated values into
- * CSS, so the hovered shadow stayed fully transparent on the one renderer this
- * site deploys.
+ * Web takes `boxShadow`, not the classic `shadow*` keys. On react-native-web,
+ * the first web runtime of this site, Reanimated did not turn the animated
+ * `shadow*` values into CSS, so the hovered shadow stayed fully transparent.
  *
  * Native takes the `shadow*` keys and `elevation`. **The two surfaces must not
  * meet on one config.** React Native 0.76 and later on the new architecture —
@@ -134,9 +133,8 @@ export function LibraryCard({
   // `pointerHandlers` is the bag keyed for a plain `View`
   // (`onPointerEnter` / `onPointerLeave` / `onFocus` / `onBlur`), which is what
   // this surface is: a card with no action of its own. The `Pressable` bag
-  // would cost five dead keyboard stops — react-native-web renders
-  // `tabindex="0"` on a `Pressable` even with `focusable={false}` and
-  // `accessible={false}`. Both bags hold the same callbacks by reference, so
+  // would cost five dead keyboard stops, because a `Pressable` is a focusable
+  // element by default. Both bags hold the same callbacks by reference, so
   // they cannot drift apart. New in inertia 0.0.12; this was four hand-mapped
   // props before.
   const { hovered, focused, pointerHandlers } = useGesture('hover')
