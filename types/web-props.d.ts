@@ -20,4 +20,12 @@ declare module 'react-native' {
      */
     dataSet?: Record<string, string | number | undefined>
   }
+
+  interface ImageProps {
+    /**
+     * The `loading` attribute of the `<img>`. `lazy` also stops the image
+     * preload that React adds to the server HTML.
+     */
+    loading?: 'eager' | 'lazy'
+  }
 }

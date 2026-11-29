@@ -31,8 +31,11 @@ export function ShowcaseSection() {
           <Row gap="lg" wrap justify="center">
             {SHOWCASE_APPS.slice(0, MAX_APPS).map(({ slug, name, icon }) => (
               <Column key={slug} align="center" gap="xs">
-                {/* The name below the icon is the text, so the icon has no label. */}
-                <Image source={{ uri: icon }} style={styles.icon} />
+                {/* The name below the icon is the text, so the icon has no label.
+                    The section is far below the first screen. With `lazy`, React
+                    adds no preload link for the icons, so they compete less with
+                    the JS on a slow network. */}
+                <Image source={{ uri: icon }} loading="lazy" style={styles.icon} />
                 <Typography variant="labelLarge">{name}</Typography>
               </Column>
             ))}
