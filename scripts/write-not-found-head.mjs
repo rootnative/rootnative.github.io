@@ -24,7 +24,7 @@ const file = resolve(ROOT, process.argv[2] ?? 'dist', '+not-found.html')
 // `"type": "module"`, so Node warns on the import of a `.ts` file.
 const site = defineSite({
   name: 'Root Native',
-  url: 'https://rootnative.github.io',
+  url: 'https://rootnative.org',
   locale: 'en_US',
   titleTemplate: (title) => title,
 })

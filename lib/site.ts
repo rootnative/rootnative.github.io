@@ -6,7 +6,7 @@ import { defineSite, type PageMeta } from '@rootnative/seo'
  */
 export const site = defineSite({
   name: 'Root Native',
-  url: 'https://rootnative.github.io',
+  url: 'https://rootnative.org',
   locale: 'en_US',
   titleTemplate: (title) => title,
 })

@@ -68,7 +68,7 @@ export const LIBRARIES: Library[] = [
     npmPackage: '@rootnative/components',
     meta: 'TypeScript · docs & examples available',
     githubUrl: 'https://github.com/rootnative/ui',
-    demoUrl: 'https://rootnative.github.io/ui/',
+    demoUrl: 'https://rootnative.org/ui/',
     featured: true,
     preview: 'components',
   },
@@ -82,7 +82,7 @@ export const LIBRARIES: Library[] = [
     npmPackage: '@rootnative/inertia',
     meta: 'built on react-native-reanimated',
     githubUrl: 'https://github.com/rootnative/inertia',
-    demoUrl: 'https://rootnative.github.io/inertia/',
+    demoUrl: 'https://rootnative.org/inertia/',
     featured: true,
     preview: 'motion',
   },
@@ -96,7 +96,7 @@ export const LIBRARIES: Library[] = [
     npmPackage: '@rootnative/impulse',
     meta: 'useTap, useDoubleTap, useLongPress, useDrag · powered by react-native-gesture-handler',
     githubUrl: 'https://github.com/rootnative/impulse',
-    demoUrl: 'https://rootnative.github.io/impulse/',
+    demoUrl: 'https://rootnative.org/impulse/',
   },
   {
     name: 'devhub',
@@ -108,7 +108,7 @@ export const LIBRARIES: Library[] = [
     npmPackage: '@rootnative/devhub',
     meta: 'sync, install, match · CLI and local page',
     githubUrl: 'https://github.com/rootnative/devhub',
-    demoUrl: 'https://rootnative.github.io/devhub/',
+    demoUrl: 'https://rootnative.org/devhub/',
   },
   {
     name: 'game-engine',
@@ -131,7 +131,7 @@ export const LIBRARIES: Library[] = [
 
 export const LINKS = {
   org: 'https://github.com/rootnative',
-  uiDocs: 'https://rootnative.github.io/ui/',
+  uiDocs: 'https://rootnative.org/ui/',
   examples: 'https://github.com/raajnadar/waypoint',
   repositories: 'https://github.com/orgs/rootnative/repositories',
 }

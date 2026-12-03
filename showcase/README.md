@@ -1,6 +1,6 @@
 # Add your app to the showcase
 
-The [showcase](https://rootnative.github.io/showcase) lists apps that use the Root Native
+The [showcase](https://rootnative.org/showcase) lists apps that use the Root Native
 libraries. To add your app, open a pull request that adds one file to this folder.
 
 ## Who can add an app
