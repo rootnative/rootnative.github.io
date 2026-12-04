@@ -1,14 +1,15 @@
-import { Button, Column, Grid, Row, Typography } from '@rootnative/components'
+import { Column, Grid, Typography } from '@rootnative/components'
 import { useBreakpointValue, useTheme } from '@rootnative/core'
 import { Motion, Stagger } from '@rootnative/inertia'
 import { toMetadata, type PageMeta } from '@rootnative/seo'
 import { PageHead } from '@rootnative/seo/expo-router'
 import { breadcrumbList } from '@rootnative/seo/schema'
-import { Link } from 'expo-router'
 import { StyleSheet } from 'react-native'
 
 import { Rise } from '../components/rise'
 import { AddYourAppCard, ShowcaseCard } from '../components/showcase-card'
+import { SiteFooter } from '../components/site-footer'
+import { SiteHeader } from '../components/site-header'
 import { STAGGER_INTERVAL } from '../lib/motion'
 import { SHOWCASE_APPS } from '../lib/showcase-apps'
 import { SHARE_CARD, site } from '../lib/site'
@@ -38,8 +39,8 @@ const GRID_COLUMNS = 12
 export default function ShowcaseScreen() {
   const theme = useTheme()
   const titleVariant = useBreakpointValue({
-    compact: 'headlineLarge',
-    medium: 'displaySmall',
+    compact: 'displaySmall',
+    medium: 'displayMedium',
   } as const)
   const span = useBreakpointValue({ compact: 12, expanded: 6 })
 
@@ -53,35 +54,28 @@ export default function ShowcaseScreen() {
         contentContainerStyle={styles.scroll}
       >
         <Column gap="xl" px="lg" style={styles.page}>
-          {/* The way home is a link, so it takes no fade. */}
-          <Row>
-            <Link href="/" asChild>
-              <Button variant="text" leadingIcon="arrow-left">
-                Root Native
-              </Button>
-            </Link>
-          </Row>
+          <SiteHeader />
 
-          <Column align="center" gap="md">
+          <Column gap="md">
             <Stagger interval={STAGGER_INTERVAL}>
-              <Rise style={styles.stretch} fade={false}>
+              <Rise fade={false}>
                 <Typography level={1} variant={titleVariant} style={styles.title}>
                   Built with Root Native
                 </Typography>
               </Rise>
-              <Rise style={styles.stretch} fade={false}>
+              <Rise fade={false}>
                 <Typography
-                  variant="bodyLarge"
-                  style={[styles.centered, { color: theme.colors.onSurfaceVariant }]}
+                  variant="titleLarge"
+                  style={[styles.lead, { color: theme.colors.onSurfaceVariant }]}
                 >
-                  Apps that use the Root Native libraries. The developer of each app added it with a
+                  Apps that use the Root Native projects. The developer of each app added it with a
                   pull request.
                 </Typography>
               </Rise>
             </Stagger>
           </Column>
 
-          <Grid columns={GRID_COLUMNS} gap="md">
+          <Grid columns={GRID_COLUMNS} gap="lg">
             {SHOWCASE_APPS.map((app) => (
               <Grid.Cell key={app.slug} span={span}>
                 <ShowcaseCard {...app} />
@@ -91,6 +85,8 @@ export default function ShowcaseScreen() {
               <AddYourAppCard />
             </Grid.Cell>
           </Grid>
+
+          <SiteFooter />
         </Column>
       </Motion.ScrollView>
     </>
@@ -103,21 +99,15 @@ const styles = StyleSheet.create({
   },
   page: {
     width: '100%',
-    maxWidth: 1040,
+    maxWidth: 1168,
     marginHorizontal: 'auto',
-    paddingTop: 24,
-    paddingBottom: 64,
-  },
-  // An entrance wrapper shrinks to its content under `align="center"`. A block
-  // that centres its own text needs the full width instead.
-  stretch: {
-    alignSelf: 'stretch',
+    paddingBottom: 48,
   },
   title: {
     fontWeight: '800',
-    textAlign: 'center',
+    letterSpacing: -1,
   },
-  centered: {
-    textAlign: 'center',
+  lead: {
+    maxWidth: 640,
   },
 })

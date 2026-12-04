@@ -45,3 +45,5 @@ export const MARK_IMPULSE = `${RAW}/rootnative/impulse/main/assets/brand/impulse
 export const MARK_GAME_ENGINE = `${RAW}/rootnative/game-engine/main/assets/brand/game-engine-mark.png`
 
 export const MARK_DEVHUB = `${RAW}/rootnative/devhub/main/assets/brand/devhub-mark.png`
+
+export const MARK_WEB = `${RAW}/rootnative/web/main/assets/brand/web-mark.png`

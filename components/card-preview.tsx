@@ -1,10 +1,12 @@
-import { Box, Button, Chip, Row } from '@rootnative/components'
+import { Box, Chip, Icon, Row, Typography } from '@rootnative/components'
 import { useTheme } from '@rootnative/core'
 import { Motion, Stagger } from '@rootnative/inertia'
 import { StyleSheet } from 'react-native'
 
 import { PREVIEW_INTERVAL } from '../lib/motion'
 import type { PreviewKind } from '../lib/libraries'
+import { MONO_FONT } from '../lib/typography'
+import { Button } from './button'
 
 /** Heights of the inertia preview bars, in points. */
 const BAR_HEIGHTS = [18, 30, 24, 38, 22]
@@ -18,8 +20,9 @@ interface CardPreviewProps {
 
 /**
  * The live region of a featured card. Each one runs the library it sits on
- * rather than describing it: the inertia card animates, and the ui card is
- * built from the components it ships.
+ * rather than describing it: the inertia card animates, the ui card is built
+ * from the components it ships, and the web card shows what the runtime
+ * renders.
  */
 export function CardPreview({ kind }: CardPreviewProps) {
   const theme = useTheme()
@@ -31,7 +34,13 @@ export function CardPreview({ kind }: CardPreviewProps) {
       px="lg"
       style={[styles.stage, { backgroundColor: theme.colors.surfaceContainerLow }]}
     >
-      {kind === 'motion' ? <MotionPreview /> : <ComponentsPreview />}
+      {kind === 'motion' ? (
+        <MotionPreview />
+      ) : kind === 'runtime' ? (
+        <RuntimePreview />
+      ) : (
+        <ComponentsPreview />
+      )}
     </Box>
   )
 }
@@ -85,7 +94,63 @@ function ComponentsPreview() {
   )
 }
 
+/** The elements that the web runtime renders for two React Native components. */
+const RENDERS = [
+  { from: '<View>', to: '<div>' },
+  { from: '<Text>', to: '<span>' },
+]
+
+/**
+ * What the web runtime does, as a small browser window: a React Native
+ * component goes in, and a plain DOM element comes out.
+ */
+function RuntimePreview() {
+  const theme = useTheme()
+  const code = [styles.code, { color: theme.colors.onSurface }]
+
+  return (
+    <Box style={[styles.browser, { borderColor: theme.colors.outlineVariant }]}>
+      <Row
+        gap="xs"
+        px="sm"
+        py="xs"
+        style={[styles.browserBar, { borderBottomColor: theme.colors.outlineVariant }]}
+      >
+        {[theme.colors.error, theme.colors.tertiary, theme.colors.primary].map((color) => (
+          <Box key={color} style={[styles.browserDot, { backgroundColor: color }]} />
+        ))}
+      </Row>
+      <Box px="md" py="sm" gap="xs" style={{ backgroundColor: theme.colors.surface }}>
+        {RENDERS.map(({ from, to }) => (
+          <Row key={from} align="center" gap="sm">
+            <Typography variant="labelLarge" style={code}>
+              {from}
+            </Typography>
+            <Icon source="arrow-right" size={16} color={theme.colors.primary} />
+            <Typography variant="labelLarge" style={[styles.code, { color: theme.colors.primary }]}>
+              {to}
+            </Typography>
+          </Row>
+        ))}
+      </Box>
+    </Box>
+  )
+}
+
 const styles = StyleSheet.create({
+  browser: {
+    borderWidth: 1,
+  },
+  browserBar: {
+    borderBottomWidth: 1,
+  },
+  browserDot: {
+    width: 8,
+    height: 8,
+  },
+  code: {
+    fontFamily: MONO_FONT,
+  },
   stage: {
     flex: 1,
   },

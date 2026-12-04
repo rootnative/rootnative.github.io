@@ -1,16 +1,16 @@
-import { darkTheme } from '@rootnative/core'
 import { schemeGuardCss, schemeGuardScript } from '@rootnative/core/static-export'
 import { entranceGuardCss, entranceGuardNoscriptCss } from '@rootnative/inertia/static-export'
 import { shellTags } from '@rootnative/seo/expo-router'
 import { ScrollViewStyleReset, useServerDocumentContext } from 'expo-router/html'
 import type { PropsWithChildren } from 'react'
 
-// Keep in sync with lib/theme.ts (createMaterialTheme('#60A5FA', { variant: 'vibrant' })).
-const LIGHT_BACKGROUND = '#f8f9ff'
+import { darkTheme, lightTheme } from '../lib/theme'
+
+const LIGHT_BACKGROUND = lightTheme.colors.background
 const DARK_BACKGROUND = darkTheme.colors.background
 
 /**
- * The CSS paints before any JS runs, so the light background is a literal. The
+ * The CSS paints before any JS runs, so the export writes the colour into it. The
  * dark first paint is the job of `schemeGuardCss` below: the export bakes the
  * light theme into the HTML, and the guard hides it from a dark-scheme reader
  * until `ThemeProvider` shows the final theme.
@@ -23,11 +23,12 @@ const rootCss = `
 `
 
 /**
- * The site keeps no theme mode in storage, so the guard reads the OS scheme
- * only.
+ * The guard reads the mode that the theme toggle stored, then the OS scheme.
+ * `app/_layout.tsx` gives `ThemeProvider` the storage, and both use the
+ * default key.
  */
 const schemeGuard = {
-  script: schemeGuardScript({ storageKey: null }),
+  script: schemeGuardScript(),
   css: schemeGuardCss({ background: DARK_BACKGROUND }),
 }
 

@@ -3,97 +3,31 @@ import { useTheme } from '@rootnative/core'
 import {
   Motion,
   Presence,
-  type ShadowConfig,
   useColorTransition,
   useGesture,
   useInterpolatedStyle,
   useInView,
-  useShadow,
   useTransform,
 } from '@rootnative/inertia'
-import { useMemo, useRef } from 'react'
-import { Platform, StyleSheet, type ViewInstance } from 'react-native'
+import { useRef } from 'react'
+import { StyleSheet, type ViewInstance } from 'react-native'
 
 import { statusFromVersion, type Library } from '../lib/libraries'
 import { ENTRANCE_MARKER, IN_VIEW } from '../lib/motion'
+import { MONO_FONT } from '../lib/typography'
 import { useNpmVersion } from '../lib/use-npm-version'
 import { BrandMark } from './brand-mark'
 import { CardPreview } from './card-preview'
+import { ChiselCard } from './chisel-card'
 import { LinkButton } from './link-button'
 
 /** How far a card travels on its way in, in points. */
 const REVEAL_TRAVEL = 28
 
+const MARK_SIZE = 44
+
 /** Height of a card's live preview region, in points. */
 const PREVIEW_HEIGHT = 128
-
-/** `#rrggbb` and an alpha, as the `rgba()` string `useShadow` interpolates. */
-function withAlpha(hex: string, alpha: number) {
-  const value = parseInt(hex.slice(1), 16)
-  return `rgba(${(value >> 16) & 255}, ${(value >> 8) & 255}, ${value & 255}, ${alpha})`
-}
-
-/**
- * The resting and hovered shadow of a card, one surface per platform.
- *
- * Web takes `boxShadow`, not the classic `shadow*` keys. On react-native-web,
- * the first web runtime of this site, Reanimated did not turn the animated
- * `shadow*` values into CSS, so the hovered shadow stayed fully transparent.
- *
- * Native takes the `shadow*` keys and `elevation`. **The two surfaces must not
- * meet on one config.** React Native 0.76 and later on the new architecture —
- * the default on the 0.86 pinned here — renders `boxShadow` natively as well, so
- * a config that carries both paints two shadows on one view, and whichever the
- * view resolves last wins. `@rootnative/components` `0.0.0-alpha.16` documents
- * this and exports `elevationShadowConfig`, which makes the same split from a
- * `theme.elevation.level*` token.
- *
- * **This card keeps its own values, and the helper cannot carry them.** Two
- * reasons, both measured against alpha.16 rather than assumed:
- *
- * 1. The hover lift is taller, softer and lighter than every token. `level5`,
- *    the deepest, is `offsetY: 8`, `shadowRadius: 12`, `shadowOpacity: 0.28`;
- *    this card is 12, 20 and 0.18. `level2` — the level the cleanup task named
- *    — is 2 and 4, so the swap would shorten the lift by 10 points.
- * 2. `elevationShadowConfig` emits `shadowRadius` as the CSS blur radius
- *    unchanged, and those two are not the same quantity. See the note below.
- *
- * The native blur is half the web one: `blurRadius` is a CSS blur diameter and
- * `shadowRadius` is the standard deviation behind it. The library helper makes
- * no such conversion, so a token rendered through it is tighter on web than on
- * native. Filed as R9.
- */
-function shadowPair(shadowColor: string): { rest: ShadowConfig; hover: ShadowConfig } {
-  if (Platform.OS === 'web') {
-    return {
-      rest: {
-        boxShadow: [{ offsetX: 0, offsetY: 0, blurRadius: 0, color: withAlpha(shadowColor, 0) }],
-      },
-      hover: {
-        boxShadow: [
-          { offsetX: 0, offsetY: 12, blurRadius: 20, color: withAlpha(shadowColor, 0.18) },
-        ],
-      },
-    }
-  }
-
-  return {
-    rest: {
-      shadowColor,
-      shadowOffset: { width: 0, height: 0 },
-      shadowRadius: 0,
-      shadowOpacity: 0,
-      elevation: 0,
-    },
-    hover: {
-      shadowColor,
-      shadowOffset: { width: 0, height: 12 },
-      shadowRadius: 10,
-      shadowOpacity: 0.18,
-      elevation: 8,
-    },
-  }
-}
 
 type LibraryCardProps = Library
 
@@ -106,7 +40,7 @@ export function LibraryCard({
   npmPackage,
   meta,
   githubUrl,
-  demoUrl,
+  docsUrl,
   featured,
   preview,
 }: LibraryCardProps) {
@@ -128,7 +62,7 @@ export function LibraryCard({
 
   // One gesture, four animated targets. `useGesture` exists for exactly this:
   // the `gesture` prop animates only the element that carries it, and the
-  // lift, the shadow, the border, and the mark are four different elements.
+  // lift, the side faces, the frame, and the mark are four different elements.
   //
   // `pointerHandlers` is the bag keyed for a plain `View`
   // (`onPointerEnter` / `onPointerLeave` / `onFocus` / `onBlur`), which is what
@@ -145,14 +79,12 @@ export function LibraryCard({
     'worklet'
     return Math.max(hovered.value, focused.value)
   })
-  const liftStyle = useInterpolatedStyle(active, { translateY: [0, -6], scale: [1, 1.012] })
-  const shadow = useMemo(() => shadowPair(theme.colors.shadow), [theme.colors.shadow])
-  const shadowStyle = useShadow({ from: shadow.rest, to: shadow.hover, progress: active })
-  const borderStyle = useColorTransition(
-    active,
-    [theme.colors.outlineVariant, theme.colors.primary],
-    { key: 'borderColor' },
-  )
+  const liftStyle = useInterpolatedStyle(active, { translateX: [0, -4], translateY: [0, -4] })
+  const sidesStyle = useInterpolatedStyle(active, { opacity: [0, 1] })
+  const borderStyle = useColorTransition(active, [
+    theme.colors.outlineVariant,
+    theme.colors.primary,
+  ])
   const markStyle = useInterpolatedStyle(active, { scale: [1, 1.08] })
 
   // One container role per status, most-released first.
@@ -172,8 +104,8 @@ export function LibraryCard({
     // in-view value starts at 0, which the library cannot see. It carries the
     // marker by hand. See `ENTRANCE_MARKER`.
     <Motion.View ref={cardRef} dataSet={ENTRANCE_MARKER} style={[styles.fill, revealStyle]}>
-      <Motion.View {...pointerHandlers} style={[styles.fill, liftStyle, shadowStyle]}>
-        <Card variant="outlined" style={[styles.card, borderStyle]}>
+      <Motion.View {...pointerHandlers} style={[styles.fill, liftStyle]}>
+        <ChiselCard style={styles.fill} frameStyle={borderStyle} activeSidesStyle={sidesStyle}>
           {preview ? (
             <Card.Media height={PREVIEW_HEIGHT}>
               <CardPreview kind={preview} />
@@ -181,30 +113,40 @@ export function LibraryCard({
           ) : null}
           <Column p="lg" gap="md" flex={1}>
             {/* `wrap` because a narrow card has to fit a long name beside two
-                pills. `impulse` is the case that needs it: the name plus
-                `alpha` plus `v0.0.0-alpha.0` overruns a third-width cell, and
-                the card clips its own overflow, so without this the version
-                pill is cut in half at the card edge. */}
+                pills. Without it the card clips the version pill at its edge. */}
             <Row align="center" gap="md" wrap>
               {mark ? (
                 // A brand mark carries its own colours, so it gets no themed
                 // container behind it — a tint would fight the mark's palette.
-                // 38px matches the icon badge below (22px icon + `sm` padding),
-                // so both card types keep the same title-row height.
                 <Motion.View style={markStyle}>
-                  <BrandMark uri={mark} size={38} label={`${name} logo`} />
+                  <BrandMark uri={mark} size={MARK_SIZE} label={`${name} logo`} />
                 </Motion.View>
               ) : (
                 <Box
-                  p="sm"
+                  align="center"
+                  justify="center"
                   style={[styles.iconBadge, { backgroundColor: theme.colors.primaryContainer }]}
                 >
-                  <Icon source={icon} size={22} color={theme.colors.onPrimaryContainer} />
+                  <Icon source={icon} size={24} color={theme.colors.onPrimaryContainer} />
                 </Box>
               )}
-              <Typography level={2} variant={featured ? 'headlineSmall' : 'titleLarge'}>
-                {name}
-              </Typography>
+              <Column>
+                <Typography
+                  level={3}
+                  variant={featured ? 'headlineSmall' : 'titleLarge'}
+                  style={styles.name}
+                >
+                  {name}
+                </Typography>
+                {npmPackage ? (
+                  <Typography
+                    variant="labelMedium"
+                    style={[styles.packageName, { color: theme.colors.onSurfaceVariant }]}
+                  >
+                    {npmPackage}
+                  </Typography>
+                ) : null}
+              </Column>
               {/* The pills wait for the npm registry, so they always arrive
                   after the card. `Presence` gives them an entrance instead of
                   letting them appear in one frame. */}
@@ -218,11 +160,7 @@ export function LibraryCard({
                       exit={{ opacity: 0, scale: 0.8 }}
                       transition="pill"
                     >
-                      <Box
-                        px="sm"
-                        py="xs"
-                        style={[styles.statusPill, { backgroundColor: statusColors.bg }]}
-                      >
+                      <Box px="sm" py="xs" style={{ backgroundColor: statusColors.bg }}>
                         <Typography variant="labelSmall" style={{ color: statusColors.fg }}>
                           {status}
                         </Typography>
@@ -275,9 +213,9 @@ export function LibraryCard({
             ) : null}
 
             <Row align="center" gap="sm" wrap style={styles.footer}>
-              {demoUrl ? (
-                <LinkButton href={demoUrl} variant="tonal" trailingIcon="open-in-new">
-                  Demo
+              {docsUrl ? (
+                <LinkButton href={docsUrl} variant="tonal" trailingIcon="arrow-top-right">
+                  Docs
                 </LinkButton>
               ) : null}
               <LinkButton href={githubUrl} variant="outlined" leadingIcon="github">
@@ -285,7 +223,7 @@ export function LibraryCard({
               </LinkButton>
             </Row>
           </Column>
-        </Card>
+        </ChiselCard>
       </Motion.View>
     </Motion.View>
   )
@@ -297,27 +235,24 @@ const styles = StyleSheet.create({
   fill: {
     flex: 1,
   },
-  card: {
-    flex: 1,
-    // The media region is edge to edge, so the card has to clip it to its own
-    // corner radius.
-    overflow: 'hidden',
-  },
   iconBadge: {
-    borderRadius: 12,
+    width: MARK_SIZE,
+    height: MARK_SIZE,
+  },
+  name: {
+    fontWeight: '700',
+  },
+  packageName: {
+    fontFamily: MONO_FONT,
   },
   tags: {
     marginLeft: 'auto',
   },
   versionPill: {
-    borderRadius: 999,
     borderWidth: 1,
   },
   description: {
     flexGrow: 1,
-  },
-  statusPill: {
-    borderRadius: 999,
   },
   footer: {
     marginTop: 'auto',

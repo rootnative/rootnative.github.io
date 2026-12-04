@@ -1,7 +1,8 @@
-<svg width="584" height="240" viewBox="0 0 584 240" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="impulse — declarative gesture primitives for React Native">
-  <rect x="0.5" y="0.5" width="583" height="239" rx="11.5" fill="#0e141c" stroke="#404753"/>
+<svg width="592" height="248" viewBox="0 0 592 248" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="impulse — gestures as intents for React Native">
+  <path d="M32 0H584L592 8V216L560 248H8L0 240V32Z" fill="#474747"/>
+  <path d="M32.5 0.5H583.5V207.5L551.5 239.5H0.5V32.5Z" fill="#1f1f1f" stroke="#474747"/>
 
-  <g transform="translate(24 24) scale(0.59375)">
+  <g transform="translate(24 24) scale(0.68750)">
 <g transform="translate(3.01 -3.01)">
     <g>
       <path d="M 20.01 54.03 L 44.26 29.78 L 34.22 19.74 L 9.97 43.99 Z" fill="#c9bced" />
@@ -10,21 +11,24 @@
   </g>
   </g>
 
-  <text x="78" y="50.92" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#dee2ee">impulse</text>
-  <rect x="511" y="31" width="49" height="24" rx="12" fill="#3c4665"/>
-  <text x="535.5" y="47" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" letter-spacing="0.5" fill="#dbe1ff">alpha</text>
+  <text x="84" y="44" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#e2e2e2">impulse</text>
+  <text x="84" y="62" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#c6c6c6">@rootnative/impulse</text>
+  <rect x="511" y="34" width="49" height="24" fill="#3c4665"/>
+  <text x="535.5" y="50" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" letter-spacing="0.5" fill="#dbe1ff">alpha</text>
 
-  <text font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" letter-spacing="0.25" fill="#c0c7d5">
-    <tspan x="24" y="92">Declarative gesture primitives — a gesture is written as an intent,</tspan>
-    <tspan x="24" y="112">not assembled from a builder chain.</tspan>
+  <text font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" letter-spacing="0.25" fill="#c6c6c6">
+    <tspan x="24" y="98">Gestures as intents. You write a tap, a drag or a long press,</tspan>
+    <tspan x="24" y="118">not a builder chain.</tspan>
   </text>
 
-  <text x="24" y="146" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="500" letter-spacing="0.5" fill="#c0c7d5">useTap, useDoubleTap, useLongPress, useDrag · react-native-gesture-handler</text>
+  <text x="24" y="152" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="500" letter-spacing="0.5" fill="#c6c6c6">Built on react-native-gesture-handler</text>
 
-  <rect x="24" y="176" width="91" height="40" rx="20" fill="#3c4665"/>
-  <g transform="translate(79 186) scale(0.83333)"><path d="M14 3v2h3.59L7.76 14.83l1.41 1.41L19 6.41V10h2V3h-7zm5 16H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7h-2v7z" fill="#dbe1ff"/></g>
-  <text x="40" y="201" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="500" letter-spacing="0.1" fill="#dbe1ff">Demo</text>
-  <rect x="123.5" y="176.5" width="105" height="39" rx="19.5" fill="none" stroke="#8a919f"/>
-  <g transform="translate(139 186) scale(0.83333)"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" fill="#a4c9ff"/></g>
-  <text x="167" y="201" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="500" letter-spacing="0.1" fill="#a4c9ff">GitHub</text>
+  <path d="M36 176H115L119 180V208L107 220H28L24 216V188Z" fill="#a4c9ff"/>
+  <path d="M36.5 176.5H114.5V203.5L102.5 215.5H24.5V188.5Z" fill="#004883" stroke="#a4c9ff"/>
+  <g transform="translate(79 186) scale(0.83333)"><path d="M5,17.59L15.59,7H9V5H19V15H17V8.41L6.41,19L5,17.59Z" fill="#d4e3ff"/></g>
+  <text x="40" y="201" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="500" letter-spacing="0.1" fill="#d4e3ff">Docs</text>
+  <path d="M135 176H229L233 180V208L221 220H127L123 216V188Z" fill="#a4c9ff"/>
+  <path d="M135.5 176.5H228.5V203.5L216.5 215.5H123.5V188.5Z" fill="#1f1f1f" stroke="#a4c9ff"/>
+  <g transform="translate(139 186) scale(0.83333)"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" fill="#e2e2e2"/></g>
+  <text x="167" y="201" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="500" letter-spacing="0.1" fill="#e2e2e2">GitHub</text>
 </svg>

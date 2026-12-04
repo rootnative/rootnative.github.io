@@ -1,22 +1,24 @@
-import { Box, Button, Chip, Column, Grid, Row, Typography } from '@rootnative/components'
+import { Box, Column, Grid, Row, Typography } from '@rootnative/components'
 import { useBreakpointValue, useTheme } from '@rootnative/core'
-import { Motion, Stagger, useInterpolatedStyle, useInView, useScroll } from '@rootnative/inertia'
+import { Motion, Stagger, useScroll } from '@rootnative/inertia'
 import { toMetadata, type PageMeta } from '@rootnative/seo'
 import { PageHead } from '@rootnative/seo/expo-router'
 import { organization, webSite } from '@rootnative/seo/schema'
 import { Link } from 'expo-router'
-import { useRef } from 'react'
-import { StyleSheet, Text, type ViewInstance } from 'react-native'
+import { StyleSheet, Text } from 'react-native'
 
-import { BrandMark } from '../components/brand-mark'
+import { Button } from '../components/button'
+import { HeroSlider } from '../components/hero-slider'
 import { LibraryCard } from '../components/library-card'
 import { LinkButton } from '../components/link-button'
 import { Rise } from '../components/rise'
 import { ScrollAway } from '../components/scroll-away'
+import { SectionHeading } from '../components/section-heading'
 import { ShowcaseSection } from '../components/showcase-section'
-import { MARK_ORG } from '../lib/brand-marks'
-import { LIBRARIES, LINKS } from '../lib/libraries'
-import { ENTRANCE_MARKER, IN_VIEW, STAGGER_INTERVAL } from '../lib/motion'
+import { SiteFooter } from '../components/site-footer'
+import { SiteHeader } from '../components/site-header'
+import { GROUPS, LIBRARIES, LINKS } from '../lib/libraries'
+import { STAGGER_INTERVAL } from '../lib/motion'
 import { PAGE_DESCRIPTION, PAGE_TITLE, SHARE_CARD, site } from '../lib/site'
 import { useScrollAway } from '../lib/use-scroll-away'
 
@@ -46,48 +48,40 @@ export function generateMetadata() {
   return toMetadata(site, PAGE_META)
 }
 
-/**
- * The card grid is 12 columns wide, and a card takes a span rather than a
- * share of an equal split. `ui` and `inertia` are published, documented, and
- * have a live demo, so they take half a row each; the other three take a
- * third. Five identical cards hid which libraries are ready to use.
- */
 const GRID_COLUMNS = 12
-
-/** How far the footer travels on its way in, in points. */
-const FOOTER_TRAVEL = 20
 
 /**
  * How far each hero layer drifts up as the page scrolls past it, in points.
  *
  * The four differ on purpose. A layer that drifts further leaves sooner, so
  * the block separates as it goes instead of sliding away as one slab — that
- * separation is the depth cue. The order runs top to bottom, and the amounts
- * fall, so the badge leads and the tagline trails.
+ * separation is the depth cue.
  *
- * The chips and the buttons take no drift at all. The buttons are the hero's
- * only interactive row, and a faded-but-still-clickable button is a worse
- * trade than a row that simply scrolls. The chips have no action, so they
- * render as labels and that rule does not bind them.
+ * The buttons take no drift at all. They are the hero's only interactive row,
+ * and a faded-but-still-clickable button is a worse trade than a row that
+ * simply scrolls.
  */
-const HERO_DRIFT = { badge: 88, mark: 68, title: 48, tagline: 32 }
+const HERO_DRIFT = { eyebrow: 72, title: 48, tagline: 32, slider: 24 }
 
-/** What the hero mark shrinks to as it leaves. */
-const HERO_MARK_SCALE = 0.86
+/** What the slider shrinks to as it leaves. */
+const HERO_SLIDER_SCALE = 0.94
 
 export default function HomeScreen() {
   const theme = useTheme()
-  // Rule 2 of the static-export rules. `useBreakpointValue` is hydration-safe
-  // from core 0.0.0-alpha.16: it returns the `compact` entry for as long as the
-  // client reproduces the server's markup, then the measured one on the
-  // re-render React schedules after hydration. This page carried a gate of its
-  // own for that until the upgrade.
+  // Rule 2 of the static-export rules: each value starts at its `compact`
+  // entry, so the compact layout is the first paint.
   const titleVariant = useBreakpointValue({
-    compact: 'displayMedium',
-    medium: 'displayLarge',
+    compact: 'displaySmall',
+    medium: 'displayMedium',
+    expanded: 'displayLarge',
   } as const)
-  const featuredSpan = useBreakpointValue({ compact: 12, expanded: 6 })
-  const compactSpan = useBreakpointValue({ compact: 12, medium: 6, expanded: 4 })
+  const heroSpan = useBreakpointValue({ compact: 12, expanded: 7 })
+  const sliderSpan = useBreakpointValue({ compact: 12, expanded: 5 })
+  // Three core cards in a row. The other four go two to a row: a narrower
+  // cell wraps the name, the pills and the buttons.
+  const coreSpan = useBreakpointValue({ compact: 12, expanded: 4 })
+  const moreSpan = useBreakpointValue({ compact: 12, medium: 6 })
+  const sectionGap = useBreakpointValue({ compact: 56, expanded: 96 })
 
   // The hero leaves at its own rate rather than riding the scroll, so it needs
   // the scroll position itself. Every block below it answers a yes-or-no —
@@ -98,13 +92,6 @@ export default function HomeScreen() {
   const { scrollY, onScroll } = useScroll()
   const { onLayout: onHeroLayout, progress: heroProgress } = useScrollAway(scrollY)
 
-  const footerRef = useRef<ViewInstance>(null)
-  const footerInView = useInView(footerRef, IN_VIEW)
-  const footerStyle = useInterpolatedStyle(footerInView, {
-    opacity: [0, 1],
-    translateY: [FOOTER_TRAVEL, 0],
-  })
-
   return (
     <>
       <PageHead {...PAGE_META} jsonLd={JSON_LD} />
@@ -114,157 +101,116 @@ export default function HomeScreen() {
         onScroll={onScroll}
         scrollEventThrottle={16}
       >
-        <Column gap="xl" px="lg" style={styles.page}>
-          {/* The hero is the one block that cascades on load, because it is
-              the one block a visitor already sees. Everything below it waits
-              for the scroll that brings it into view. `Stagger` gives each
-              direct child its own delay, and `Column` passes its children
-              straight through, so the `gap` still applies. */}
-          <Column align="center" gap="lg" style={styles.hero} onLayout={onHeroLayout}>
-            <Stagger interval={STAGGER_INTERVAL}>
-              <Rise>
-                <ScrollAway progress={heroProgress} drift={HERO_DRIFT.badge}>
-                  <Box
-                    px="md"
-                    py="xs"
-                    style={[
-                      styles.badge,
-                      {
-                        borderColor: theme.colors.outlineVariant,
-                        backgroundColor: theme.colors.surfaceContainerLow,
-                      },
-                    ]}
-                  >
-                    <Typography
-                      variant="labelSmall"
-                      style={[styles.badgeLabel, { color: theme.colors.onSurfaceVariant }]}
-                    >
-                      OPEN SOURCE · REACT NATIVE TOOLKIT
-                    </Typography>
-                  </Box>
-                </ScrollAway>
-              </Rise>
+        <Column px="lg" style={[styles.page, { gap: sectionGap }]}>
+          <Column gap="xl">
+            <SiteHeader />
 
-              <Rise>
-                {/* Three layers, three owners, and none of them shares a
-                    `transform` with another: `Rise` owns the way in,
-                    `ScrollAway` owns the way out, and the inner view owns the
-                    idle drift that runs for as long as the page is open. */}
+            <Grid columns={GRID_COLUMNS} gap="xl" style={styles.hero} onLayout={onHeroLayout}>
+              {/* The hero is the one block that cascades on load, because it is
+                  the one block a visitor already sees. Everything below it
+                  waits for the scroll that brings it into view. */}
+              <Grid.Cell span={heroSpan}>
+                <Column gap="lg" justify="center" flex={1}>
+                  <Stagger interval={STAGGER_INTERVAL}>
+                    <Rise>
+                      <ScrollAway progress={heroProgress} drift={HERO_DRIFT.eyebrow}>
+                        <Row align="center" gap="sm">
+                          <Box style={[styles.rule, { backgroundColor: theme.colors.primary }]} />
+                          <Typography
+                            variant="labelMedium"
+                            style={[styles.eyebrow, { color: theme.colors.primary }]}
+                          >
+                            OPEN SOURCE · MIT · TYPESCRIPT
+                          </Typography>
+                        </Row>
+                      </ScrollAway>
+                    </Rise>
+
+                    {/* `fade={false}`: the largest text of the first viewport
+                        stays visible from the first paint. */}
+                    <Rise fade={false}>
+                      <ScrollAway progress={heroProgress} drift={HERO_DRIFT.title}>
+                        <Typography level={1} variant={titleVariant} style={styles.title}>
+                          <Text style={{ color: theme.colors.onBackground }}>Strong </Text>
+                          <Text style={{ color: theme.colors.primary }}>roots</Text>
+                          <Text style={{ color: theme.colors.onBackground }}>
+                            {' '}
+                            for your React Native app.
+                          </Text>
+                        </Typography>
+                      </ScrollAway>
+                    </Rise>
+
+                    <Rise fade={false}>
+                      <ScrollAway progress={heroProgress} drift={HERO_DRIFT.tagline}>
+                        <Typography
+                          variant="titleLarge"
+                          style={[styles.tagline, { color: theme.colors.onSurfaceVariant }]}
+                        >
+                          Root Native builds the open-source layers of a React Native and Expo app:
+                          a web runtime, UI components, and animation. Adopt one at a time.
+                        </Typography>
+                      </ScrollAway>
+                    </Rise>
+
+                    <Rise>
+                      <Row gap="sm" wrap>
+                        <LinkButton
+                          href={LINKS.uiDocs}
+                          variant="filled"
+                          size="medium"
+                          trailingIcon="arrow-right"
+                        >
+                          Read the ui docs
+                        </LinkButton>
+                        {/* The showcase is also below the projects, but this
+                            row is in the first viewport. */}
+                        <Link href="/showcase" asChild>
+                          <Button variant="outlined" size="medium" leadingIcon="apps">
+                            Apps built with it
+                          </Button>
+                        </Link>
+                      </Row>
+                    </Rise>
+                  </Stagger>
+                </Column>
+              </Grid.Cell>
+
+              <Grid.Cell span={sliderSpan}>
                 <ScrollAway
                   progress={heroProgress}
-                  drift={HERO_DRIFT.mark}
-                  scaleTo={HERO_MARK_SCALE}
+                  drift={HERO_DRIFT.slider}
+                  scaleTo={HERO_SLIDER_SCALE}
                 >
-                  <Motion.View
-                    initial={{ translateY: -8 }}
-                    animate={{ translateY: 0 }}
-                    transition="float"
-                  >
-                    {/* The organisation's own mark, read from its GitHub org
-                        avatar. It is an opaque square, so unlike every library
-                        mark it takes a radius — see `BrandMark`. */}
-                    <BrandMark uri={MARK_ORG} size={72} radius={18} label="Root Native logo" />
-                  </Motion.View>
+                  <HeroSlider />
                 </ScrollAway>
-              </Rise>
-
-              <Rise style={styles.stretch} fade={false}>
-                <ScrollAway progress={heroProgress} drift={HERO_DRIFT.title} style={styles.stretch}>
-                  <Typography level={1} variant={titleVariant} style={styles.title}>
-                    <Text style={{ color: theme.colors.primary }}>Root</Text>{' '}
-                    <Text style={{ color: theme.colors.onBackground }}>Native</Text>
-                  </Typography>
-                </ScrollAway>
-              </Rise>
-
-              <Rise style={styles.stretch} fade={false}>
-                <ScrollAway
-                  progress={heroProgress}
-                  drift={HERO_DRIFT.tagline}
-                  style={styles.stretch}
-                >
-                  <Typography
-                    variant="bodyLarge"
-                    style={[styles.tagline, { color: theme.colors.onSurfaceVariant }]}
-                  >
-                    Animation, UI, gestures, and games — four small libraries you can adopt one at a
-                    time.
-                  </Typography>
-                </ScrollAway>
-              </Rise>
-
-              <Rise style={styles.stretch}>
-                <Row gap="sm" wrap justify="center">
-                  <Chip leadingIcon="language-typescript">TypeScript-first</Chip>
-                  <Chip leadingIcon="license">MIT licensed</Chip>
-                  <Chip leadingIcon="source-branch">Built in the open</Chip>
-                </Row>
-              </Rise>
-
-              <Rise style={styles.stretch}>
-                <Row gap="sm" wrap justify="center">
-                  <LinkButton href={LINKS.uiDocs} variant="filled" trailingIcon="arrow-right">
-                    Read the ui docs
-                  </LinkButton>
-                  {/* The showcase is also below the library grid, but this row
-                      is in the first viewport. */}
-                  <Link href="/showcase" asChild>
-                    <Button variant="tonal" leadingIcon="apps">
-                      Apps built with it
-                    </Button>
-                  </Link>
-                  <LinkButton href={LINKS.org} variant="tonal" leadingIcon="github">
-                    GitHub
-                  </LinkButton>
-                </Row>
-              </Rise>
-            </Stagger>
+              </Grid.Cell>
+            </Grid>
           </Column>
 
-          <Grid columns={GRID_COLUMNS} gap="md">
-            {LIBRARIES.map((library) => (
-              <Grid.Cell key={library.name} span={library.featured ? featuredSpan : compactSpan}>
-                <LibraryCard {...library} />
-              </Grid.Cell>
-            ))}
-          </Grid>
-
-          <ShowcaseSection />
-
-          {/* No `initial` here — the footer starts hidden because its in-view
-              value starts at 0, which the library cannot see. It carries the
-              marker by hand. See `ENTRANCE_MARKER`. */}
-          <Motion.View
-            ref={footerRef}
-            role="contentinfo"
-            dataSet={ENTRANCE_MARKER}
-            style={[styles.stretch, footerStyle]}
-          >
-            <Column align="center" gap="md" style={styles.footer}>
-              <Row gap="sm" wrap justify="center">
-                <LinkButton href={LINKS.uiDocs} variant="text">
-                  ui docs
-                </LinkButton>
-                <LinkButton href={LINKS.examples} variant="text">
-                  examples
-                </LinkButton>
-                {/* A page of this site, so it opens in the same tab. */}
-                <Link href="/showcase" asChild>
-                  <Button variant="text">showcase</Button>
-                </Link>
-                <LinkButton href={LINKS.repositories} variant="text">
-                  all repositories
-                </LinkButton>
-              </Row>
-              <Typography
-                variant="bodySmall"
-                style={[styles.footerNote, { color: theme.colors.onSurfaceVariant }]}
-              >
-                Early-stage and moving fast. Open an issue or star a repository — that is what sets
-                what we build next.
-              </Typography>
+          {GROUPS.map(({ group, title, description }, index) => (
+            <Column key={group} gap="xl">
+              <SectionHeading index={index + 1} title={title} description={description} />
+              <Grid columns={GRID_COLUMNS} gap="lg">
+                {LIBRARIES.filter((library) => library.group === group).map((library) => (
+                  <Grid.Cell key={library.name} span={group === 'core' ? coreSpan : moreSpan}>
+                    <LibraryCard {...library} />
+                  </Grid.Cell>
+                ))}
+              </Grid>
             </Column>
-          </Motion.View>
+          ))}
+
+          <Column gap="xl">
+            <SectionHeading
+              index={GROUPS.length + 1}
+              title="Built with Root Native"
+              description="Apps that use these projects. Add your app with a pull request."
+            />
+            <ShowcaseSection />
+          </Column>
+
+          <SiteFooter />
         </Column>
       </Motion.ScrollView>
     </>
@@ -277,36 +223,26 @@ const styles = StyleSheet.create({
   },
   page: {
     width: '100%',
-    maxWidth: 1040,
+    maxWidth: 1168,
     marginHorizontal: 'auto',
-    paddingBottom: 64,
+    paddingBottom: 48,
   },
   hero: {
-    paddingTop: 96,
+    paddingTop: 32,
   },
-  // An entrance wrapper shrinks to its content under `align="center"`. A block
-  // that centres its own text or its own row needs the full width instead.
-  stretch: {
-    alignSelf: 'stretch',
+  rule: {
+    width: 40,
+    height: 2,
   },
-  badge: {
-    borderRadius: 999,
-    borderWidth: 1,
-  },
-  badgeLabel: {
+  eyebrow: {
     letterSpacing: 2.5,
+    fontWeight: '700',
   },
   title: {
     fontWeight: '800',
-    textAlign: 'center',
+    letterSpacing: -1.5,
   },
   tagline: {
-    textAlign: 'center',
-  },
-  footer: {
-    paddingTop: 16,
-  },
-  footerNote: {
-    textAlign: 'center',
+    maxWidth: 560,
   },
 })

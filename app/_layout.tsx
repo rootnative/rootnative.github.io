@@ -20,6 +20,20 @@ import { darkTheme, lightTheme } from '../lib/theme'
 const THEMES = { light: lightTheme, dark: darkTheme }
 
 /**
+ * Where `ThemeProvider` keeps the mode that the theme toggle sets. The scheme
+ * guard in `app/+html.tsx` reads the same key before the first paint. The
+ * export server and the native apps have no `localStorage`: there the choice
+ * lasts until the page closes.
+ */
+const MODE_STORAGE =
+  typeof localStorage === 'undefined'
+    ? undefined
+    : {
+        getItem: (key: string) => localStorage.getItem(key),
+        setItem: (key: string, value: string) => localStorage.setItem(key, value),
+      }
+
+/**
  * Hands React Navigation the colours of the site theme.
  *
  * Expo Router leaves the navigator on React Navigation's `DefaultTheme`, and
@@ -53,7 +67,7 @@ function NavigationTheme({ children }: { children: ReactNode }) {
 
 export default function RootLayout() {
   return (
-    <ThemeProvider theme={THEMES} iconResolver={mdiResolver}>
+    <ThemeProvider theme={THEMES} iconResolver={mdiResolver} storage={MODE_STORAGE}>
       {/* `reducedMotion="user"` is the default. It is written out because this
           site animates on load, and a visitor who asks the OS for less motion
           must get the page with no cascade at all. */}

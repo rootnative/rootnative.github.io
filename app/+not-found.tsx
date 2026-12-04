@@ -1,11 +1,24 @@
-import { Button, Column, Typography } from '@rootnative/components'
-import { useTheme } from '@rootnative/core'
+import { Box, Column, Row, Typography } from '@rootnative/components'
+import { useBreakpointValue, useTheme } from '@rootnative/core'
+import { Motion, Stagger } from '@rootnative/inertia'
 import { PageHead } from '@rootnative/seo/expo-router'
 import { Link } from 'expo-router'
 import { StyleSheet } from 'react-native'
 
+import { Button } from '../components/button'
+import { Rise } from '../components/rise'
+import { SiteFooter } from '../components/site-footer'
+import { SiteHeader } from '../components/site-header'
+import { STAGGER_INTERVAL } from '../lib/motion'
+import { MONO_FONT } from '../lib/typography'
+
 export default function NotFoundScreen() {
   const theme = useTheme()
+  const titleVariant = useBreakpointValue({
+    compact: 'displaySmall',
+    medium: 'displayMedium',
+    expanded: 'displayLarge',
+  } as const)
 
   return (
     <>
@@ -15,37 +28,96 @@ export default function NotFoundScreen() {
           scripts/write-not-found-head.mjs writes the same head after the export. Change
           both together. */}
       <PageHead title="Page not found — Root Native" noindex />
-      <Column
-        align="center"
-        justify="center"
-        gap="md"
-        px="lg"
-        style={[styles.page, { backgroundColor: theme.colors.background }]}
+      {/* A `Motion.ScrollView`, so `useInView` in the footer can read the
+          scroll offset of the page. */}
+      <Motion.ScrollView
+        style={{ backgroundColor: theme.colors.background }}
+        contentContainerStyle={styles.scroll}
       >
-        <Typography level={1} variant="headlineMedium" style={styles.text}>
-          Page not found
-        </Typography>
-        <Typography
-          variant="bodyLarge"
-          style={[styles.text, { color: theme.colors.onSurfaceVariant }]}
-        >
-          This address has no page. The libraries and their docs start from the home page.
-        </Typography>
-        <Link href="/" replace asChild>
-          <Button variant="filled" leadingIcon="arrow-left">
-            Back to Root Native
-          </Button>
-        </Link>
-      </Column>
+        <Column gap="xl" px="lg" style={styles.page}>
+          <SiteHeader />
+
+          <Column gap="lg" justify="center" style={styles.message}>
+            <Stagger interval={STAGGER_INTERVAL}>
+              <Rise>
+                <Row align="center" gap="sm">
+                  <Box style={[styles.rule, { backgroundColor: theme.colors.primary }]} />
+                  <Typography
+                    variant="labelLarge"
+                    style={[styles.code, { color: theme.colors.primary }]}
+                  >
+                    404
+                  </Typography>
+                </Row>
+              </Rise>
+              <Rise fade={false}>
+                <Typography level={1} variant={titleVariant} style={styles.title}>
+                  Page not found
+                </Typography>
+              </Rise>
+              <Rise fade={false}>
+                <Typography
+                  variant="titleLarge"
+                  style={[styles.lead, { color: theme.colors.onSurfaceVariant }]}
+                >
+                  This address has no page. The projects and their docs start from the home page.
+                </Typography>
+              </Rise>
+              <Rise>
+                <Row gap="sm" wrap>
+                  <Link href="/" replace asChild>
+                    <Button variant="filled" size="medium" leadingIcon="arrow-left">
+                      Back to Root Native
+                    </Button>
+                  </Link>
+                  <Link href="/showcase" replace asChild>
+                    <Button variant="outlined" size="medium" leadingIcon="apps">
+                      Apps built with it
+                    </Button>
+                  </Link>
+                </Row>
+              </Rise>
+            </Stagger>
+          </Column>
+
+          <SiteFooter />
+        </Column>
+      </Motion.ScrollView>
     </>
   )
 }
 
 const styles = StyleSheet.create({
-  page: {
-    flex: 1,
+  scroll: {
+    flexGrow: 1,
   },
-  text: {
-    textAlign: 'center',
+  page: {
+    flexGrow: 1,
+    width: '100%',
+    maxWidth: 1168,
+    marginHorizontal: 'auto',
+    paddingBottom: 48,
+  },
+  // The message takes the spare height, so the footer stays at the end of a
+  // tall window.
+  message: {
+    flexGrow: 1,
+    paddingVertical: 64,
+  },
+  rule: {
+    width: 40,
+    height: 2,
+  },
+  code: {
+    fontFamily: MONO_FONT,
+    fontWeight: '700',
+    letterSpacing: 2,
+  },
+  title: {
+    fontWeight: '800',
+    letterSpacing: -1.5,
+  },
+  lead: {
+    maxWidth: 560,
   },
 })

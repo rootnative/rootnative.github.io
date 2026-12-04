@@ -1,5 +1,7 @@
-import { Button, type ButtonProps } from '@rootnative/components'
+import type { ButtonProps } from '@rootnative/components'
 import { Link } from 'expo-router'
+
+import { Button } from './button'
 
 interface LinkButtonProps extends ButtonProps {
   /** An absolute URL. Every link on this page leaves the site. */

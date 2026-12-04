@@ -1,10 +1,11 @@
-import { Box, Card, Column, Icon, Row, Typography } from '@rootnative/components'
+import { Box, Column, Icon, Row, Typography } from '@rootnative/components'
 import { useTheme, useThemeMode } from '@rootnative/core'
 import { useEffect, useState } from 'react'
 import { Image, ScrollView, StyleSheet } from 'react-native'
 
 import type { ShowcasePlatform } from '../lib/showcase'
 import { ADD_APP_URL, builtWith, type BuiltWith, type ShowcaseApp } from '../lib/showcase-apps'
+import { ChiselCard } from './chisel-card'
 import { LinkButton } from './link-button'
 import { Reveal } from './reveal'
 
@@ -110,7 +111,7 @@ export function ShowcaseCard({
 
   return (
     <Reveal style={styles.fill}>
-      <Card variant="outlined" style={[styles.card, { borderColor: theme.colors.outlineVariant }]}>
+      <ChiselCard style={styles.fill}>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -190,7 +191,7 @@ export function ShowcaseCard({
             ) : null}
           </Row>
         </Column>
-      </Card>
+      </ChiselCard>
     </Reveal>
   )
 }
@@ -201,15 +202,9 @@ export function AddYourAppCard() {
 
   return (
     <Reveal style={styles.fill}>
-      <Card
-        variant="outlined"
-        style={[styles.card, styles.addCard, { borderColor: theme.colors.outline }]}
-      >
+      <ChiselCard style={styles.fill} borderColor={theme.colors.outline}>
         <Column p="lg" gap="md" flex={1} align="center" justify="center">
-          <Box
-            p="sm"
-            style={[styles.iconBadge, { backgroundColor: theme.colors.primaryContainer }]}
-          >
+          <Box p="sm" style={{ backgroundColor: theme.colors.primaryContainer }}>
             <Icon source="plus" size={22} color={theme.colors.onPrimaryContainer} />
           </Box>
           <Typography level={2} variant="headlineSmall" style={styles.centered}>
@@ -226,7 +221,7 @@ export function AddYourAppCard() {
             Add your app
           </LinkButton>
         </Column>
-      </Card>
+      </ChiselCard>
     </Reveal>
   )
 }
@@ -236,13 +231,6 @@ const styles = StyleSheet.create({
   // pass the cell height through for cards of equal height.
   fill: {
     flex: 1,
-  },
-  card: {
-    flex: 1,
-    overflow: 'hidden',
-  },
-  addCard: {
-    borderStyle: 'dashed',
   },
   // A `ScrollView` grows and shrinks by default. The text column below has a
   // flex basis of 0, so the band took half of the spare height of the card,
@@ -274,15 +262,11 @@ const styles = StyleSheet.create({
     flexGrow: 1,
   },
   pill: {
-    borderRadius: 999,
     borderWidth: 1,
   },
   pillMark: {
     width: 16,
     height: 16,
-  },
-  iconBadge: {
-    borderRadius: 12,
   },
   centered: {
     textAlign: 'center',

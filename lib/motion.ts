@@ -6,6 +6,9 @@ import {
 } from '@rootnative/inertia'
 import { ENTRANCE_ATTRIBUTE } from '@rootnative/inertia/static-export'
 
+/** How long a slide of the hero slider stays at the front, in milliseconds. */
+export const SLIDE_DURATION = 4000
+
 /**
  * The motion vocabulary of the site. `app/_layout.tsx` registers it on a
  * `MotionConfig`, so a component writes `transition="entrance"` and never
@@ -24,6 +27,12 @@ export const TRANSITIONS = {
   },
   /** The hover lift of a card. Short, and it settles without an overshoot. */
   lift: { type: 'spring', tension: 320, friction: 26 },
+  /** The travel of a raised button onto its base, and back. Fast, with no overshoot. */
+  press: { type: 'spring', tension: 520, friction: 30 },
+  /** A slide of the hero slider, on its way to the front of the stack and away from it. */
+  slide: { type: 'spring', tension: 210, friction: 24 },
+  /** The bar that fills while a slide of the hero slider is at the front. */
+  timer: { type: 'timing', duration: SLIDE_DURATION, easing: cubicBezier('linear') },
   /** A pill that appears after the npm registry answers. */
   pill: { type: 'spring', tension: 340, friction: 18 },
   /**
@@ -116,6 +125,9 @@ declare module '@rootnative/inertia' {
   interface RegisteredTransitions {
     entrance: TransitionConfig
     lift: TransitionConfig
+    slide: TransitionConfig
+    timer: TransitionConfig
+    press: TransitionConfig
     pill: TransitionConfig
     float: TransitionConfig
     hover: TransitionConfig
