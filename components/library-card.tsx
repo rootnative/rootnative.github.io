@@ -9,7 +9,7 @@ import {
   useInView,
   useTransform,
 } from '@rootnative/inertia'
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { StyleSheet, type ViewInstance } from 'react-native'
 
 import { statusFromVersion, type Library } from '../lib/libraries'
@@ -29,6 +29,8 @@ const MARK_SIZE = 44
 /** Height of a card's live preview region, in points. */
 const PREVIEW_HEIGHT = 128
 
+const PILL_HIDDEN = { opacity: 0, scale: 0.8 }
+
 type LibraryCardProps = Library
 
 export function LibraryCard({
@@ -46,6 +48,10 @@ export function LibraryCard({
 }: LibraryCardProps) {
   const theme = useTheme()
   const { version, ready } = useNpmVersion(npmPackage)
+  // A pill that the export snapshot knows is in the first paint, and the card's
+  // own reveal is its entrance. Only a pill that arrives later animates in.
+  const [readyAtMount] = useState(ready)
+  const pillInitial = readyAtMount ? false : PILL_HIDDEN
   // Derive status from the published version, falling back to the static one.
   const status = npmPackage ? statusFromVersion(version) : fallbackStatus
 
@@ -89,8 +95,6 @@ export function LibraryCard({
   // One container role per status, most-released first.
   const statusColors = {
     stable: { bg: theme.colors.primaryContainer, fg: theme.colors.onPrimaryContainer },
-    beta: { bg: theme.colors.tertiaryContainer, fg: theme.colors.onTertiaryContainer },
-    alpha: { bg: theme.colors.secondaryContainer, fg: theme.colors.onSecondaryContainer },
     experimental: { bg: theme.colors.surfaceVariant, fg: theme.colors.onSurfaceVariant },
     'in the lab': { bg: theme.colors.surfaceVariant, fg: theme.colors.onSurfaceVariant },
   }[status]
@@ -146,17 +150,17 @@ export function LibraryCard({
                   </Typography>
                 ) : null}
               </Column>
-              {/* The pills wait for the npm registry, so they always arrive
-                  after the card. `Presence` gives them an entrance instead of
-                  letting them appear in one frame. */}
+              {/* A pill with no snapshot version waits for the npm registry.
+                  `Presence` gives it an entrance instead of letting it appear
+                  in one frame. */}
               <Row align="center" gap="sm" style={styles.tags}>
                 <Presence>
                   {ready ? (
                     <Motion.View
                       key="status"
-                      initial={{ opacity: 0, scale: 0.8 }}
+                      initial={pillInitial}
                       animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.8 }}
+                      exit={PILL_HIDDEN}
                       transition="pill"
                     >
                       <Box px="sm" py="xs" style={{ backgroundColor: statusColors.bg }}>
@@ -169,9 +173,9 @@ export function LibraryCard({
                   {ready && version ? (
                     <Motion.View
                       key="version"
-                      initial={{ opacity: 0, scale: 0.8 }}
+                      initial={pillInitial}
                       animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.8 }}
+                      exit={PILL_HIDDEN}
                       transition="pill"
                     >
                       <Box
@@ -189,7 +193,7 @@ export function LibraryCard({
                           variant="labelSmall"
                           style={{ color: theme.colors.onSurfaceVariant }}
                         >
-                          v{version}
+                          {version}
                         </Typography>
                       </Box>
                     </Motion.View>

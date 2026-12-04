@@ -15,8 +15,8 @@
 
   <text x="84" y="44" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#e2e2e2">game-engine</text>
   <text x="84" y="62" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#c6c6c6">@rootnative/game-engine</text>
-  <rect x="511" y="34" width="49" height="24" fill="#554519"/>
-  <text x="535.5" y="50" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" letter-spacing="0.5" fill="#fae0a6">alpha</text>
+  <rect x="465" y="34" width="95" height="24" fill="#474747"/>
+  <text x="512.5" y="50" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" letter-spacing="0.5" fill="#c6c6c6">experimental</text>
 
   <text font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" letter-spacing="0.25" fill="#c6c6c6">
     <tspan x="24" y="98">A 2D and 3D engine that runs inside Expo Go. No custom</tspan>

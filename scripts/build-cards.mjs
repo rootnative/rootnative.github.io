@@ -87,8 +87,6 @@ const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
 // One container role per status, from `library-card.tsx`.
 const STATUS_COLORS = {
   stable: { bg: C.primaryContainer, fg: C.onPrimaryContainer },
-  beta: { bg: C.tertiaryContainer, fg: C.onTertiaryContainer },
-  alpha: { bg: C.secondaryContainer, fg: C.onSecondaryContainer },
   experimental: { bg: C.surfaceVariant, fg: C.onSurfaceVariant },
   'in the lab': { bg: C.surfaceVariant, fg: C.onSurfaceVariant },
 }
@@ -220,14 +218,7 @@ function statusFromVersion(version) {
   if (!version) {
     return 'in the lab'
   }
-  const prerelease = version.split('-')[1]?.toLowerCase() ?? ''
-  if (prerelease.startsWith('alpha')) {
-    return 'alpha'
-  }
-  if (prerelease.startsWith('beta') || prerelease.startsWith('rc')) {
-    return 'beta'
-  }
-  return Number(version.split('.')[0]) >= 1 ? 'stable' : 'experimental'
+  return version.includes('-') ? 'experimental' : 'stable'
 }
 
 async function fetchText(url) {

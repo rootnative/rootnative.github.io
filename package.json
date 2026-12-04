@@ -8,7 +8,7 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "export:web": "expo export --platform web && node scripts/write-not-found-head.mjs && rootnative-seo dist --sitemap https://rootnative.org/sitemap.xml --sitemap https://rootnative.org/ui/sitemap.xml --sitemap https://rootnative.org/ui/demo/sitemap.xml --sitemap https://rootnative.org/inertia/sitemap.xml --sitemap https://rootnative.org/impulse/sitemap.xml && rootnative-seo audit dist",
+    "export:web": "node scripts/sync-versions.mjs && expo export --platform web && node scripts/write-not-found-head.mjs && rootnative-seo dist --sitemap https://rootnative.org/sitemap.xml --sitemap https://rootnative.org/ui/sitemap.xml --sitemap https://rootnative.org/ui/demo/sitemap.xml --sitemap https://rootnative.org/inertia/sitemap.xml --sitemap https://rootnative.org/impulse/sitemap.xml && rootnative-seo audit dist",
     "browse:web": "rootnative-seo browse dist",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",

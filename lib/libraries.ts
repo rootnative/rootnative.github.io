@@ -7,7 +7,7 @@ import {
   MARK_WEB,
 } from './brand-marks'
 
-export type LibraryStatus = 'in the lab' | 'experimental' | 'alpha' | 'beta' | 'stable'
+export type LibraryStatus = 'in the lab' | 'experimental' | 'stable'
 
 /** Which live preview a featured card shows in its media region. */
 export type PreviewKind = 'motion' | 'components' | 'runtime'
@@ -35,7 +35,7 @@ export interface Library {
   /** One short sentence for the hero slider. The card has the longer `description`. */
   tagline: string
   description: string
-  /** Fallback shown until the npm version resolves; live status is derived from that version. */
+  /** The status of a library with no `npmPackage`. A published library takes its status from its npm version. */
   status: LibraryStatus
   /** npm package whose latest published version is shown on the card. */
   npmPackage?: string
@@ -57,23 +57,15 @@ export interface Library {
 }
 
 /**
- * Maps a published npm version to a release status.
- * A prerelease tag wins (`-alpha`/`-beta`/`-rc`); otherwise 0.x is
- * experimental and >=1.0.0 is stable. `undefined` means unpublished.
+ * Maps a published npm version to a release status. A version with a
+ * prerelease tag (`0.0.0-alpha.3`) is experimental, and a version of three
+ * bare numbers (`0.0.1`) is stable. `undefined` means unpublished.
  */
 export function statusFromVersion(version: string | undefined): LibraryStatus {
   if (!version) {
     return 'in the lab'
   }
-  const prerelease = version.split('-')[1]?.toLowerCase() ?? ''
-  if (prerelease.startsWith('alpha')) {
-    return 'alpha'
-  }
-  if (prerelease.startsWith('beta') || prerelease.startsWith('rc')) {
-    return 'beta'
-  }
-  const major = Number(version.split('.')[0])
-  return major >= 1 ? 'stable' : 'experimental'
+  return version.includes('-') ? 'experimental' : 'stable'
 }
 
 export const LIBRARIES: Library[] = [
@@ -86,7 +78,7 @@ export const LIBRARIES: Library[] = [
     mark: MARK_WEB,
     description:
       'A standalone web runtime for React Native. You write react-native, and it runs in the browser as a real web app.',
-    status: 'experimental',
+    status: 'stable',
     npmPackage: '@rootnative/web',
     meta: 'In place of react-native-web',
     githubUrl: 'https://github.com/rootnative/web',
@@ -103,7 +95,7 @@ export const LIBRARIES: Library[] = [
     mark: MARK_UI,
     description:
       'Material Design 3 components that take any design system. Swap the theme, keep the API.',
-    status: 'alpha',
+    status: 'stable',
     npmPackage: '@rootnative/components',
     meta: 'Components, theme engine, icons and a CLI',
     githubUrl: 'https://github.com/rootnative/ui',
@@ -120,7 +112,7 @@ export const LIBRARIES: Library[] = [
     mark: MARK_INERTIA,
     description:
       'Animations as props. No shared values, no worklets, no useAnimatedStyle to write.',
-    status: 'alpha',
+    status: 'stable',
     npmPackage: '@rootnative/inertia',
     meta: 'Built on react-native-reanimated',
     githubUrl: 'https://github.com/rootnative/inertia',
@@ -137,7 +129,7 @@ export const LIBRARIES: Library[] = [
     mark: MARK_IMPULSE,
     description:
       'Gestures as intents. You write a tap, a drag or a long press, not a builder chain.',
-    status: 'alpha',
+    status: 'experimental',
     npmPackage: '@rootnative/impulse',
     meta: 'Built on react-native-gesture-handler',
     githubUrl: 'https://github.com/rootnative/impulse',
@@ -152,7 +144,7 @@ export const LIBRARIES: Library[] = [
     mark: MARK_DEVHUB,
     description:
       'Keep every Expo dev build on your machine. Find the one that matches your code, and launch it.',
-    status: 'alpha',
+    status: 'experimental',
     npmPackage: '@rootnative/devhub',
     meta: 'A CLI and a local page',
     githubUrl: 'https://github.com/rootnative/devhub',
@@ -166,7 +158,7 @@ export const LIBRARIES: Library[] = [
     icon: 'magnify-scan',
     description:
       'Layout checks for iOS and Android, built for AI agents. Your agent gets exact numbers, not a guess from a screenshot.',
-    status: 'alpha',
+    status: 'experimental',
     npmPackage: '@rootnative/loupe',
     meta: 'A CLI, an MCP server and a skill for your agent',
     githubUrl: 'https://github.com/rootnative/loupe',
@@ -179,7 +171,7 @@ export const LIBRARIES: Library[] = [
     icon: 'gamepad-variant-outline',
     mark: MARK_GAME_ENGINE,
     description: 'A 2D and 3D engine that runs inside Expo Go. No custom native build, no eject.',
-    status: 'alpha',
+    status: 'experimental',
     npmPackage: '@rootnative/game-engine',
     meta: 'An ECS core, a Skia renderer and a three.js renderer',
     githubUrl: 'https://github.com/rootnative/game-engine',
