@@ -1,5 +1,7 @@
 <svg width="592" height="248" viewBox="0 0 592 248" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ui — Material Design 3 components that take any design system">
-  <path d="M32 0H584L592 8V216L560 248H8L0 240V32Z" fill="#474747"/>
+  <path d="M32 0H584L592 8V216L560 248H8L0 240V32Z" fill="#717171"/>
+  <path d="M584 208L592 216L560 248L552 240Z" fill="#979797"/>
+  <path d="M584 0L592 8V216L584 208Z" fill="#bdbdbd"/>
   <path d="M32.5 0.5H583.5V207.5L551.5 239.5H0.5V32.5Z" fill="#1f1f1f" stroke="#474747"/>
 
   <g transform="translate(24 24) scale(0.68750)">
@@ -30,12 +32,16 @@
 
   <text x="24" y="160" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="500" letter-spacing="0.5" fill="#c6c6c6">Components, theme engine, icons and a CLI</text>
 
-  <path d="M36 176H115L119 180V208L107 220H28L24 216V188Z" fill="#a4c9ff"/>
-  <path d="M36.5 176.5H114.5V203.5L102.5 215.5H24.5V188.5Z" fill="#004883" stroke="#a4c9ff"/>
-  <g transform="translate(79 186) scale(0.83333)"><path d="M5,17.59L15.59,7H9V5H19V15H17V8.41L6.41,19L5,17.59Z" fill="#d4e3ff"/></g>
-  <text x="40" y="201" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="500" letter-spacing="0.1" fill="#d4e3ff">Docs</text>
-  <path d="M135 176H229L233 180V208L221 220H127L123 216V188Z" fill="#a4c9ff"/>
-  <path d="M135.5 176.5H228.5V203.5L216.5 215.5H123.5V188.5Z" fill="#1f1f1f" stroke="#a4c9ff"/>
+  <path d="M36 176H115L119 180V208L107 220H28L24 216V188Z" fill="#717171"/>
+  <path d="M115 204L119 208L107 220L103 216Z" fill="#979797"/>
+  <path d="M115 176L119 180V208L115 204Z" fill="#bdbdbd"/>
+  <path d="M36.5 176.5H114.5V203.5L102.5 215.5H24.5V188.5Z" fill="#333333" stroke="#f2f2f2"/>
+  <g transform="translate(79 186) scale(0.83333)"><path d="M5,17.59L15.59,7H9V5H19V15H17V8.41L6.41,19L5,17.59Z" fill="#f2f2f2"/></g>
+  <text x="40" y="201" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="500" letter-spacing="0.1" fill="#f2f2f2">Docs</text>
+  <path d="M135 176H229L233 180V208L221 220H127L123 216V188Z" fill="#717171"/>
+  <path d="M229 204L233 208L221 220L217 216Z" fill="#979797"/>
+  <path d="M229 176L233 180V208L229 204Z" fill="#bdbdbd"/>
+  <path d="M135.5 176.5H228.5V203.5L216.5 215.5H123.5V188.5Z" fill="#1f1f1f" stroke="#f2f2f2"/>
   <g transform="translate(139 186) scale(0.83333)"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" fill="#e2e2e2"/></g>
   <text x="167" y="201" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="500" letter-spacing="0.1" fill="#e2e2e2">GitHub</text>
 </svg>

@@ -212,7 +212,7 @@ export function LibraryCard({
               </Typography>
             ) : null}
 
-            <Row align="center" gap="sm" wrap style={styles.footer}>
+            <Row align="center" gap="md" wrap style={styles.footer}>
               {docsUrl ? (
                 <LinkButton href={docsUrl} variant="tonal" trailingIcon="arrow-top-right">
                   Docs

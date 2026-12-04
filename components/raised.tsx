@@ -3,7 +3,7 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { StyleSheet, View } from 'react-native'
 
 import { CUT } from '../lib/chisel'
-import { DEPTH } from '../lib/depth'
+import { DEPTH, HAS_DEPTH } from '../lib/depth'
 import { DepthLayer } from './depth-layer'
 
 /** The press state of a raised control, and the two handlers that set it. */
@@ -33,7 +33,7 @@ export function Raised({ color, pressed, children }: RaisedProps) {
   const travel = pressed ? DEPTH.button : 0
 
   return (
-    <View>
+    <View style={HAS_DEPTH ? styles.room : undefined}>
       {/* The sides start behind the control at rest. A pressed control moves
           away from that place, so the sides fade, or their start shows at the
           top and the left. */}
@@ -52,6 +52,14 @@ export function Raised({ color, pressed, children }: RaisedProps) {
 }
 
 const styles = StyleSheet.create({
+  /**
+   * The side faces are outside the box of the control. The margin keeps a
+   * neighbour off them, so the gap between two controls stays in view.
+   */
+  room: {
+    marginRight: DEPTH.button,
+    marginBottom: DEPTH.button,
+  },
   sides: {
     pointerEvents: 'none',
   },

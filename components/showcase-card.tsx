@@ -159,7 +159,7 @@ export function ShowcaseCard({
             ))}
           </Row>
 
-          <Row align="center" gap="sm" wrap style={styles.footer}>
+          <Row align="center" gap="md" wrap style={styles.footer}>
             {links.web ? (
               <LinkButton href={links.web} variant="tonal" trailingIcon="open-in-new">
                 Open the web app

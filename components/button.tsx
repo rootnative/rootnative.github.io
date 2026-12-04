@@ -41,11 +41,11 @@ export function Button({
       contentColor: accent.onAccent,
       side: accent.accentSide,
     },
-    tonal: { containerColor: accent.soft, contentColor: accent.onSoft, side: accent.line },
+    tonal: { containerColor: accent.soft, contentColor: accent.onSoft, side: accent.accentSide },
     outlined: {
       containerColor: colors.surface,
       contentColor: colors.onSurface,
-      side: accent.line,
+      side: accent.accentSide,
     },
   }[variant as string]
 

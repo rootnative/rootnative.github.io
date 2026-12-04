@@ -38,14 +38,29 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const ASSET_DIR = path.join(ROOT, 'assets')
 const RAW = 'https://raw.githubusercontent.com'
 
+// The dark values of `ACCENTS` in lib/theme.ts. A README is always dark art,
+// so only the dark scheme is read.
+const ACCENT = {
+  text: '#f2f2f2',
+  side: '#bdbdbd',
+  soft: '#333333',
+  onSoft: '#f2f2f2',
+  line: '#f2f2f2',
+}
+
 // The seed, the options and the dark rule of lib/theme.ts: a card is one step
-// lighter than the page. A README is always dark art, so only the dark scheme
-// is read.
-const { colors: generated } = createMaterialTheme('#60A5FA', {
+// lighter than the page, and the primary roles come from `ACCENTS`.
+const { colors: generated } = createMaterialTheme('#ffb300', {
   variant: 'vibrant',
   surfaceTone: 'neutral',
 }).darkTheme
-const C = { ...generated, surface: generated.surfaceContainer }
+const C = {
+  ...generated,
+  surface: generated.surfaceContainer,
+  primary: ACCENT.text,
+  primaryContainer: ACCENT.soft,
+  onPrimaryContainer: ACCENT.onSoft,
+}
 
 const W = 584
 const H = 240
@@ -60,12 +75,9 @@ const CUT = { button: 12, card: 32 }
 // larger than the card by the card depth.
 const DEPTH = { button: 4, card: 8 }
 
-// The dark scheme of `useAccent` in lib/accent.ts, for the two buttons.
-const ACCENT = {
-  soft: C.primaryContainer,
-  onSoft: C.onPrimaryContainer,
-  line: C.primary,
-}
+// `SHADE` in lib/depth.ts: the brightness of the face below the cut and of the
+// bottom face. The right face keeps the side colour.
+const SHADE = { cut: 0.8, bottom: 0.6 }
 
 // The site's font stack, which is what the type tokens carry.
 const FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
@@ -282,15 +294,28 @@ function textWidth(text, size, weight) {
   return text.length * size * (weight >= 500 ? 0.55 : 0.53)
 }
 
+/** A hex colour at a CSS `brightness()`: each channel times `amount`. */
+function shade(hex, amount) {
+  const channels = [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * amount))
+  return `#${channels.map((c) => c.toString(16).padStart(2, '0')).join('')}`
+}
+
 /**
- * The outline of a chiselled box and its two side faces: the box swept down
- * and to the right by `depth`. The site draws the same shape with a filter,
- * `extrusion` in lib/depth.ts.
+ * The three side faces of a chiselled box, as `sideFaces` in lib/depth.ts
+ * draws them: the outline of the box swept down and to the right by `depth`
+ * at the bottom shade, then the face below the cut, then the right face.
  */
-function sidesPath(x, y, width, height, cut, depth) {
+function sideFaces(x, y, width, height, cut, depth, color) {
   const right = x + width
   const bottom = y + height
-  return `M${x + cut} ${y}H${right}L${right + depth} ${y + depth}V${bottom - cut + depth}L${right - cut + depth} ${bottom + depth}H${x + depth}L${x} ${bottom}V${y + cut}Z`
+  const outline = `M${x + cut} ${y}H${right}L${right + depth} ${y + depth}V${bottom - cut + depth}L${right - cut + depth} ${bottom + depth}H${x + depth}L${x} ${bottom}V${y + cut}Z`
+  const cutFace = `M${right} ${bottom - cut}L${right + depth} ${bottom - cut + depth}L${right - cut + depth} ${bottom + depth}L${right - cut} ${bottom}Z`
+  const rightFace = `M${right} ${y}L${right + depth} ${y + depth}V${bottom - cut + depth}L${right} ${bottom - cut}Z`
+  return [
+    `  <path d="${outline}" fill="${shade(color, SHADE.bottom)}"/>`,
+    `  <path d="${cutFace}" fill="${shade(color, SHADE.cut)}"/>`,
+    `  <path d="${rightFace}" fill="${color}"/>`,
+  ].join('\n')
 }
 
 /** The outline of a box with the chisel cut: the top-left and bottom-right corners. */
@@ -323,7 +348,7 @@ function button(label, x, y, kind) {
   // A tonal Docs trails its icon; an outlined GitHub leads with its mark.
   const iconX = tonal ? x + width - padding - icon : x + padding
   const labelX = tonal ? x + padding : x + padding + icon + BUTTON.gap
-  const sides = `  <path d="${sidesPath(x, y, width, height, CUT.button, DEPTH.button)}" fill="${ACCENT.line}"/>`
+  const sides = sideFaces(x, y, width, height, CUT.button, DEPTH.button, ACCENT.side)
   const surface = tonal
     ? `  <path d="${chiselPath(x + 0.5, y + 0.5, width - 1, height - 1, CUT.button)}" fill="${ACCENT.soft}" stroke="${ACCENT.line}"/>`
     : `  <path d="${chiselPath(x + 0.5, y + 0.5, width - 1, height - 1, CUT.button)}" fill="${C.surface}" stroke="${ACCENT.line}"/>`
@@ -360,7 +385,7 @@ function card(spec, status, markSource) {
   buttons.push(button('GitHub', x, buttonsY, 'outlined'))
 
   return `<svg width="${W + DEPTH.card}" height="${H + DEPTH.card}" viewBox="0 0 ${W + DEPTH.card} ${H + DEPTH.card}" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${label}">
-  <path d="${sidesPath(0, 0, W, H, CUT.card, DEPTH.card)}" fill="${C.outlineVariant}"/>
+${sideFaces(0, 0, W, H, CUT.card, DEPTH.card, ACCENT.side)}
   <path d="${chiselPath(0.5, 0.5, W - 1, H - 1, CUT.card)}" fill="${C.surface}" stroke="${C.outlineVariant}"/>
 
 ${markSource ? inlineMark(markSource, id, PAD, PAD, MARK_SIZE) : iconBadge(PAD, PAD, MARK_SIZE)}

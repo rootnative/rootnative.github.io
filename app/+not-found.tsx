@@ -64,7 +64,7 @@ export default function NotFoundScreen() {
                 </Typography>
               </Rise>
               <Rise>
-                <Row gap="sm" wrap>
+                <Row gap="md" wrap>
                   <Link href="/" replace asChild>
                     <Button variant="filled" size="medium" leadingIcon="arrow-left">
                       Back to Root Native

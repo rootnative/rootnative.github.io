@@ -16,7 +16,7 @@ const SHAPE = chisel(CUT.button)
  * GitHub button beside it.
  */
 export function ThemeToggle() {
-  const { soft, onSoft, line } = useAccent()
+  const { soft, onSoft, line, accentSide } = useAccent()
   const { scheme, setMode } = useThemeMode()
   const dark = scheme === 'dark'
   const { pressed, handlers } = usePressed()
@@ -26,7 +26,7 @@ export function ThemeToggle() {
   )
 
   return (
-    <Raised color={line} pressed={pressed}>
+    <Raised color={accentSide} pressed={pressed}>
       <IconButton
         variant="outlined"
         shape="square"

@@ -4,6 +4,7 @@ import { Motion } from '@rootnative/inertia'
 import type { ComponentProps, ReactNode } from 'react'
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native'
 
+import { useAccent } from '../lib/accent'
 import { chisel, CUT, innerCut } from '../lib/chisel'
 import { DEPTH } from '../lib/depth'
 import { DepthLayer } from './depth-layer'
@@ -17,7 +18,7 @@ type AnimatedStyle = ComponentProps<typeof Motion.View>['style']
 
 interface ChiselCardProps {
   children: ReactNode
-  /** The colour of the border and of the side faces. The default is `outlineVariant`. */
+  /** The colour of the border. The default is `outlineVariant`. The side faces take `accentSide`. */
   borderColor?: string
   /** Where the card sits in its parent, for example `flex: 1`. */
   style?: StyleProp<ViewStyle>
@@ -50,11 +51,12 @@ export function ChiselCard({
   activeSidesStyle,
 }: ChiselCardProps) {
   const theme = useTheme()
+  const { accentSide } = useAccent()
   const color = borderColor ?? theme.colors.outlineVariant
 
   return (
     <View style={style}>
-      <DepthLayer cut={CUT.card} depth={DEPTH.card} color={color} />
+      <DepthLayer cut={CUT.card} depth={DEPTH.card} color={accentSide} />
       {activeSidesStyle ? (
         <DepthLayer
           cut={CUT.card}

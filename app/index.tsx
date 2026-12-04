@@ -154,7 +154,7 @@ export default function HomeScreen() {
                     </Rise>
 
                     <Rise>
-                      <Row gap="sm" wrap>
+                      <Row gap="md" wrap>
                         <LinkButton
                           href={LINKS.uiDocs}
                           variant="filled"
