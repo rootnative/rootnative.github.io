@@ -4,6 +4,7 @@ import { shellTags } from '@rootnative/seo/expo-router'
 import { ScrollViewStyleReset, useServerDocumentContext } from 'expo-router/html'
 import type { PropsWithChildren } from 'react'
 
+import { STRIPE_PROPERTY_CSS } from '../lib/accent'
 import { darkTheme, lightTheme } from '../lib/theme'
 
 const LIGHT_BACKGROUND = lightTheme.colors.background
@@ -56,6 +57,8 @@ export default function Root({ children }: PropsWithChildren) {
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
         <ScrollViewStyleReset />
         <style dangerouslySetInnerHTML={{ __html: rootCss }} />
+        {/* Registers the stripe colour of a filled button as a colour, so its hover fades. */}
+        <style dangerouslySetInnerHTML={{ __html: STRIPE_PROPERTY_CSS }} />
         <script dangerouslySetInnerHTML={{ __html: schemeGuard.script }} />
         <style dangerouslySetInnerHTML={{ __html: schemeGuard.css }} />
         <style dangerouslySetInnerHTML={{ __html: entranceGuardCss() }} />

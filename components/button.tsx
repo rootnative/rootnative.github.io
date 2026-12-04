@@ -1,6 +1,6 @@
 import { Button as BaseButton, type ButtonProps } from '@rootnative/components'
 import { useTheme } from '@rootnative/core'
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { StyleSheet, type GestureResponderEvent } from 'react-native'
 
 import { stripes, useAccent } from '../lib/accent'
@@ -12,7 +12,7 @@ const SHAPE = chisel(CUT.button)
 /**
  * The `Button` of the site: the library button with the chisel cut and two
  * side faces. A text button stays flat, and a filled button has the stripes
- * of `lib/accent.ts`.
+ * of `lib/accent.ts`. A filled button darkens under the pointer.
  *
  * `shape="square"` matters. The default shape is a pill at each theme
  * roundness, and a pill has no corner to cut.
@@ -29,15 +29,19 @@ export function Button({
   style,
   onPressIn,
   onPressOut,
+  onHoverIn,
+  onHoverOut,
   ...props
 }: ButtonProps) {
   const { colors } = useTheme()
   const accent = useAccent()
   const { pressed, handlers } = usePressed()
+  const [hovered, setHovered] = useState(false)
+  const filledHover = variant === 'filled' && hovered
 
   const face = {
     filled: {
-      containerColor: accent.accent,
+      containerColor: filledHover ? accent.accentHover : accent.accent,
       contentColor: accent.onAccent,
       side: accent.accentSide,
     },
@@ -51,7 +55,8 @@ export function Button({
 
   const outlined = variant === 'outlined' || variant === 'tonal'
   const outlineColor = accent.line
-  const stripeColor = variant === 'filled' ? accent.accentStripe : undefined
+  const stripeColor =
+    variant === 'filled' ? (hovered ? accent.accentStripeHover : accent.accentStripe) : undefined
   const shape = useMemo(
     () => [
       SHAPE,
@@ -70,6 +75,8 @@ export function Button({
         variant={variant}
         onPressIn={onPressIn}
         onPressOut={onPressOut}
+        onHoverIn={onHoverIn}
+        onHoverOut={onHoverOut}
         {...props}
         style={[SHAPE, style]}
       />
@@ -91,6 +98,14 @@ export function Button({
         onPressOut={(event: GestureResponderEvent) => {
           handlers.onPressOut()
           onPressOut?.(event)
+        }}
+        onHoverIn={(event) => {
+          setHovered(true)
+          onHoverIn?.(event)
+        }}
+        onHoverOut={(event) => {
+          setHovered(false)
+          onHoverOut?.(event)
         }}
         style={shape}
       />

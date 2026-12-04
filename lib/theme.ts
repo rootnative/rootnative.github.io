@@ -4,10 +4,21 @@ import { createMaterialTheme } from '@rootnative/core/create-theme'
 export type Accent = {
   /** Text and thin lines: links, rules, the eyebrow, and the highlighted word of the title. */
   text: string
-  /** The face of a main button, its stripes, and its label. */
+  /**
+   * The face of a main button, its stripes, and its label. The face and the
+   * stripes are a dark and a light grey, and the label keeps a contrast of at
+   * least 4.5:1 on each.
+   */
   accent: string
   accentStripe: string
   onAccent: string
+  /**
+   * The face and the stripes of a main button under the pointer, one step
+   * darker. The library still blends its 8 % hover layer over the face, so
+   * these keep the step between the face and the stripes after that blend.
+   */
+  accentHover: string
+  accentStripeHover: string
   /** The side faces of each raised element: the buttons, the cards, the hero panel and its tiles. */
   accentSide: string
   /** The face of the hero panel, its text, and the darker parts in it. */
@@ -31,8 +42,10 @@ export const ACCENTS: { light: Accent; dark: Accent } = {
   light: {
     text: INK,
     accent: '#262626',
-    accentStripe: '#383838',
+    accentStripe: '#5a5a5a',
     onAccent: '#ffffff',
+    accentHover: '#000000',
+    accentStripeHover: '#333333',
     // A black side on the near-black face has no edge. The right face keeps
     // this light grey, and `SHADE` in `lib/depth.ts` darkens the cut face
     // and the bottom face, so each face stands out from the face and the page.
@@ -47,8 +60,10 @@ export const ACCENTS: { light: Accent; dark: Accent } = {
   dark: {
     text: PAPER,
     accent: PAPER,
-    accentStripe: '#dcdcdc',
+    accentStripe: '#aaaaaa',
     onAccent: INK,
+    accentHover: '#b8b8b8',
+    accentStripeHover: '#858585',
     accentSide: '#bdbdbd',
     panel: '#2a2a2a',
     onPanel: PAPER,

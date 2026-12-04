@@ -28,11 +28,6 @@ interface ChiselCardProps {
    * doesn't cover.
    */
   frameStyle?: AnimatedStyle
-  /**
-   * An animated `opacity` for a second set of side faces in the primary
-   * colour. A card with a hover state passes its hover progress here.
-   */
-  activeSidesStyle?: AnimatedStyle
 }
 
 /**
@@ -43,13 +38,7 @@ interface ChiselCardProps {
  * the border colour, with the card inset by the border width and cut a little
  * less.
  */
-export function ChiselCard({
-  children,
-  borderColor,
-  style,
-  frameStyle,
-  activeSidesStyle,
-}: ChiselCardProps) {
+export function ChiselCard({ children, borderColor, style, frameStyle }: ChiselCardProps) {
   const theme = useTheme()
   const { accentSide } = useAccent()
   const color = borderColor ?? theme.colors.outlineVariant
@@ -57,14 +46,6 @@ export function ChiselCard({
   return (
     <View style={style}>
       <DepthLayer cut={CUT.card} depth={DEPTH.card} color={accentSide} />
-      {activeSidesStyle ? (
-        <DepthLayer
-          cut={CUT.card}
-          depth={DEPTH.card}
-          color={theme.colors.primary}
-          style={activeSidesStyle}
-        />
-      ) : null}
       <Motion.View style={[styles.frame, FRAME_SHAPE, { backgroundColor: color }, frameStyle]}>
         <Card variant="outlined" style={[styles.surface, SURFACE_SHAPE]}>
           {children}

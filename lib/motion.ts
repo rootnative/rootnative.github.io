@@ -76,6 +76,13 @@ export const TRANSITIONS = {
  */
 export const ENTRANCE: TimingTransition = TRANSITIONS.entrance
 
+/**
+ * A CSS transition for a colour that inertia can't reach: the face and the
+ * stripes of a filled button, which the library button and a CSS gradient
+ * own. Material Design 3 standard easing, at the short duration of a hover.
+ */
+export const COLOR_TRANSITION = '200ms cubic-bezier(0.2, 0, 0, 1)'
+
 /** The gap between two hero entrance slots, in milliseconds. */
 export const STAGGER_INTERVAL = 70
 

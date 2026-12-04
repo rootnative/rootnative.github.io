@@ -80,7 +80,6 @@ export function LibraryCard({
     return Math.max(hovered.value, focused.value)
   })
   const liftStyle = useInterpolatedStyle(active, { translateX: [0, -4], translateY: [0, -4] })
-  const sidesStyle = useInterpolatedStyle(active, { opacity: [0, 1] })
   const borderStyle = useColorTransition(active, [
     theme.colors.outlineVariant,
     theme.colors.primary,
@@ -105,7 +104,7 @@ export function LibraryCard({
     // marker by hand. See `ENTRANCE_MARKER`.
     <Motion.View ref={cardRef} dataSet={ENTRANCE_MARKER} style={[styles.fill, revealStyle]}>
       <Motion.View {...pointerHandlers} style={[styles.fill, liftStyle]}>
-        <ChiselCard style={styles.fill} frameStyle={borderStyle} activeSidesStyle={sidesStyle}>
+        <ChiselCard style={styles.fill} frameStyle={borderStyle}>
           {preview ? (
             <Card.Media height={PREVIEW_HEIGHT}>
               <CardPreview kind={preview} />
