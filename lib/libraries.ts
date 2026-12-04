@@ -39,6 +39,11 @@ export interface Library {
   status: LibraryStatus
   /** npm package whose latest published version is shown on the card. */
   npmPackage?: string
+  /**
+   * The first command a user runs, shown on the card. Keep it short: the docs
+   * have the peers and the full steps.
+   */
+  install?: string
   meta?: string
   githubUrl: string
   /** The docs site of the project. A project with no docs site has only its repository. */
@@ -80,6 +85,7 @@ export const LIBRARIES: Library[] = [
       'A standalone web runtime for React Native. You write react-native, and it runs in the browser as a real web app.',
     status: 'stable',
     npmPackage: '@rootnative/web',
+    install: 'npm install @rootnative/web-expo',
     meta: 'In place of react-native-web',
     githubUrl: 'https://github.com/rootnative/web',
     docsUrl: 'https://rootnative.org/web/',
@@ -97,6 +103,7 @@ export const LIBRARIES: Library[] = [
       'Material Design 3 components that take any design system. Swap the theme, keep the API.',
     status: 'stable',
     npmPackage: '@rootnative/components',
+    install: 'npx rootnative create my-app',
     meta: 'Components, theme engine, icons and a CLI',
     githubUrl: 'https://github.com/rootnative/ui',
     docsUrl: 'https://rootnative.org/ui/',
@@ -114,6 +121,7 @@ export const LIBRARIES: Library[] = [
       'Animations as props. No shared values, no worklets, no useAnimatedStyle to write.',
     status: 'stable',
     npmPackage: '@rootnative/inertia',
+    install: 'npx expo install @rootnative/inertia',
     meta: 'Built on react-native-reanimated',
     githubUrl: 'https://github.com/rootnative/inertia',
     docsUrl: 'https://rootnative.org/inertia/',
@@ -131,6 +139,7 @@ export const LIBRARIES: Library[] = [
       'Gestures as intents. You write a tap, a drag or a long press, not a builder chain.',
     status: 'experimental',
     npmPackage: '@rootnative/impulse',
+    install: 'npx expo install @rootnative/impulse',
     meta: 'Built on react-native-gesture-handler',
     githubUrl: 'https://github.com/rootnative/impulse',
     docsUrl: 'https://rootnative.org/impulse/',
@@ -146,6 +155,7 @@ export const LIBRARIES: Library[] = [
       'Keep every Expo dev build on your machine. Find the one that matches your code, and launch it.',
     status: 'experimental',
     npmPackage: '@rootnative/devhub',
+    install: 'npm install --global @rootnative/devhub',
     meta: 'A CLI and a local page',
     githubUrl: 'https://github.com/rootnative/devhub',
     docsUrl: 'https://rootnative.org/devhub/',
@@ -160,6 +170,7 @@ export const LIBRARIES: Library[] = [
       'Layout checks for iOS and Android, built for AI agents. Your agent gets exact numbers, not a guess from a screenshot.',
     status: 'experimental',
     npmPackage: '@rootnative/loupe',
+    install: 'npx -y @rootnative/loupe mcp',
     meta: 'A CLI, an MCP server and a skill for your agent',
     githubUrl: 'https://github.com/rootnative/loupe',
   },
@@ -173,6 +184,7 @@ export const LIBRARIES: Library[] = [
     description: 'A 2D and 3D engine that runs inside Expo Go. No custom native build, no eject.',
     status: 'experimental',
     npmPackage: '@rootnative/game-engine',
+    install: 'npx expo install @rootnative/game-engine',
     meta: 'An ECS core, a Skia renderer and a three.js renderer',
     githubUrl: 'https://github.com/rootnative/game-engine',
   },

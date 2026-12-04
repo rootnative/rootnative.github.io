@@ -63,7 +63,7 @@ const C = {
 }
 
 const W = 584
-const H = 240
+const H = 264
 const PAD = 24
 const RIGHT = W - PAD
 const MARK_SIZE = 44
@@ -102,8 +102,8 @@ const ARROW_PATH = 'M5,17.59L15.59,7H9V5H19V15H17V8.41L6.41,19L5,17.59Z'
 /**
  * The cards, in the order of `LIBRARIES` in lib/libraries.ts.
  *
- * `description` and `meta` mirror that file, broken into lines by hand because
- * SVG text does not wrap. `featured` is the same flag the site reads, and here
+ * `description`, `meta` and `install` mirror that file. `description` is broken
+ * into lines by hand, because SVG text does not wrap. `featured` is the same flag the site reads, and here
  * it only picks the larger type roles. `docs` is true for a library with a
  * `docsUrl`.
  *
@@ -118,6 +118,7 @@ const CARDS = [
     id: 'web',
     mark: `${RAW}/rootnative/web/main/assets/brand/web-mark-dark.svg`,
     npmPackage: '@rootnative/web',
+    install: 'npm install @rootnative/web-expo',
     description: [
       'A standalone web runtime for React Native. You write',
       'react-native, and it runs in the browser as a real web app.',
@@ -133,6 +134,7 @@ const CARDS = [
     id: 'ui',
     mark: `${RAW}/rootnative/ui/main/assets/brand/rootnative-mark-dark.svg`,
     npmPackage: '@rootnative/components',
+    install: 'npx rootnative create my-app',
     description: [
       'Material Design 3 components that take any design',
       'system. Swap the theme, keep the API.',
@@ -148,6 +150,7 @@ const CARDS = [
     id: 'inertia',
     mark: `${RAW}/rootnative/inertia/main/assets/brand/inertia-mark-dark.svg`,
     npmPackage: '@rootnative/inertia',
+    install: 'npx expo install @rootnative/inertia',
     description: [
       'Animations as props. No shared values, no worklets,',
       'no useAnimatedStyle to write.',
@@ -163,6 +166,7 @@ const CARDS = [
     id: 'impulse',
     mark: `${RAW}/rootnative/impulse/main/assets/brand/impulse-mark-dark.svg`,
     npmPackage: '@rootnative/impulse',
+    install: 'npx expo install @rootnative/impulse',
     description: [
       'Gestures as intents. You write a tap, a drag or a long press,',
       'not a builder chain.',
@@ -177,6 +181,7 @@ const CARDS = [
     id: 'devhub',
     mark: `${RAW}/rootnative/devhub/main/assets/brand/devhub-mark-dark.svg`,
     npmPackage: '@rootnative/devhub',
+    install: 'npm install --global @rootnative/devhub',
     description: [
       'Keep every Expo dev build on your machine. Find the one',
       'that matches your code, and launch it.',
@@ -191,6 +196,7 @@ const CARDS = [
     id: 'loupe',
     mark: null,
     npmPackage: '@rootnative/loupe',
+    install: 'npx -y @rootnative/loupe mcp',
     description: [
       'Layout checks for iOS and Android, built for AI agents. Your',
       'agent gets exact numbers, not a guess from a screenshot.',
@@ -204,6 +210,7 @@ const CARDS = [
     id: 'ge',
     mark: `${RAW}/rootnative/game-engine/main/assets/brand/game-engine-mark-dark.svg`,
     npmPackage: '@rootnative/game-engine',
+    install: 'npx expo install @rootnative/game-engine',
     description: [
       'A 2D and 3D engine that runs inside Expo Go. No custom',
       'native build, no eject.',
@@ -351,7 +358,7 @@ ${surface}
 }
 
 function card(spec, status, markSource) {
-  const { name, id, npmPackage, description, meta, featured, docs, label } = spec
+  const { name, id, npmPackage, install, description, meta, featured, docs, label } = spec
   // headlineSmall / titleLarge for the name, bodyLarge / bodyMedium for the
   // description: the two roles `library-card.tsx` picks by `featured`.
   const titleSize = featured ? 24 : 22
@@ -361,6 +368,7 @@ function card(spec, status, markSource) {
   const textX = PAD + MARK_SIZE + 16
   const descTop = PAD + MARK_SIZE + 16
   const descBaseline = descTop + Math.round(bodyLead * 0.7)
+  const metaBaseline = descTop + bodyLead * 2 + 28
   const buttonsY = H - PAD - BUTTON.height
 
   const lines = description
@@ -389,7 +397,8 @@ ${statusPill(status, RIGHT, rowCenter)}
 ${lines}
   </text>
 
-  <text x="${PAD}" y="${descTop + bodyLead * 2 + 28}" font-family="${FONT}" font-size="12" font-weight="500" letter-spacing="0.5" fill="${C.onSurfaceVariant}">${meta}</text>
+  <text x="${PAD}" y="${metaBaseline}" font-family="${FONT}" font-size="12" font-weight="500" letter-spacing="0.5" fill="${C.onSurfaceVariant}">${meta}</text>
+  <text x="${PAD}" y="${metaBaseline + 22}" font-family="${MONO}" font-size="12" fill="${C.onSurface}">${install}</text>
 
 ${buttons.join('\n')}
 </svg>

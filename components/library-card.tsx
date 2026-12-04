@@ -40,6 +40,7 @@ export function LibraryCard({
   description,
   status: fallbackStatus,
   npmPackage,
+  install,
   meta,
   githubUrl,
   docsUrl,
@@ -144,7 +145,7 @@ export function LibraryCard({
                 {npmPackage ? (
                   <Typography
                     variant="labelMedium"
-                    style={[styles.packageName, { color: theme.colors.onSurfaceVariant }]}
+                    style={[styles.mono, { color: theme.colors.onSurfaceVariant }]}
                   >
                     {npmPackage}
                   </Typography>
@@ -215,6 +216,16 @@ export function LibraryCard({
               </Typography>
             ) : null}
 
+            {install ? (
+              <Typography
+                variant="labelMedium"
+                selectable
+                style={[styles.mono, { color: theme.colors.onSurface }]}
+              >
+                {install}
+              </Typography>
+            ) : null}
+
             <Row align="center" gap="md" wrap style={styles.footer}>
               {docsUrl ? (
                 <LinkButton href={docsUrl} variant="tonal" trailingIcon="arrow-top-right">
@@ -245,7 +256,7 @@ const styles = StyleSheet.create({
   name: {
     fontWeight: '700',
   },
-  packageName: {
+  mono: {
     fontFamily: MONO_FONT,
   },
   tags: {
