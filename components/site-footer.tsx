@@ -5,6 +5,7 @@ import { StyleSheet } from 'react-native'
 
 import { MARK_ORG } from '../lib/brand-marks'
 import { LIBRARIES, LINKS } from '../lib/libraries'
+import { MAINTAINER } from '../lib/site'
 import { BrandMark } from './brand-mark'
 import { Reveal } from './reveal'
 
@@ -63,7 +64,11 @@ export function SiteFooter() {
             </Typography>
           </Row>
           <Typography variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-            Open source and MIT licensed. The projects are young and they move fast. Open an issue
+            Built and maintained by{' '}
+            <Link href={MAINTAINER.url} {...NEW_TAB} style={{ color: theme.colors.primary }}>
+              {MAINTAINER.name}
+            </Link>
+            . Open source and MIT licensed. The projects are young and they move fast. Open an issue
             or star a repository: that sets what comes next.
           </Typography>
         </Column>

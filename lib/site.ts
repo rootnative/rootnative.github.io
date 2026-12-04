@@ -11,6 +11,9 @@ export const site = defineSite({
   titleTemplate: (title) => title,
 })
 
+/** The person who builds and maintains Root Native. The footer and the JSON-LD name them. */
+export const MAINTAINER = { name: 'Rajendran Nadar', url: 'https://github.com/raajnadar' }
+
 export const PAGE_TITLE = 'Root Native — libraries that power React Native & Expo apps'
 
 /**

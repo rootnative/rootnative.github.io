@@ -19,16 +19,20 @@ import { SiteFooter } from '../components/site-footer'
 import { SiteHeader } from '../components/site-header'
 import { GROUPS, LIBRARIES, LINKS } from '../lib/libraries'
 import { STAGGER_INTERVAL } from '../lib/motion'
-import { PAGE_DESCRIPTION, PAGE_TITLE, SHARE_CARD, site } from '../lib/site'
+import { MAINTAINER, PAGE_DESCRIPTION, PAGE_TITLE, SHARE_CARD, site } from '../lib/site'
 import { useScrollAway } from '../lib/use-scroll-away'
 
 const JSON_LD = [
-  organization({
-    name: site.name,
-    url: site.url,
-    logo: SHARE_CARD.image,
-    sameAs: [LINKS.org],
-  }),
+  {
+    ...organization({
+      name: site.name,
+      url: site.url,
+      logo: SHARE_CARD.image,
+      sameAs: [LINKS.org],
+    }),
+    // `organization()` takes no founder, and `JsonLd` takes extra keys.
+    founder: { '@type': 'Person', ...MAINTAINER },
+  },
   webSite({ name: site.name, url: site.url }),
 ]
 
