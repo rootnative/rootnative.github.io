@@ -97,7 +97,7 @@ function ComponentsPreview() {
 /** The elements that the web runtime renders for two React Native components. */
 const RENDERS = [
   { from: '<View>', to: '<div>' },
-  { from: '<Text>', to: '<span>' },
+  { from: '<Text href>', to: '<a>' },
 ]
 
 /**

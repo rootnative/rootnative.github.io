@@ -1,9 +1,9 @@
 {
-  "@rootnative/web": "0.0.13",
+  "@rootnative/web": "0.0.14",
   "@rootnative/components": "0.0.6",
   "@rootnative/inertia": "0.0.30",
   "@rootnative/impulse": "0.0.0-alpha.3",
   "@rootnative/devhub": "0.0.0-alpha.1",
-  "@rootnative/loupe": "0.0.0-alpha.8",
+  "@rootnative/loupe": "0.0.0-alpha.9",
   "@rootnative/game-engine": "0.0.0-alpha.2"
 }
