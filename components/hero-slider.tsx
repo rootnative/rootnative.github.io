@@ -9,7 +9,7 @@ import {
   useValueChange,
 } from '@rootnative/inertia'
 import { useEffect, useRef, useState } from 'react'
-import { Pressable, StyleSheet, View, type ViewInstance } from 'react-native'
+import { Pressable, StyleSheet, useWindowDimensions, View, type ViewInstance } from 'react-native'
 
 import { useAccent } from '../lib/accent'
 import { chisel, CUT } from '../lib/chisel'
@@ -30,6 +30,12 @@ const TAB_SHAPE = chisel(CUT.button)
 
 /** How far each slab behind the front one shows above it, in points. */
 const STACK_STEP = 10
+/**
+ * The height of the stage at the default font size. It is fixed, so a slide with a
+ * longer sentence doesn't move the page. It grows with the user's font size, as the
+ * text does. The padding doesn't grow, so the larger height leaves some room to spare.
+ */
+const STAGE_HEIGHT = 292
 
 const MARK_SIZE = 56
 const TAB_SIZE = 40
@@ -120,6 +126,8 @@ export function HeroSlider() {
   const theme = useTheme()
   const { panel, onPanel, panelShade, accentSide } = useAccent()
   const reduceMotion = useShouldReduceMotion()
+  // 1 on the server and during hydration, so the first render matches the static HTML.
+  const { fontScale } = useWindowDimensions()
 
   const [index, setIndex] = useState(0)
   const [held, setHeld] = useState(false)
@@ -169,7 +177,7 @@ export function HeroSlider() {
           </Typography>
         </Row>
 
-        <View style={styles.stage}>
+        <View style={[styles.stage, { height: STAGE_HEIGHT * Math.max(1, fontScale) }]}>
           {/* Two slabs that never move. They make the front one read as the
               top of a stack. */}
           <View
@@ -257,9 +265,7 @@ const styles = StyleSheet.create({
   kind: {
     letterSpacing: 2,
   },
-  // A fixed height, so a slide with a longer sentence doesn't move the page.
   stage: {
-    height: 292,
     paddingTop: STACK_STEP * 2,
   },
   backSlab: {
