@@ -2,7 +2,6 @@ import { useBreakpointValue, useTheme } from '@rootnative/core'
 import { Motion, useScroll } from '@rootnative/inertia'
 import { toMetadata, type PageMeta } from '@rootnative/seo'
 import { PageHead } from '@rootnative/seo/expo-router'
-import { organization, webSite } from '@rootnative/seo/schema'
 import { useMemo, useRef, useState } from 'react'
 import { StyleSheet, View, type ScrollViewInstance } from 'react-native'
 
@@ -13,22 +12,11 @@ import { type NetworkLayout } from '../components/root-network'
 import { SeedBank } from '../components/seed-bank'
 import { SiteFooter } from '../components/site-footer'
 import { SoilLayer } from '../components/soil-layer'
-import { GROUPS, LIBRARIES, LINKS } from '../lib/libraries'
-import { MAINTAINER, ORG_LOGO, PAGE_DESCRIPTION, PAGE_TITLE, SHARE_CARD, site } from '../lib/site'
+import { GROUPS, LIBRARIES } from '../lib/libraries'
+import { PAGE_DESCRIPTION, PAGE_TITLE, SHARE_CARD, site } from '../lib/site'
+import { projectList, siteData } from '../lib/structured-data'
 
-const JSON_LD = [
-  {
-    ...organization({
-      name: site.name,
-      url: site.url,
-      logo: ORG_LOGO,
-      sameAs: [LINKS.org],
-    }),
-    // `organization()` takes no founder, and `JsonLd` takes extra keys.
-    founder: { '@type': 'Person', ...MAINTAINER },
-  },
-  webSite({ name: site.name, url: site.url }),
-]
+const JSON_LD = [...siteData(), projectList()]
 
 const PAGE_META = {
   title: PAGE_TITLE,

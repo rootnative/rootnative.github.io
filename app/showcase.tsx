@@ -14,6 +14,7 @@ import { STAGGER_INTERVAL } from '../lib/motion'
 import { SHOWCASE_APPS } from '../lib/showcase-apps'
 import { SHARE_CARD, site } from '../lib/site'
 import { firstPaint } from '../lib/first-paint'
+import { appList } from '../lib/structured-data'
 
 const PAGE_META = {
   title: 'Apps built with Root Native',
@@ -28,6 +29,7 @@ const JSON_LD = [
     { name: site.name, url: site.url },
     { name: 'Showcase', url: `${site.url}${PAGE_META.url}` },
   ]),
+  appList(SHOWCASE_APPS),
 ]
 
 /** See `generateMetadata` in `app/index.tsx`. */
