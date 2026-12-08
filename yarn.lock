@@ -1559,22 +1559,22 @@
   resolved "https://registry.yarnpkg.com/@rootnative/inertia/-/inertia-0.0.30.tgz#0088d7c73de9c8bd2adeca203957a30aa67a5769"
   integrity sha512-kXHp+RAARfP8BwbBNQZf2XrSJiyRc6UpS5Mn1md/0Z9U18H5/PRhbuGoQKgaubz6Dw8/rj4AVRQzIarah7Jzyw==
 
-"@rootnative/seo@0.0.6":
-  version "0.0.6"
-  resolved "https://registry.yarnpkg.com/@rootnative/seo/-/seo-0.0.6.tgz#0df9e6f3627af002a5fb28f5827c40b7ea4205e9"
-  integrity sha512-0S3lFhpy60WJcO0p0QZxu5rH0vOyi44T/r7favwoZ1JexfKlwZ3oK8Ab/r+9mDy/9f+dwm5z5EHNn8qwRFV30w==
+"@rootnative/seo@0.1.0":
+  version "0.1.0"
+  resolved "https://registry.yarnpkg.com/@rootnative/seo/-/seo-0.1.0.tgz#4897159457479ca807897622f9457aa769e1277e"
+  integrity sha512-VCnOh1ENcVoXgAV0PTOv7aogzyzEBfZI7Y3Cz37rOrYCDdxH4jx/eNQMf+GYGT8u7xcLmC6g3Ytgfr8IUBZ4FQ==
 
-"@rootnative/web-expo@0.0.14":
-  version "0.0.14"
-  resolved "https://registry.yarnpkg.com/@rootnative/web-expo/-/web-expo-0.0.14.tgz#7c3029df68b6f32fe91dfa5c1f930b4bd991ecff"
-  integrity sha512-4FMMgPj2Ul5nfTcTk4zJN5dc7H0xLJcZAEmU2CBZuzGQ0VD5mM+XEQJi1Q/1BLM/1TUFYGaGyk4sP2QA6j4Y9A==
+"@rootnative/web-expo@0.1.0":
+  version "0.1.0"
+  resolved "https://registry.yarnpkg.com/@rootnative/web-expo/-/web-expo-0.1.0.tgz#7b467feade323cc13b9022851b350710b25ff3ff"
+  integrity sha512-EkPS/kaC40FOLEhmWgtuMqeawyYr9K/mUpUuJYbW7vU/gqz1Z3euT1Ic2/HSTh/aINHigj9dYNaSszBeMBhBFg==
   dependencies:
-    "@rootnative/web" "0.0.14"
+    "@rootnative/web" "0.1.0"
 
-"@rootnative/web@0.0.14":
-  version "0.0.14"
-  resolved "https://registry.yarnpkg.com/@rootnative/web/-/web-0.0.14.tgz#4d9774564cb5ac5f5c642dd18f0597000258d4bd"
-  integrity sha512-ElxFbOAcdMRRl07jbtoRr2glu7oA6kl/+AMz7sM0a91DWLMWZyIYwCFDQxe9cotrUI8NDDQR0TH+6lUlecYOWw==
+"@rootnative/web@0.1.0":
+  version "0.1.0"
+  resolved "https://registry.yarnpkg.com/@rootnative/web/-/web-0.1.0.tgz#fc59abffc21afd869c0348135b9ac51759d26dbc"
+  integrity sha512-31JAabcDcv9SG5WbzzHFzgeJIruDabPn5+dEZT26ICqlpe42OWB07SD7tsO/auzHx/IprU0Rqh6r1fqGG7uVxQ==
   dependencies:
     "@react-native/normalize-colors" "0.88.1"
 

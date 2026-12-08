@@ -1,5 +1,5 @@
 {
-  "@rootnative/web": "0.0.14",
+  "@rootnative/web": "0.1.0",
   "@rootnative/components": "0.0.6",
   "@rootnative/inertia": "0.0.30",
   "@rootnative/impulse": "0.0.0-alpha.3",
