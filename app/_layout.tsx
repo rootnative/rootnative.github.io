@@ -1,7 +1,7 @@
 import { mdiResolver } from '@rootnative/components/mdi'
 import { ThemeProvider, useTheme, useThemeMode } from '@rootnative/core'
 import { MotionConfig } from '@rootnative/inertia'
-import { SeoProvider } from '@rootnative/seo/react'
+import { SeoProvider, useBrowserThemeColor } from '@rootnative/seo/react'
 import {
   DarkTheme,
   DefaultTheme,
@@ -32,6 +32,9 @@ const THEMES = { light: lightTheme, dark: darkTheme }
 function NavigationTheme({ children }: { children: ReactNode }) {
   const theme = useTheme()
   const { scheme } = useThemeMode()
+  // The bar of the browser gets the colour of the page in the theme that
+  // shows, also after the toggle. Before hydration `dayGuardScript` sets it.
+  useBrowserThemeColor(theme.colors.background)
 
   const navigationTheme = useMemo(() => {
     const base = scheme === 'dark' ? DarkTheme : DefaultTheme

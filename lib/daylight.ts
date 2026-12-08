@@ -45,8 +45,16 @@ export const MODE_CHOICE_KEY = 'rootnative.mode-choice'
  * This one reads the choice of the visitor, then the clock, and writes the
  * scheme to `<html>` under `attribute`. `schemeGuardCss` then hides the light
  * first paint from a visitor who gets the dark theme.
+ *
+ * It also gives the `theme-color` tags the colour of that scheme, so the bar
+ * of the browser has the colour of the page from the first paint. The tags of
+ * `shellTags` follow the system scheme, which this site doesn't use. After
+ * hydration `useBrowserThemeColor` keeps the colour correct.
  */
-export function dayGuardScript(attribute: string): string {
+export function dayGuardScript(
+  attribute: string,
+  themeColor: { light: string; dark: string },
+): string {
   const literal = (value: string) => JSON.stringify(value).replace(/</g, '\\u003c')
   return `(function () {
   try {
@@ -60,6 +68,9 @@ export function dayGuardScript(attribute: string): string {
         ? 'dark'
         : 'light'
     document.documentElement.setAttribute(${literal(attribute)}, scheme)
+    var color = scheme === 'dark' ? ${literal(themeColor.dark)} : ${literal(themeColor.light)}
+    var tags = document.querySelectorAll('meta[name="theme-color"]')
+    for (var index = 0; index < tags.length; index++) tags[index].setAttribute('content', color)
   } catch (e) {}
 })()
 `

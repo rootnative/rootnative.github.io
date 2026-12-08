@@ -43,6 +43,7 @@ import { deflateSync, inflateSync } from 'node:zlib'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const ASSET_DIR = path.join(ROOT, 'assets')
+const PUBLIC_DIR = path.join(ROOT, 'public')
 
 // The org avatar. The org has no repository, so this is the source of truth for
 // the mark -- it changes in GitHub's org settings, not by a commit anywhere.
@@ -417,9 +418,25 @@ async function main() {
     ['splash.png', SLOT_SIZE, 0.4],
   ]
 
+  // The icons of the site itself, which the export copies from `public/` to
+  // its root: the icon of an iPhone home screen, and the two sizes of the web
+  // manifest (`public/manifest.webmanifest`). `app/+html.tsx` links them. The
+  // 192 px file is also the favicon that Google shows in a search result.
+  const siteIcons = [
+    ['apple-touch-icon.png', 180],
+    ['icon-192.png', 192],
+    ['icon-512.png', 512],
+  ]
+
   mkdirSync(ASSET_DIR, { recursive: true })
+  mkdirSync(PUBLIC_DIR, { recursive: true })
   console.log(`Source: ${AVATAR_URL} at ${source.width}x${source.height}`)
   console.log(`Ground: ${hex(ground)}`)
+  for (const [file, size] of siteIcons) {
+    const png = encodePng(tile(size, ground, source, 1))
+    writeFileSync(path.join(PUBLIC_DIR, file), png)
+    console.log(`  public/${file.padEnd(18)} ${size}px  ${(png.length / 1024).toFixed(1)} KB`)
+  }
   for (const [file, size, inset] of slots) {
     const png = encodePng(tile(size, ground, source, inset))
     writeFileSync(path.join(ASSET_DIR, file), png)

@@ -37,7 +37,7 @@ export function SiteHeader() {
         </Pressable>
       </Link>
 
-      <Row align="center" gap="sm">
+      <Row role="navigation" aria-label="Site" align="center" gap="sm">
         {showsShowcase ? (
           <Link href="/showcase" asChild>
             <Button variant="text">Showcase</Button>

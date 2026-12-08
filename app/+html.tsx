@@ -35,7 +35,7 @@ const rootCss = `
  * same decision for `ThemeProvider` after hydration, from the same function.
  */
 const schemeGuard = {
-  script: dayGuardScript(SCHEME_ATTRIBUTE),
+  script: dayGuardScript(SCHEME_ATTRIBUTE, { light: LIGHT_BACKGROUND, dark: DARK_BACKGROUND }),
   css: schemeGuardCss({ background: DARK_BACKGROUND }),
 }
 
@@ -50,6 +50,21 @@ const firstPaint = firstPaintCss({
   muted: darkTheme.colors.onSurfaceVariant,
   accent: ACCENTS.dark.text,
 })
+
+/**
+ * GitHub Pages has `/showcase` and gives the 404 page for `/showcase/`: it
+ * has no redirect of its own. This sends a visitor from an address that ends
+ * with a slash to the same address with no slash, before the 404 page paints.
+ * An address with no page gets the 404 page one time more and stays there. A
+ * crawler still gets the 404 status for the address with the slash.
+ */
+const slashRedirect = `(function () {
+  var path = window.location.pathname
+  if (path.length > 1 && path.charAt(path.length - 1) === '/') {
+    window.location.replace(path.replace(/\\/+$/, '') + window.location.search + window.location.hash)
+  }
+})()
+`
 
 /**
  * A root of the network starts hidden by its stroke offset, and inertia's
@@ -91,11 +106,16 @@ export default function Root({ children }: PropsWithChildren) {
         {shellTags({
           preconnect: PRECONNECT,
           themeColor: { light: LIGHT_BACKGROUND, dark: DARK_BACKGROUND },
+          appleTouchIcon: '/apple-touch-icon.png',
+          manifest: '/manifest.webmanifest',
         })}
+        {/* Google shows a favicon of 48 px or a multiple of it. The `favicon.ico`
+            of the Expo export has 16 and 32 px. */}
+        <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
         <ScrollViewStyleReset />
         <style dangerouslySetInnerHTML={{ __html: rootCss }} />
-        <script dangerouslySetInnerHTML={{ __html: schemeGuard.script }} />
+        <script dangerouslySetInnerHTML={{ __html: slashRedirect + schemeGuard.script }} />
         <style dangerouslySetInnerHTML={{ __html: schemeGuard.css + firstPaint }} />
         <style dangerouslySetInnerHTML={{ __html: entranceGuardCss() + rootsGuard.css }} />
         <noscript>

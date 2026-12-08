@@ -114,7 +114,7 @@ export function SiteFooter() {
                 </Typography>
               </Column>
 
-              <Row wrap gap="xl" style={styles.columns}>
+              <Row role="navigation" aria-label="Footer" wrap gap="xl" style={styles.columns}>
                 <Column gap="sm">
                   <ColumnTitle>Projects</ColumnTitle>
                   {LIBRARIES.map(({ name, kind, docsUrl, githubUrl }) => (
