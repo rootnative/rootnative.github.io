@@ -8,6 +8,9 @@
  * spin, and the second one is the livelier. A fall where both do the same
  * thing looks made, not dropped.
  *
+ * The run also records what the hits do: where a log kicks up dust, and how
+ * the ground and the two letters shake. Each shake is a spring in the same run.
+ *
  * The unit is the radius of a log. Only `+ - * /` and `Math.sqrt` are in the
  * run, so the server and each browser get the same numbers and the static
  * export hydrates.
@@ -31,6 +34,30 @@ export interface LogTrack {
   lead: number[]
 }
 
+/** A hit of a log on the ground that is hard enough for dust. */
+export interface Impact {
+  /** The position on the clock, from 0 to 1. */
+  at: number
+  /** Where the log is, in radii to the right of the place of the left log. */
+  x: number
+  /** The speed of the hit as a share of the hardest one, from 0 to 1. */
+  strength: number
+}
+
+/**
+ * How the hits move the wordmark, at each sample. Each track has its largest
+ * value at 1 or -1, starts at 0, and is 0 from `calm` to the end, so the page
+ * can play a track late for a letter that is far from the logs.
+ */
+export interface Shake {
+  /** The ground after a log lands on it: up and down. */
+  ground: number[]
+  /** The R, then the t, after a log hits its side: positive leans to the right. */
+  letters: [number[], number[]]
+  /** The position on the clock from which each track is 0. */
+  calm: number
+}
+
 export interface LogDrop {
   /** The length of the run, in milliseconds. */
   duration: number
@@ -40,6 +67,8 @@ export interface LogDrop {
   input: number[]
   /** The left log, then the right log. */
   logs: [LogTrack, LogTrack]
+  impacts: Impact[]
+  shake: Shake
 }
 
 interface Body {
@@ -60,6 +89,20 @@ interface Letter {
   left: number
   right: number
   top: number
+}
+
+/** A part that a hit moves and that comes back to its place. */
+interface Spring {
+  place: number
+  speed: number
+}
+
+/** What the hits of one step do to the ground and to the two letters. */
+interface Jolt {
+  /** Each log that landed in this step: where, and how fast. */
+  ground: { x: number; speed: number }[]
+  /** The push on the side of the R and of the t, positive to the right. */
+  letters: [number, number]
 }
 
 const GRAVITY = 70
@@ -99,6 +142,14 @@ const START_HEIGHT = 27
 
 /** The run ends on the exact places. The last part of it moves the logs there. */
 const SETTLE_SECONDS = 0.25
+
+/**
+ * The spring of each shake: about seven swings a second on the page, and most
+ * of a swing is gone before the next one.
+ */
+const SPRING = { pull: 4000, drag: 40 }
+/** A landing slower than this share of the hardest one makes no dust. */
+const DUST_SHARE = 0.25
 const DEGREES = 180 / 3.141592653589793
 
 function start(): [Body, Body] {
@@ -123,13 +174,18 @@ function roll(body: Body, dt: number) {
   body.vx -= body.vx * ROLL_DRAG * dt
 }
 
-function hitGround(body: Body, dt: number) {
+function hitGround(body: Body, dt: number, jolt: Jolt) {
   if (body.y > 1) {
     return
   }
   body.hit = true
   body.y = 1
   if (body.vy < 0) {
+    // A log that lies on the ground gets a little speed from gravity in each
+    // step. That is not a landing.
+    if (-body.vy > REST_SPEED) {
+      jolt.ground.push({ x: body.x, speed: -body.vy })
+    }
     body.vy = -body.vy * BOUNCE.ground * body.bounce
     if (body.vy < REST_SPEED) {
       body.vy = 0
@@ -138,7 +194,8 @@ function hitGround(body: Body, dt: number) {
   roll(body, dt)
 }
 
-function hitLetter(body: Body, { left, right, top }: Letter, dt: number) {
+function hitLetter(body: Body, index: 0 | 1, dt: number, jolt: Jolt) {
+  const { left, right, top } = LETTERS[index] as Letter
   const dx = body.x - Math.min(Math.max(body.x, left), right)
   const dy = body.y - Math.min(Math.max(body.y, 0), top)
   const square = dx * dx + dy * dy
@@ -159,6 +216,10 @@ function hitLetter(body: Body, { left, right, top }: Letter, dt: number) {
   body.y += ny * (1 - distance)
   const closing = body.vx * nx + body.vy * ny
   if (closing < 0) {
+    if (-closing > REST_SPEED) {
+      // The normal points from the letter to the log, so the push is against it.
+      jolt.letters[index] += nx * closing
+    }
     const keep = -closing * BOUNCE.letter * body.bounce
     const push = (keep < REST_SPEED ? 0 : keep) - closing
     body.vx += nx * push
@@ -217,17 +278,41 @@ function round(value: number) {
   return Math.round(value * 1000) / 1000
 }
 
+function swing(spring: Spring, kick: number, dt: number) {
+  spring.speed += kick
+  spring.speed -= (SPRING.pull * spring.place + SPRING.drag * spring.speed) * dt
+  spring.place += spring.speed * dt
+}
+
+/** A track with its largest value at 1 or -1. A track with no motion stays at 0. */
+function normalise(track: number[], peak: number) {
+  return track.map((value) => (peak === 0 ? 0 : round(value / peak)))
+}
+
+function peakOf(track: number[]) {
+  return track.reduce((peak, value) => Math.max(peak, Math.abs(value)), 0)
+}
+
 function simulate(): LogDrop {
   const dt = 1 / STEPS_PER_SECOND
   const bodies = start()
   const samples: [Body, Body][] = []
+  const springs = {
+    ground: { place: 0, speed: 0 },
+    r: { place: 0, speed: 0 },
+    t: { place: 0, speed: 0 },
+  }
+  const shakes: [number, number, number][] = []
+  const landings: { step: number; x: number; speed: number }[] = []
   let firstImpact = 0
   let restSteps = 0
 
   for (let step = 0; step < MAX_SECONDS * STEPS_PER_SECOND; step++) {
     if (step % STEPS_PER_SAMPLE === 0) {
       samples.push([{ ...bodies[0] }, { ...bodies[1] }])
+      shakes.push([springs.ground.place, springs.r.place, springs.t.place])
     }
+    const jolt: Jolt = { ground: [], letters: [0, 0] }
     for (const body of bodies) {
       body.vy -= GRAVITY * dt
       body.x += body.vx * dt
@@ -237,12 +322,21 @@ function simulate(): LogDrop {
     for (let pass = 0; pass < 4; pass++) {
       hitEachOther(bodies[0], bodies[1])
       for (const body of bodies) {
-        for (const letter of LETTERS) {
-          hitLetter(body, letter, dt / 4)
-        }
-        hitGround(body, dt / 4)
+        hitLetter(body, 0, dt / 4, jolt)
+        hitLetter(body, 1, dt / 4, jolt)
+        hitGround(body, dt / 4, jolt)
       }
     }
+    for (const landing of jolt.ground) {
+      landings.push({ step, ...landing })
+    }
+    swing(
+      springs.ground,
+      jolt.ground.reduce((sum, { speed }) => sum + speed, 0),
+      dt,
+    )
+    swing(springs.r, jolt.letters[0], dt)
+    swing(springs.t, jolt.letters[1], dt)
     if (firstImpact === 0 && bodies.some(({ hit }) => hit)) {
       firstImpact = (step * 1000) / STEPS_PER_SECOND / PLAYBACK_RATE
     }
@@ -252,6 +346,7 @@ function simulate(): LogDrop {
     }
   }
   samples.push([{ ...bodies[0] }, { ...bodies[1] }])
+  shakes.push([springs.ground.place, springs.r.place, springs.t.place])
 
   const last = samples.length - 1
   const settleSamples = Math.round((SETTLE_SECONDS * STEPS_PER_SECOND) / STEPS_PER_SAMPLE)
@@ -271,17 +366,46 @@ function simulate(): LogDrop {
       const settle = t * t * (3 - 2 * t)
       track.x.push(round(body.x - home - (final.x - home) * settle))
       track.y.push(round(-(body.y - 1) + (final.y - 1) * settle))
-      track.rotate.push(round((body.angle - final.angle) * DEGREES))
+      // The turn stays as the fall made it: each log rests at an angle of its
+      // own. Two logs that end as they are drawn look placed, not dropped.
+      track.rotate.push(round(body.angle * DEGREES))
       track.lead.push(round(Math.max(0, 1 - index / firstHit)))
     })
     return track
   }) as [LogTrack, LogTrack]
+
+  // Each shake is gone one settle time before the end, also when a spring
+  // still swings: 1 until two settle times before the end, then a smooth step to 0.
+  const calmFrom = last - settleSamples
+  const shakeTrack = (part: 0 | 1 | 2) =>
+    shakes.map((shake, index) => {
+      const t = Math.min(1, Math.max(0, (calmFrom - index) / settleSamples))
+      return (shake[part] as number) * t * t * (3 - 2 * t)
+    })
+  const [groundShake, rShake, tShake] = [shakeTrack(0), shakeTrack(1), shakeTrack(2)]
+  // One scale for the two letters, so a soft hit stays soft beside a hard one.
+  const letterPeak = Math.max(peakOf(rShake), peakOf(tShake))
+
+  const hardest = landings.reduce((peak, { speed }) => Math.max(peak, speed), 0)
+  const impacts = landings
+    .filter(({ speed }) => speed >= hardest * DUST_SHARE)
+    .map(({ step, x, speed }) => ({
+      at: round(step / STEPS_PER_SAMPLE / last),
+      x: round(x),
+      strength: round(speed / hardest),
+    }))
 
   return {
     duration: Math.round((last * STEPS_PER_SAMPLE * 1000) / STEPS_PER_SECOND / PLAYBACK_RATE),
     firstImpact: Math.round(firstImpact),
     input: samples.map((_, index) => index / last),
     logs,
+    impacts,
+    shake: {
+      ground: normalise(groundShake, peakOf(groundShake)),
+      letters: [normalise(rShake, letterPeak), normalise(tShake, letterPeak)],
+      calm: calmFrom / last,
+    },
   }
 }
 

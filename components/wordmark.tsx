@@ -1,13 +1,27 @@
 import { Typography } from '@rootnative/components'
 import { useTheme } from '@rootnative/core'
 import { Motion, useAnimation, useShouldReduceMotion } from '@rootnative/inertia'
-import { interpolate, useAnimatedStyle, type SharedValue } from '@rootnative/inertia/reanimated'
+import {
+  Extrapolation,
+  interpolate,
+  useAnimatedStyle,
+  type SharedValue,
+} from '@rootnative/inertia/reanimated'
 import { useMemo, useRef } from 'react'
 import { StyleSheet, View, type ViewInstance } from 'react-native'
-import Svg, { Defs, Ellipse, G, LinearGradient, Path, RadialGradient, Stop } from 'react-native-svg'
+import Svg, {
+  Circle,
+  Defs,
+  Ellipse,
+  G,
+  LinearGradient,
+  Path,
+  RadialGradient,
+  Stop,
+} from 'react-native-svg'
 
 import { useAccent, useGround } from '../lib/accent'
-import { LOG_DROP, type LogTrack } from '../lib/log-drop'
+import { LOG_DROP, type Impact, type LogTrack } from '../lib/log-drop'
 import { ENTRANCE, ENTRANCE_MARKER, GROW, GROWTH_START } from '../lib/motion'
 import { useOnScreen } from '../lib/use-on-screen'
 import {
@@ -51,6 +65,47 @@ const SAPLING_SWAY = 4
 
 /** The "Your app" label comes in when the sapling is almost at its size. */
 const CALLOUT_DELAY = GROWTH_START + 900
+
+/**
+ * The shake of the letters when a log lands. The hardest landing lifts a
+ * letter beside the logs by `hop` log radii and tips it away from the logs by
+ * `tilt` degrees. The hardest hit on the side of the R or the t tips that
+ * letter by `lean` degrees.
+ */
+const SHAKE = { hop: 0.16, tilt: 2, lean: 5 }
+/**
+ * A letter this near to the logs moves in full, and the motion is gone
+ * `reach` further out, in log radii. The shake gets to a letter `lag`
+ * milliseconds later for each radius.
+ */
+const SHAKE_FALLOFF = { near: 3, reach: 7, lag: 12 }
+
+/** One cloud of dust on a board of 100 by 60, with the ground at the bottom. It opens to the right. */
+const DUST_BOARD = { width: 100, height: 60 }
+const DUST_BLOBS = [
+  { cx: 24, cy: 46, r: 18 },
+  { cx: 50, cy: 36, r: 24 },
+  { cx: 78, cy: 48, r: 15 },
+]
+/**
+ * The width of the cloud of the hardest landing and how far from the middle
+ * of the log it starts, in log radii, and the time it stays, in milliseconds.
+ */
+const DUST_SIZE = 1.5
+const DUST_START = 0.4
+const DUST_LIFE = 650
+/**
+ * The life of a cloud: it shows at once, it moves fast at first, and it is
+ * gone at the end. `spread` and `rise` are the travel in percent of its size.
+ */
+const DUST_PATH = {
+  at: [0, 0.1, 0.5, 1],
+  travel: [0, 0.35, 0.8, 1],
+  opacity: [0, 0.6, 0.45, 0],
+  scale: [0.35, 0.65, 0.9, 1.1],
+  spread: 70,
+  rise: 35,
+}
 
 function glyph(char: string): WordmarkGlyph {
   const found = WORDMARK_GLYPHS[char]
@@ -323,6 +378,199 @@ function FallingLog({ place, track, radius, clock, width, height }: FallingLogPr
   )
 }
 
+interface LetterShake {
+  /** The share of the full motion, from 0 to 1. */
+  gain: number
+  /** A letter left of the logs tips to the left, and one right of them to the right. */
+  side: -1 | 1
+  /** A log can hit the side of this letter: 0 is the R, 1 is the t. */
+  neighbour: 0 | 1 | null
+  /** How late the shake of the ground gets to the letter, on the clock. */
+  lag: number
+}
+
+/** How a landing moves the letter at `index`, or `null` for a letter that stays. */
+function letterShake(
+  glyphs: Line['glyphs'],
+  index: number,
+  slot: number,
+  radius: number,
+): LetterShake | null {
+  const letter = glyphs[index]
+  // The sapling stands on the i, so the i stays.
+  if (!letter || letter.char === ' ' || letter.char === DOTLESS_I || radius === 0) {
+    return null
+  }
+  const distance = Math.abs(letter.center - slot) / radius
+  const gain = Math.min(1, Math.max(0, 1 - (distance - SHAKE_FALLOFF.near) / SHAKE_FALLOFF.reach))
+  if (gain === 0) {
+    return null
+  }
+  const beforeLog = glyphs[index + 1]?.char === 'o'
+  const afterLog = glyphs[index - 1]?.char === 'o'
+  return {
+    gain,
+    side: letter.center < slot ? -1 : 1,
+    neighbour: beforeLog ? 0 : afterLog ? 1 : null,
+    // A track is 0 from `calm` to the end, so a letter can be this late and no later.
+    lag: Math.min((distance * SHAKE_FALLOFF.lag) / LOG_DROP.duration, 1 - LOG_DROP.shake.calm),
+  }
+}
+
+interface ShakenLetterProps {
+  char: string
+  x: number
+  baseline: number
+  scale: number
+  fill: string
+  shake: LetterShake
+  radius: number
+  clock: SharedValue<number>
+  width: number
+  height: number
+}
+
+/**
+ * A letter that a landing moves: a view over the art, as a log is, because a
+ * view can turn. It is in its place at the start and at the end of the clock,
+ * so it needs no entrance marker.
+ */
+function ShakenLetter({
+  char,
+  x,
+  baseline,
+  scale,
+  fill,
+  shake,
+  radius,
+  clock,
+  width,
+  height,
+}: ShakenLetterProps) {
+  const g = glyph(char)
+  // One unit of room around the ink, so the edge of the letter stays smooth.
+  const box = {
+    x: x + g.left * scale - 1,
+    y: baseline + g.top * scale - 1,
+    width: (g.right - g.left) * scale + 2,
+    height: (g.bottom - g.top) * scale + 2,
+  }
+  const tracks = useMemo(
+    () => ({
+      // The ground swings up and down, and a letter on it goes only up: it bounces.
+      hop: LOG_DROP.shake.ground.map(
+        (value) => (-Math.abs(value) * SHAKE.hop * shake.gain * radius * 100) / box.height,
+      ),
+      tilt: LOG_DROP.shake.ground.map((value) => value * shake.side * SHAKE.tilt * shake.gain),
+      lean:
+        shake.neighbour === null
+          ? null
+          : LOG_DROP.shake.letters[shake.neighbour].map((value) => value * SHAKE.lean),
+    }),
+    [shake, radius, box.height],
+  )
+  const shakeStyle = useAnimatedStyle(() => {
+    const late = clock.value - shake.lag
+    // The hit on the side of the letter has no lag: the log is at the letter.
+    const lean = tracks.lean ? interpolate(clock.value, LOG_DROP.input, tracks.lean) : 0
+    return {
+      transform: [
+        { translateY: `${interpolate(late, LOG_DROP.input, tracks.hop)}%` as const },
+        { rotate: `${interpolate(late, LOG_DROP.input, tracks.tilt) + lean}deg` },
+      ],
+    }
+  })
+
+  return (
+    <Motion.View
+      style={[
+        styles.piece,
+        styles.onGround,
+        {
+          left: `${(box.x / width) * 100}%`,
+          top: `${(box.y / height) * 100}%`,
+          width: `${(box.width / width) * 100}%`,
+          height: `${(box.height / height) * 100}%`,
+        },
+        shakeStyle,
+      ]}
+    >
+      <Svg width="100%" height="100%" viewBox={`${box.x} ${box.y} ${box.width} ${box.height}`}>
+        <Path d={g.d} fill={fill} transform={`translate(${x} ${baseline}) scale(${scale})`} />
+      </Svg>
+    </Motion.View>
+  )
+}
+
+interface DustCloudProps {
+  impact: Impact
+  /** The cloud goes to the left or to the right of the log. */
+  side: -1 | 1
+  /** Where the log touches the ground, in the units of the art. */
+  x: number
+  y: number
+  radius: number
+  clock: SharedValue<number>
+  width: number
+  height: number
+}
+
+/**
+ * The dust on one side of a log that lands. It is hidden at the start and at
+ * the end of the clock, so it has no entrance marker: a page with no script
+ * must not show it.
+ */
+function DustCloud({ impact, side, x, y, radius, clock, width, height }: DustCloudProps) {
+  const ground = useGround()
+  // A soft landing makes a small cloud.
+  const size = radius * DUST_SIZE * (0.6 + 0.4 * impact.strength)
+  const cloudHeight = (size * DUST_BOARD.height) / DUST_BOARD.width
+  const start = x + side * DUST_START * radius
+  const input = useMemo(() => {
+    const end = Math.min(1, impact.at + DUST_LIFE / LOG_DROP.duration)
+    return DUST_PATH.at.map((share) => impact.at + (end - impact.at) * share)
+  }, [impact.at])
+  const dustStyle = useAnimatedStyle(() => {
+    const travel = interpolate(clock.value, input, DUST_PATH.travel, Extrapolation.CLAMP)
+    return {
+      opacity: interpolate(clock.value, input, DUST_PATH.opacity, Extrapolation.CLAMP),
+      transform: [
+        { translateX: `${side * travel * DUST_PATH.spread}%` as const },
+        { translateY: `${-travel * DUST_PATH.rise}%` as const },
+        { scale: interpolate(clock.value, input, DUST_PATH.scale, Extrapolation.CLAMP) },
+      ],
+    }
+  })
+
+  return (
+    <Motion.View
+      style={[
+        styles.piece,
+        side === 1 ? styles.dustRight : styles.dustLeft,
+        {
+          left: `${((side === 1 ? start : start - size) / width) * 100}%`,
+          top: `${((y - cloudHeight) / height) * 100}%`,
+          width: `${(size / width) * 100}%`,
+          height: `${(cloudHeight / height) * 100}%`,
+        },
+        dustStyle,
+      ]}
+    >
+      <Svg width="100%" height="100%" viewBox={`0 0 ${DUST_BOARD.width} ${DUST_BOARD.height}`}>
+        {DUST_BLOBS.map(({ cx, cy, r }) => (
+          <Circle
+            key={cx}
+            cx={side === 1 ? cx : DUST_BOARD.width - cx}
+            cy={cy}
+            r={r}
+            fill={ground.dust}
+          />
+        ))}
+      </Svg>
+    </Motion.View>
+  )
+}
+
 /** An arrow from the "Your app" label to the leaf, with its head at the leaf. */
 function arrowPath(
   from: [number, number],
@@ -351,7 +599,8 @@ interface WordmarkProps {
  *
  * The logs drop from the top of the page into the word. When the first one
  * hits the ground the sapling starts to grow, and `RootNetwork` grows the
- * roots at the same time.
+ * roots at the same time. Each landing kicks up dust and shakes the letters
+ * near the logs.
  */
 export function Wordmark({ size }: WordmarkProps) {
   const theme = useTheme()
@@ -363,6 +612,9 @@ export function Wordmark({ size }: WordmarkProps) {
   const small = size === 'small'
   const logs = logPlaces(lines)
   const logRadius = logs[0] && logs[1] ? (logs[1].cx - logs[0].cx) / 2 : 0
+  /** The middle of the two logs, and where a log touches the ground. */
+  const slot = logs[0] ? logs[0].cx + logRadius : 0
+  const logFloor = logs[0] ? logs[0].cy + logs[0].ry : 0
   const clock = useAnimation(1, 'drop', { from: 0 })
   const boxRef = useRef<ViewInstance>(null)
   const onScreen = useOnScreen(boxRef)
@@ -408,7 +660,7 @@ export function Wordmark({ size }: WordmarkProps) {
         {lines.map(({ text, scale, baseline, glyphs }) => (
           <G key={text} fill={ground.wordmark}>
             {glyphs.map(({ char, x }, index) =>
-              char === 'o' ? null : (
+              char === 'o' || letterShake(glyphs, index, slot, logRadius) ? null : (
                 <Path
                   key={`${char}${index}`}
                   d={glyph(char).d}
@@ -419,6 +671,26 @@ export function Wordmark({ size }: WordmarkProps) {
           </G>
         ))}
       </Svg>
+      {lines.map(({ scale, baseline, glyphs }) =>
+        glyphs.map(({ char, x }, index) => {
+          const shake = char === 'o' ? null : letterShake(glyphs, index, slot, logRadius)
+          return shake ? (
+            <ShakenLetter
+              key={`${char}${index}`}
+              char={char}
+              x={x}
+              baseline={baseline}
+              scale={scale}
+              fill={ground.wordmark}
+              shake={shake}
+              radius={logRadius}
+              clock={clock}
+              width={width}
+              height={height}
+            />
+          ) : null
+        }),
+      )}
       <Motion.View
         initial={{ scale: 0 }}
         animate={{ scale: 1 }}
@@ -501,6 +773,22 @@ export function Wordmark({ size }: WordmarkProps) {
           </View>
         </View>
       </Motion.View>
+      {/* Behind the logs: the dust comes out from below a log. */}
+      {LOG_DROP.impacts.flatMap((impact) =>
+        ([-1, 1] as const).map((side) => (
+          <DustCloud
+            key={`${impact.at}${side}`}
+            impact={impact}
+            side={side}
+            x={(logs[0]?.cx ?? 0) + impact.x * logRadius}
+            y={logFloor}
+            radius={logRadius}
+            clock={clock}
+            width={width}
+            height={height}
+          />
+        )),
+      )}
       {logs.map((place, index) => {
         const track = LOG_DROP.logs[index]
         return track ? (
@@ -529,6 +817,15 @@ const styles = StyleSheet.create({
   },
   fill: {
     flex: 1,
+  },
+  onGround: {
+    transformOrigin: '50% 100%',
+  },
+  dustLeft: {
+    transformOrigin: '100% 100%',
+  },
+  dustRight: {
+    transformOrigin: '0% 100%',
   },
   callout: {
     position: 'absolute',

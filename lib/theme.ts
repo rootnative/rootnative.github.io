@@ -64,6 +64,8 @@ export type Ground = {
   /** The page above the ground, and the wordmark on it. */
   page: string
   wordmark: string
+  /** The dust that a log kicks up from the ground, in front of the page. */
+  dust: string
   /** The soil of the hero, from the grass down. */
   soil: string
   soilDeep: string
@@ -133,8 +135,8 @@ const SOIL = {
 } as const
 
 export const GROUND: { light: Ground; dark: Ground } = {
-  light: { ...SOIL, page: '#f4f0e6', wordmark: '#1e1a15' },
-  dark: { ...SOIL, page: '#14110d', wordmark: '#f4f0e6' },
+  light: { ...SOIL, page: '#f4f0e6', wordmark: '#1e1a15', dust: SOIL.pebbles[2] },
+  dark: { ...SOIL, page: '#14110d', wordmark: '#f4f0e6', dust: SOIL.onSoilMuted },
 }
 
 // The seed only sets the secondary and tertiary roles: the status pills and
