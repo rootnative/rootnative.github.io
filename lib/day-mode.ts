@@ -2,6 +2,7 @@ import type { ThemeMode } from '@rootnative/core'
 import { useSyncExternalStore } from 'react'
 
 import { daylight, MODE_CHOICE_KEY, type Season } from './daylight'
+import { startThemeFade } from './theme-fade'
 
 type Scheme = 'light' | 'dark'
 
@@ -17,9 +18,22 @@ function emit() {
   listeners.forEach((listener) => listener())
 }
 
+/** The theme at the last look at the clock, to see a sunrise or a sunset in a tab that stays open. */
+let lastMode: Scheme | undefined
+
+function lookAtClock() {
+  const mode = clientMode()
+  if (lastMode !== undefined && mode !== lastMode) {
+    startThemeFade()
+  }
+  lastMode = mode
+  emit()
+}
+
 function subscribe(listener: () => void) {
   listeners.add(listener)
-  timer ??= setInterval(emit, CLOCK_INTERVAL)
+  lastMode ??= clientMode()
+  timer ??= setInterval(lookAtClock, CLOCK_INTERVAL)
   return () => {
     listeners.delete(listener)
     if (listeners.size === 0) {
@@ -80,6 +94,7 @@ export function useSeason(): Season {
  * before the first paint.
  */
 export function chooseMode(mode: ThemeMode) {
+  startThemeFade()
   choice = mode === 'system' ? null : mode
   try {
     if (choice) {
@@ -90,5 +105,6 @@ export function chooseMode(mode: ThemeMode) {
   } catch {
     // The choice still holds until the page closes.
   }
+  lastMode = clientMode()
   emit()
 }

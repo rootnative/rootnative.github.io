@@ -101,6 +101,14 @@ export const HOVER: TimingTransition = TRANSITIONS.hover
 export const CRAWL: TimingTransition = TRANSITIONS.crawl
 
 /**
+ * The fade of the page colours when the theme changes: the standard curve, a
+ * little slower than `hover`. This is the one curve that CSS runs and not
+ * inertia: a change of the theme changes each coloured element in one render,
+ * so `lib/theme-fade.ts` writes it as a CSS transition.
+ */
+export const THEME_FADE = { duration: 450, curve: 'cubic-bezier(0.2, 0, 0, 1)' }
+
+/**
  * When the sapling and the roots start to grow, in milliseconds from the
  * mount of the hero: the moment the first log hits the ground.
  */

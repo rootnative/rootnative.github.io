@@ -11,6 +11,7 @@ import type { PropsWithChildren } from 'react'
 import { dayGuardScript } from '../lib/daylight'
 import { firstPaintCss } from '../lib/first-paint'
 import { ROOTS_ATTRIBUTE } from '../lib/motion'
+import { themeFadeCss } from '../lib/theme-fade'
 import { ACCENTS, darkTheme, lightTheme } from '../lib/theme'
 
 const LIGHT_BACKGROUND = lightTheme.colors.background
@@ -121,6 +122,7 @@ export default function Root({ children }: PropsWithChildren) {
         <style dangerouslySetInnerHTML={{ __html: rootCss }} />
         <script dangerouslySetInnerHTML={{ __html: slashRedirect + schemeGuard.script }} />
         <style dangerouslySetInnerHTML={{ __html: schemeGuard.css + firstPaint }} />
+        <style dangerouslySetInnerHTML={{ __html: themeFadeCss() }} />
         <style dangerouslySetInnerHTML={{ __html: entranceGuardCss() + rootsGuard.css }} />
         <noscript>
           <style
