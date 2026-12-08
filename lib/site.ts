@@ -16,16 +16,20 @@ export const MAINTAINER = { name: 'Rajendran Nadar', url: 'https://github.com/ra
 
 export const PAGE_TITLE = 'Root Native — libraries that power React Native & Expo apps'
 
+/** The logo of the organisation in the JSON-LD: the org avatar at 460 px, the largest size GitHub serves. */
+export const ORG_LOGO = 'https://avatars.githubusercontent.com/rootnative?size=460'
+
 /**
- * The share card and the Organization logo: the org avatar at 460 px, the
- * largest size GitHub serves. The avatar is square, so the Twitter card stays
- * `summary`; `summary_large_image` crops the image to 2:1.
+ * The share card: the image that a link to the site shows in other apps. It
+ * is 1200 by 630, so the Twitter card is the large one. `yarn build:share-card`
+ * writes the file to `public/`, which the export copies to the root of the site.
  */
 export const SHARE_CARD = {
-  image: 'https://avatars.githubusercontent.com/rootnative?size=460',
-  imageSize: { width: 460, height: 460 },
-  imageAlt: 'Root Native logo',
-  twitterCard: 'summary',
+  image: `${site.url}/share-card.png`,
+  imageSize: { width: 1200, height: 630 },
+  imageAlt:
+    'Root Native: strong roots for React Native and Expo apps. The name stands on grass, with roots in the soil below it.',
+  twitterCard: 'summary_large_image',
 } satisfies Pick<PageMeta, 'image' | 'imageSize' | 'imageAlt' | 'twitterCard'>
 
 export const PAGE_DESCRIPTION =

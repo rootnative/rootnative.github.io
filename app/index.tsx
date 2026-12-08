@@ -14,14 +14,14 @@ import { SeedBank } from '../components/seed-bank'
 import { SiteFooter } from '../components/site-footer'
 import { SoilLayer } from '../components/soil-layer'
 import { GROUPS, LIBRARIES, LINKS } from '../lib/libraries'
-import { MAINTAINER, PAGE_DESCRIPTION, PAGE_TITLE, SHARE_CARD, site } from '../lib/site'
+import { MAINTAINER, ORG_LOGO, PAGE_DESCRIPTION, PAGE_TITLE, SHARE_CARD, site } from '../lib/site'
 
 const JSON_LD = [
   {
     ...organization({
       name: site.name,
       url: site.url,
-      logo: SHARE_CARD.image,
+      logo: ORG_LOGO,
       sameAs: [LINKS.org],
     }),
     // `organization()` takes no founder, and `JsonLd` takes extra keys.
