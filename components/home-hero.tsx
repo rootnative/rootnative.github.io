@@ -5,6 +5,7 @@ import { StyleSheet, Text } from 'react-native'
 import { useAccent } from '../lib/accent'
 import { firstPaint } from '../lib/first-paint'
 import { LINKS } from '../lib/libraries'
+import { BuiltWith } from './built-with'
 import { Button } from './button'
 import { LinkButton } from './link-button'
 import { RootNetwork, type NetworkLayout } from './root-network'
@@ -88,6 +89,11 @@ export function HomeHero({ onDigIn, onGroundLayout }: HomeHeroProps) {
               </Grid.Cell>
               <Grid.Cell span={twoColumns ? 5 : 12}>
                 <Column gap="lg">
+                  {/* Just above the description, where a visitor reads first. The
+                      row keeps the button as wide as its text. */}
+                  <Row>
+                    <BuiltWith variant="button" />
+                  </Row>
                   <Typography
                     variant="titleMedium"
                     {...firstPaint('muted')}

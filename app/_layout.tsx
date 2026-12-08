@@ -1,3 +1,4 @@
+import { PortalHost } from '@rootnative/components'
 import { mdiResolver } from '@rootnative/components/mdi'
 import { ThemeProvider, useTheme, useThemeMode } from '@rootnative/core'
 import { MotionConfig } from '@rootnative/inertia'
@@ -69,11 +70,15 @@ export default function RootLayout() {
       <MotionConfig reducedMotion="user" transitions={TRANSITIONS}>
         <SeoProvider site={site}>
           <NavigationTheme>
-            {/* `main` renders `<main>` on the web, one per page, around the
-                screen. The footer of the home page is the `contentinfo`. */}
-            <View role="main" style={styles.main}>
-              <Stack screenOptions={{ headerShown: false }} />
-            </View>
+            {/* The popup of `BuiltWith` renders in the layer of this host,
+                over the page and outside `<main>`. */}
+            <PortalHost>
+              {/* `main` renders `<main>` on the web, one per page, around the
+                  screen. The footer of the home page is the `contentinfo`. */}
+              <View role="main" style={styles.main}>
+                <Stack screenOptions={{ headerShown: false }} />
+              </View>
+            </PortalHost>
           </NavigationTheme>
         </SeoProvider>
       </MotionConfig>

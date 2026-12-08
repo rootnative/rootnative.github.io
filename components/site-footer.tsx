@@ -1,6 +1,6 @@
 import { Column, Row, Typography } from '@rootnative/components'
 import { Link } from 'expo-router'
-import { StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import Svg, { Defs, Path, Pattern, Rect } from 'react-native-svg'
 
 import { useGround } from '../lib/accent'
@@ -8,6 +8,7 @@ import { MARK_ORG } from '../lib/brand-marks'
 import { LIBRARIES, LINKS } from '../lib/libraries'
 import { MAINTAINER } from '../lib/site'
 import { MONO_FONT } from '../lib/typography'
+import { BuiltWith } from './built-with'
 import { BrandMark } from './brand-mark'
 import { Reveal } from './reveal'
 import { PageWidth, WaveEdge } from './soil'
@@ -145,11 +146,12 @@ export function SiteFooter() {
               <Typography variant="bodySmall" style={muted}>
                 Open source, MIT licensed.
               </Typography>
-              <Typography variant="bodySmall" style={muted}>
-                This site runs on Root Native: <Text style={{ color: ground.link }}>web</Text>,{' '}
-                <Text style={{ color: ground.link }}>ui</Text> and{' '}
-                <Text style={{ color: ground.link }}>inertia</Text>.
-              </Typography>
+              <Row align="center" gap="sm" wrap>
+                <Typography variant="bodySmall" style={muted}>
+                  This site is built with our own packages.
+                </Typography>
+                <BuiltWith variant="link" />
+              </Row>
             </Row>
           </Column>
         </Reveal>
