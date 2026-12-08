@@ -68,6 +68,16 @@ export type Ground = {
   dust: string
   /** The sun, the moon and the stars behind the wordmark. Each scheme can show each of them: one body sets as the other rises. */
   sky: { sun: string; moon: string; star: string }
+  /** The animals in the soil: an earthworm and its band, an ant, a grub and its head, a beetle and its head. */
+  life: {
+    worm: string
+    wormBand: string
+    ant: string
+    grub: string
+    grubHead: string
+    beetle: string
+    beetleHead: string
+  }
   /** What falls from the sky in a season. It follows the scheme: white snow doesn't show on the light page. */
   snow: string
   petal: string
@@ -116,6 +126,15 @@ export type Ground = {
 
 const SOIL = {
   sky: { sun: '#e9b23c', moon: '#e8dcc6', star: '#e8dcc6' },
+  life: {
+    worm: '#cf9484',
+    wormBand: '#e8b8a8',
+    ant: '#c45a2c',
+    grub: '#eadcb8',
+    grubHead: '#b4622f',
+    beetle: '#a6a34c',
+    beetleHead: '#6f6d2c',
+  },
   season: {
     snowCover: '#f7f9fa',
     leaves: ['#c8642a', '#e09a2f', '#9a4a22'],

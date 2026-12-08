@@ -11,9 +11,13 @@ import { SeasonGround, SeasonSky } from './season'
 import { SiteHeader } from './site-header'
 import { Sky } from './sky'
 import { Grass, PageWidth, SoilBand } from './soil'
+import { SOIL_LIFE, SoilLife } from './soil-life'
 import { Wordmark, type WordmarkSize } from './wordmark'
 
 const GRID_COLUMNS = 12
+
+/** The ants walk just below the grass. The soil of the hero has no burrow at its bottom. */
+const ROOTS_LANES = { top: 16, bottom: 0, bend: 3 }
 
 interface HomeHeroProps {
   /** Scrolls to the layers below the hero. */
@@ -108,6 +112,7 @@ export function HomeHero({ onDigIn, onGroundLayout }: HomeHeroProps) {
         <SeasonGround />
       </Box>
       <SoilBand>
+        <SoilLife creatures={SOIL_LIFE.roots} lanes={ROOTS_LANES} />
         <PageWidth>
           <RootNetwork layout={network} wordmark={wordmark} />
         </PageWidth>

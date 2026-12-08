@@ -64,6 +64,13 @@ export const TRANSITIONS = {
     easing: cubicBezier('linear'),
     repeat: { count: 'infinite', alternate: false },
   },
+  /** The clock of an animal in the soil: one run along its burrow, at one speed, with no end. Each animal sets the time of its own run. */
+  crawl: {
+    type: 'timing',
+    duration: 20000,
+    easing: cubicBezier('linear'),
+    repeat: { count: 'infinite', alternate: false },
+  },
   /** The sapling in the wind: there and back, with no end. */
   sway: {
     type: 'timing',
@@ -91,6 +98,7 @@ export const ENTRANCE: TimingTransition = TRANSITIONS.entrance
 export const GROW: TimingTransition = TRANSITIONS.grow
 export const POP: TimingTransition = TRANSITIONS.pop
 export const HOVER: TimingTransition = TRANSITIONS.hover
+export const CRAWL: TimingTransition = TRANSITIONS.crawl
 
 /**
  * When the sapling and the roots start to grow, in milliseconds from the
@@ -154,6 +162,7 @@ declare module '@rootnative/inertia' {
     hover: TransitionConfig
     orbit: TransitionConfig
     fall: TransitionConfig
+    crawl: TransitionConfig
     sway: TransitionConfig
     flow: TransitionConfig
   }

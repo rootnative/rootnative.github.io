@@ -22,9 +22,19 @@ import {
   type NetworkLayout,
 } from './root-network'
 import { PageWidth, WaveEdge } from './soil'
+import { SOIL_LIFE, SoilLife } from './soil-life'
 
 /** The width of the taproot in each layer: it thins as it goes down. */
 const TAPROOT_WIDTH = { wide: [8, 6, 5], tall: [6, 5, 4] }
+
+/**
+ * The burrows of the animals of a layer, in the padding above the heading and
+ * below the cards. The bottom one stays above the wavy edge of the next layer.
+ */
+const LANES = {
+  wide: { top: 38, bottom: 54, bend: 7 },
+  tall: { top: 18, bottom: 33, bend: 4 },
+}
 
 /** On a phone the cards start right of the taproot, and a short root runs to each one. */
 const TALL_INDENT = 56
@@ -136,6 +146,7 @@ export function SoilLayer({
   return (
     <View ref={layerRef} onLayout={onLayout} style={{ backgroundColor: tone?.color }}>
       <WaveEdge color={tone?.color ?? ground.soil} seed={index * 2 + 1} />
+      <SoilLife creatures={SOIL_LIFE.layers[index] ?? []} lanes={LANES[layout]} />
       {/* Above the wavy edge, so the taproot runs on over it from the layer above. */}
       <PageWidth style={styles.content}>
         <View style={wide ? styles.innerWide : styles.innerTall}>
