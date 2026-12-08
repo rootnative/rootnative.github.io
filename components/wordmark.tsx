@@ -1,6 +1,6 @@
 import { Typography } from '@rootnative/components'
 import { useTheme } from '@rootnative/core'
-import { Motion, useAnimation, useShouldReduceMotion } from '@rootnative/inertia'
+import { Motion, useAnimation, useAnimator, useShouldReduceMotion } from '@rootnative/inertia'
 import {
   Extrapolation,
   interpolate,
@@ -8,7 +8,7 @@ import {
   type SharedValue,
 } from '@rootnative/inertia/reanimated'
 import { useMemo, useRef } from 'react'
-import { StyleSheet, View, type ViewInstance } from 'react-native'
+import { Pressable, StyleSheet, View, type ViewInstance } from 'react-native'
 import Svg, {
   Circle,
   Defs,
@@ -619,6 +619,16 @@ export function Wordmark({ size }: WordmarkProps) {
   const slot = logs[0] ? logs[0].cx + logRadius : 0
   const logFloor = logs[0] ? logs[0].cy + logs[0].ry : 0
   const clock = useAnimation(1, 'drop', { from: 0 })
+  const animate = useAnimator()
+  // A press on the logs plays the fall again: the logs, the dust and the shake
+  // of the letters. The sapling and the roots stay, because they have grown.
+  // A press does nothing while the logs are on their way down.
+  const replay = () => {
+    if (clock.value === 1) {
+      clock.value = 0
+      animate(clock, 1, 'drop')
+    }
+  }
   const boxRef = useRef<ViewInstance>(null)
   const onScreen = useOnScreen(boxRef)
   const reduceMotion = useShouldReduceMotion()
@@ -653,159 +663,179 @@ export function Wordmark({ size }: WordmarkProps) {
       )
 
   return (
-    <View
-      ref={boxRef}
-      role="img"
-      accessibilityLabel="Root Native"
-      style={[styles.box, { aspectRatio: width / height }]}
-    >
-      <Svg width="100%" height="100%" viewBox={`0 0 ${width} ${height}`}>
-        {lines.map(({ text, scale, baseline, glyphs }) => (
-          <G key={text} fill={ground.wordmark}>
-            {glyphs.map(({ char, x }, index) =>
-              char === 'o' || letterShake(glyphs, index, slot, logRadius) ? null : (
-                <Path
-                  key={`${char}${index}`}
-                  d={glyph(char).d}
-                  transform={`translate(${x} ${baseline}) scale(${scale})`}
-                />
-              ),
-            )}
-          </G>
-        ))}
-      </Svg>
-      {lines.map(({ scale, baseline, glyphs }) =>
-        glyphs.map(({ char, x }, index) => {
-          const shake = char === 'o' ? null : letterShake(glyphs, index, slot, logRadius)
-          return shake ? (
-            <ShakenLetter
-              key={`${char}${index}`}
-              char={char}
-              x={x}
-              baseline={baseline}
-              scale={scale}
-              fill={ground.wordmark}
-              shake={shake}
+    <View style={[styles.box, { aspectRatio: width / height }]}>
+      {/* The art is an image for a screen reader, so the button that plays
+          the fall again is beside it, not in it. */}
+      <View ref={boxRef} role="img" accessibilityLabel="Root Native" style={styles.fill}>
+        <Svg width="100%" height="100%" viewBox={`0 0 ${width} ${height}`}>
+          {lines.map(({ text, scale, baseline, glyphs }) => (
+            <G key={text} fill={ground.wordmark}>
+              {glyphs.map(({ char, x }, index) =>
+                char === 'o' || letterShake(glyphs, index, slot, logRadius) ? null : (
+                  <Path
+                    key={`${char}${index}`}
+                    d={glyph(char).d}
+                    transform={`translate(${x} ${baseline}) scale(${scale})`}
+                  />
+                ),
+              )}
+            </G>
+          ))}
+        </Svg>
+        {lines.map(({ scale, baseline, glyphs }) =>
+          glyphs.map(({ char, x }, index) => {
+            const shake = char === 'o' ? null : letterShake(glyphs, index, slot, logRadius)
+            return shake ? (
+              <ShakenLetter
+                key={`${char}${index}`}
+                char={char}
+                x={x}
+                baseline={baseline}
+                scale={scale}
+                fill={ground.wordmark}
+                shake={shake}
+                radius={logRadius}
+                clock={clock}
+                width={width}
+                height={height}
+              />
+            ) : null
+          }),
+        )}
+        <Motion.View
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          transition={{ ...GROW, delay: GROWTH_START }}
+          style={[
+            styles.piece,
+            {
+              left: `${(sapling.x / width) * 100}%`,
+              top: `${(sapling.y / height) * 100}%`,
+              width: `${(sapling.width / width) * 100}%`,
+              height: `${(sapling.height / height) * 100}%`,
+              transformOrigin: saplingOrigin,
+            },
+          ]}
+        >
+          {/* The sway is a layer of its own: the growth has the scale of the
+              layer around it. It stops when the wordmark is off the screen. */}
+          <Motion.View
+            initial={{ rotate: 0 }}
+            animate={{ rotate: swaying ? SAPLING_SWAY : 0 }}
+            transition={swaying ? 'sway' : 'hover'}
+            style={[styles.fill, { transformOrigin: saplingOrigin }]}
+          >
+            <Svg
+              width="100%"
+              height="100%"
+              viewBox={`${sapling.x} ${sapling.y} ${sapling.width} ${sapling.height}`}
+            >
+              <Defs>
+                <LinearGradient id="wordmark-leaf" x1="0" y1="1" x2="1" y2="0">
+                  <Stop offset="0" stopColor={leafColours[0]} />
+                  <Stop offset="1" stopColor={leafColours[1]} />
+                </LinearGradient>
+              </Defs>
+              <Path
+                d={paths.stem}
+                stroke={ground.grass[2]}
+                strokeWidth={8 * u}
+                strokeLinecap="round"
+                fill="none"
+              />
+              <Path d={paths.left} fill="url(#wordmark-leaf)" />
+              <Path d={paths.right} fill="url(#wordmark-leaf)" />
+            </Svg>
+          </Motion.View>
+        </Motion.View>
+        <Motion.View
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ ...ENTRANCE, delay: CALLOUT_DELAY }}
+          style={styles.callout}
+        >
+          <Svg width="100%" height="100%" viewBox={`0 0 ${width} ${height}`}>
+            <G
+              stroke={accent.text}
+              strokeWidth={small ? 1.6 : 2.2}
+              fill="none"
+              strokeLinecap="round"
+            >
+              <Path d={arrow.line} />
+              <Path d={arrow.head} strokeLinejoin="round" />
+            </G>
+          </Svg>
+          {/* Text over the art, not SVG text, as in `RootNetwork`. The label
+              ends at its point, so it grows to the left. */}
+          <View
+            style={[
+              styles.anchor,
+              { left: `${(label.x / width) * 100}%`, top: `${(label.y / height) * 100}%` },
+            ]}
+          >
+            <View style={styles.label}>
+              <Typography
+                variant={small ? 'titleSmall' : 'titleMedium'}
+                style={[styles.labelTitle, styles.end, { color: theme.colors.onBackground }]}
+              >
+                Your app
+              </Typography>
+              <Typography
+                variant="bodySmall"
+                style={[styles.end, { color: theme.colors.onSurfaceVariant }]}
+              >
+                grows on these roots
+              </Typography>
+            </View>
+          </View>
+        </Motion.View>
+        {/* Behind the logs: the dust comes out from below a log. */}
+        {LOG_DROP.impacts.flatMap((impact) =>
+          ([-1, 1] as const).map((side) => (
+            <DustCloud
+              key={`${impact.at}${side}`}
+              impact={impact}
+              side={side}
+              x={(logs[0]?.cx ?? 0) + impact.x * logRadius}
+              y={logFloor}
+              radius={logRadius}
+              clock={clock}
+              width={width}
+              height={height}
+            />
+          )),
+        )}
+        {logs.map((place, index) => {
+          const track = LOG_DROP.logs[index]
+          return track ? (
+            <FallingLog
+              key={place.id}
+              place={place}
+              track={track}
               radius={logRadius}
               clock={clock}
               width={width}
               height={height}
             />
           ) : null
-        }),
-      )}
-      <Motion.View
-        initial={{ scale: 0 }}
-        animate={{ scale: 1 }}
-        transition={{ ...GROW, delay: GROWTH_START }}
-        style={[
-          styles.piece,
-          {
-            left: `${(sapling.x / width) * 100}%`,
-            top: `${(sapling.y / height) * 100}%`,
-            width: `${(sapling.width / width) * 100}%`,
-            height: `${(sapling.height / height) * 100}%`,
-            transformOrigin: saplingOrigin,
-          },
-        ]}
-      >
-        {/* The sway is a layer of its own: the growth has the scale of the
-            layer around it. It stops when the wordmark is off the screen. */}
-        <Motion.View
-          initial={{ rotate: 0 }}
-          animate={{ rotate: swaying ? SAPLING_SWAY : 0 }}
-          transition={swaying ? 'sway' : 'hover'}
-          style={[styles.fill, { transformOrigin: saplingOrigin }]}
-        >
-          <Svg
-            width="100%"
-            height="100%"
-            viewBox={`${sapling.x} ${sapling.y} ${sapling.width} ${sapling.height}`}
-          >
-            <Defs>
-              <LinearGradient id="wordmark-leaf" x1="0" y1="1" x2="1" y2="0">
-                <Stop offset="0" stopColor={leafColours[0]} />
-                <Stop offset="1" stopColor={leafColours[1]} />
-              </LinearGradient>
-            </Defs>
-            <Path
-              d={paths.stem}
-              stroke={ground.grass[2]}
-              strokeWidth={8 * u}
-              strokeLinecap="round"
-              fill="none"
-            />
-            <Path d={paths.left} fill="url(#wordmark-leaf)" />
-            <Path d={paths.right} fill="url(#wordmark-leaf)" />
-          </Svg>
-        </Motion.View>
-      </Motion.View>
-      <Motion.View
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ ...ENTRANCE, delay: CALLOUT_DELAY }}
-        style={styles.callout}
-      >
-        <Svg width="100%" height="100%" viewBox={`0 0 ${width} ${height}`}>
-          <G stroke={accent.text} strokeWidth={small ? 1.6 : 2.2} fill="none" strokeLinecap="round">
-            <Path d={arrow.line} />
-            <Path d={arrow.head} strokeLinejoin="round" />
-          </G>
-        </Svg>
-        {/* Text over the art, not SVG text, as in `RootNetwork`. The label
-            ends at its point, so it grows to the left. */}
-        <View
+        })}
+      </View>
+      {logs[0] && logs[1] ? (
+        <Pressable
+          role="button"
+          accessibilityLabel="Play the log drop again"
+          onPress={replay}
           style={[
-            styles.anchor,
-            { left: `${(label.x / width) * 100}%`, top: `${(label.y / height) * 100}%` },
+            styles.replay,
+            {
+              left: `${((logs[0].cx - logs[0].rx) / width) * 100}%`,
+              top: `${((logs[0].cy - logs[0].ry) / height) * 100}%`,
+              width: `${((logs[1].cx + logs[1].rx - (logs[0].cx - logs[0].rx)) / width) * 100}%`,
+              height: `${((logs[0].ry * 2) / height) * 100}%`,
+            },
           ]}
-        >
-          <View style={styles.label}>
-            <Typography
-              variant={small ? 'titleSmall' : 'titleMedium'}
-              style={[styles.labelTitle, styles.end, { color: theme.colors.onBackground }]}
-            >
-              Your app
-            </Typography>
-            <Typography
-              variant="bodySmall"
-              style={[styles.end, { color: theme.colors.onSurfaceVariant }]}
-            >
-              grows on these roots
-            </Typography>
-          </View>
-        </View>
-      </Motion.View>
-      {/* Behind the logs: the dust comes out from below a log. */}
-      {LOG_DROP.impacts.flatMap((impact) =>
-        ([-1, 1] as const).map((side) => (
-          <DustCloud
-            key={`${impact.at}${side}`}
-            impact={impact}
-            side={side}
-            x={(logs[0]?.cx ?? 0) + impact.x * logRadius}
-            y={logFloor}
-            radius={logRadius}
-            clock={clock}
-            width={width}
-            height={height}
-          />
-        )),
-      )}
-      {logs.map((place, index) => {
-        const track = LOG_DROP.logs[index]
-        return track ? (
-          <FallingLog
-            key={place.id}
-            place={place}
-            track={track}
-            radius={logRadius}
-            clock={clock}
-            width={width}
-            height={height}
-          />
-        ) : null
-      })}
+        />
+      ) : null}
     </View>
   )
 }
@@ -820,6 +850,9 @@ const styles = StyleSheet.create({
   },
   fill: {
     flex: 1,
+  },
+  replay: {
+    position: 'absolute',
   },
   onGround: {
     transformOrigin: '50% 100%',
