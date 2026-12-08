@@ -13,6 +13,7 @@ import { SiteHeader } from '../components/site-header'
 import { STAGGER_INTERVAL } from '../lib/motion'
 import { SHOWCASE_APPS } from '../lib/showcase-apps'
 import { SHARE_CARD, site } from '../lib/site'
+import { firstPaint } from '../lib/first-paint'
 
 const PAGE_META = {
   title: 'Apps built with Root Native',
@@ -59,13 +60,19 @@ export default function ShowcaseScreen() {
           <Column gap="md">
             <Stagger interval={STAGGER_INTERVAL}>
               <Rise fade={false}>
-                <Typography level={1} variant={titleVariant} style={styles.title}>
+                <Typography
+                  level={1}
+                  variant={titleVariant}
+                  {...firstPaint('text')}
+                  style={styles.title}
+                >
                   Built with Root Native
                 </Typography>
               </Rise>
               <Rise fade={false}>
                 <Typography
                   variant="titleLarge"
+                  {...firstPaint('muted')}
                   style={[styles.lead, { color: theme.colors.onSurfaceVariant }]}
                 >
                   Apps that use the Root Native projects. The developer of each app added it with a

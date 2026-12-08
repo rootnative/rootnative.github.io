@@ -11,6 +11,7 @@ import { SiteFooter } from '../components/site-footer'
 import { SiteHeader } from '../components/site-header'
 import { STAGGER_INTERVAL } from '../lib/motion'
 import { MONO_FONT } from '../lib/typography'
+import { firstPaint } from '../lib/first-paint'
 
 export default function NotFoundScreen() {
   const theme = useTheme()
@@ -51,13 +52,19 @@ export default function NotFoundScreen() {
                 </Row>
               </Rise>
               <Rise fade={false}>
-                <Typography level={1} variant={titleVariant} style={styles.title}>
+                <Typography
+                  level={1}
+                  variant={titleVariant}
+                  {...firstPaint('text')}
+                  style={styles.title}
+                >
                   Page not found
                 </Typography>
               </Rise>
               <Rise fade={false}>
                 <Typography
                   variant="titleLarge"
+                  {...firstPaint('muted')}
                   style={[styles.lead, { color: theme.colors.onSurfaceVariant }]}
                 >
                   This address has no page. The projects and their docs start from the home page.

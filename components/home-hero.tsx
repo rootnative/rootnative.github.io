@@ -3,6 +3,7 @@ import { useBreakpointValue, useTheme } from '@rootnative/core'
 import { StyleSheet, Text } from 'react-native'
 
 import { useAccent } from '../lib/accent'
+import { firstPaint } from '../lib/first-paint'
 import { LINKS } from '../lib/libraries'
 import { Button } from './button'
 import { LinkButton } from './link-button'
@@ -54,25 +55,42 @@ export function HomeHero({ onDigIn, onGroundLayout }: HomeHeroProps) {
           <Column gap="lg" style={styles.top}>
             <Row align="center" gap="sm">
               <Box style={[styles.rule, { backgroundColor: accent.text }]} />
-              <Typography variant="labelMedium" style={[styles.eyebrow, { color: accent.text }]}>
+              <Typography
+                variant="labelMedium"
+                {...firstPaint('accent')}
+                style={[styles.eyebrow, { color: accent.text }]}
+              >
                 OPEN-SOURCE PACKAGES · REACT NATIVE & EXPO
               </Typography>
             </Row>
             <Grid columns={GRID_COLUMNS} gap="xl">
               <Grid.Cell span={twoColumns ? 7 : 12}>
                 <Typography level={1} variant={titleVariant} style={styles.title}>
-                  <Text style={{ color: theme.colors.onBackground }}>Strong roots for</Text>
+                  <Text {...firstPaint('ink')} style={{ color: theme.colors.onBackground }}>
+                    Strong roots for
+                  </Text>
                   {twoColumns ? '\n' : ' '}
-                  <Text style={{ color: accent.text }}>React Native</Text>
-                  <Text style={{ color: theme.colors.onBackground }}> and </Text>
-                  <Text style={{ color: accent.text }}>Expo</Text>
-                  <Text style={{ color: theme.colors.onBackground }}> apps.</Text>
+                  <Text {...firstPaint('accent')} style={{ color: accent.text }}>
+                    React Native
+                  </Text>
+                  <Text {...firstPaint('ink')} style={{ color: theme.colors.onBackground }}>
+                    {' '}
+                    and{' '}
+                  </Text>
+                  <Text {...firstPaint('accent')} style={{ color: accent.text }}>
+                    Expo
+                  </Text>
+                  <Text {...firstPaint('ink')} style={{ color: theme.colors.onBackground }}>
+                    {' '}
+                    apps.
+                  </Text>
                 </Typography>
               </Grid.Cell>
               <Grid.Cell span={twoColumns ? 5 : 12}>
                 <Column gap="lg">
                   <Typography
                     variant="titleMedium"
+                    {...firstPaint('muted')}
                     style={[styles.lede, { color: theme.colors.onSurfaceVariant }]}
                   >
                     Root Native builds open-source packages for React Native and Expo. A healthy app

@@ -9,8 +9,9 @@ import { ScrollViewStyleReset, useServerDocumentContext } from 'expo-router/html
 import type { PropsWithChildren } from 'react'
 
 import { dayGuardScript } from '../lib/daylight'
+import { firstPaintCss } from '../lib/first-paint'
 import { ROOTS_ATTRIBUTE } from '../lib/motion'
-import { darkTheme, lightTheme } from '../lib/theme'
+import { ACCENTS, darkTheme, lightTheme } from '../lib/theme'
 
 const LIGHT_BACKGROUND = lightTheme.colors.background
 const DARK_BACKGROUND = darkTheme.colors.background
@@ -37,6 +38,18 @@ const schemeGuard = {
   script: dayGuardScript(SCHEME_ATTRIBUTE),
   css: schemeGuardCss({ background: DARK_BACKGROUND }),
 }
+
+/**
+ * The guard hides the page from a night visitor until the script runs. The
+ * title and the first paragraph of each page stay visible in that time, in
+ * the colours of the dark theme: see `firstPaint` in `lib/first-paint.ts`.
+ */
+const firstPaint = firstPaintCss({
+  ink: darkTheme.colors.onBackground,
+  text: darkTheme.colors.onSurface,
+  muted: darkTheme.colors.onSurfaceVariant,
+  accent: ACCENTS.dark.text,
+})
 
 /**
  * A root of the network starts hidden by its stroke offset, and inertia's
@@ -83,7 +96,7 @@ export default function Root({ children }: PropsWithChildren) {
         <ScrollViewStyleReset />
         <style dangerouslySetInnerHTML={{ __html: rootCss }} />
         <script dangerouslySetInnerHTML={{ __html: schemeGuard.script }} />
-        <style dangerouslySetInnerHTML={{ __html: schemeGuard.css }} />
+        <style dangerouslySetInnerHTML={{ __html: schemeGuard.css + firstPaint }} />
         <style dangerouslySetInnerHTML={{ __html: entranceGuardCss() + rootsGuard.css }} />
         <noscript>
           <style
