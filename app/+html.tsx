@@ -57,13 +57,17 @@ const firstPaint = firstPaintCss({
  * with a slash to the same address with no slash, before the 404 page paints.
  * An address with no page gets the 404 page one time more and stays there. A
  * crawler still gets the 404 status for the address with the slash.
+ *
+ * It ends with a semicolon, because the guard script comes after it in the
+ * same tag. With none, the browser reads the two as one call and the guard
+ * never runs.
  */
 const slashRedirect = `(function () {
   var path = window.location.pathname
   if (path.length > 1 && path.charAt(path.length - 1) === '/') {
     window.location.replace(path.replace(/\\/+$/, '') + window.location.search + window.location.hash)
   }
-})()
+})();
 `
 
 /**
