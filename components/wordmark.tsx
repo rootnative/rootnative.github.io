@@ -21,6 +21,7 @@ import Svg, {
 } from 'react-native-svg'
 
 import { useAccent, useGround } from '../lib/accent'
+import { useSeason } from '../lib/day-mode'
 import { LOG_DROP, type Impact, type LogTrack } from '../lib/log-drop'
 import { ENTRANCE, ENTRANCE_MARKER, GROW, GROWTH_START } from '../lib/motion'
 import { useOnScreen } from '../lib/use-on-screen'
@@ -610,6 +611,8 @@ export function Wordmark({ size }: WordmarkProps) {
   const paths = leafPaths(leaf.x, leaf.y, leaf.unit)
   const u = leaf.unit
   const small = size === 'small'
+  // The sapling turns in autumn. The export has the green of the summer.
+  const leafColours = useSeason() === 'autumn' ? ground.season.autumnLeaf : ground.leaf
   const logs = logPlaces(lines)
   const logRadius = logs[0] && logs[1] ? (logs[1].cx - logs[0].cx) / 2 : 0
   /** The middle of the two logs, and where a log touches the ground. */
@@ -721,8 +724,8 @@ export function Wordmark({ size }: WordmarkProps) {
           >
             <Defs>
               <LinearGradient id="wordmark-leaf" x1="0" y1="1" x2="1" y2="0">
-                <Stop offset="0" stopColor={ground.leaf[0]} />
-                <Stop offset="1" stopColor={ground.leaf[1]} />
+                <Stop offset="0" stopColor={leafColours[0]} />
+                <Stop offset="1" stopColor={leafColours[1]} />
               </LinearGradient>
             </Defs>
             <Path

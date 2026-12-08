@@ -1,4 +1,4 @@
-import { schemeGuardCss, schemeGuardScript } from '@rootnative/core/static-export'
+import { SCHEME_ATTRIBUTE, schemeGuardCss } from '@rootnative/core/static-export'
 import {
   entranceGuardCss,
   entranceGuardNoscriptCss,
@@ -8,6 +8,7 @@ import { shellTags } from '@rootnative/seo/expo-router'
 import { ScrollViewStyleReset, useServerDocumentContext } from 'expo-router/html'
 import type { PropsWithChildren } from 'react'
 
+import { dayGuardScript } from '../lib/daylight'
 import { ROOTS_ATTRIBUTE } from '../lib/motion'
 import { darkTheme, lightTheme } from '../lib/theme'
 
@@ -28,12 +29,12 @@ const rootCss = `
 `
 
 /**
- * The guard reads the mode that the theme toggle stored, then the OS scheme.
- * `app/_layout.tsx` gives `ThemeProvider` the storage, and both use the
- * default key.
+ * The guard reads the theme that the visitor picked with the toggle, then the
+ * clock of the visitor: night gets the dark theme. `lib/day-mode.ts` makes the
+ * same decision for `ThemeProvider` after hydration, from the same function.
  */
 const schemeGuard = {
-  script: schemeGuardScript(),
+  script: dayGuardScript(SCHEME_ATTRIBUTE),
   css: schemeGuardCss({ background: DARK_BACKGROUND }),
 }
 

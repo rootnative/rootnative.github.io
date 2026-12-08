@@ -66,6 +66,19 @@ export type Ground = {
   wordmark: string
   /** The dust that a log kicks up from the ground, in front of the page. */
   dust: string
+  /** The sun, the moon and the stars behind the wordmark. Each scheme can show each of them: one body sets as the other rises. */
+  sky: { sun: string; moon: string; star: string }
+  /** What falls from the sky in a season. It follows the scheme: white snow doesn't show on the light page. */
+  snow: string
+  petal: string
+  /** The art of the seasons on the ground: the snow, the leaves of autumn, the two ends of the sapling in autumn, and a flower with its middle. */
+  season: {
+    snowCover: string
+    leaves: readonly [string, string, string]
+    autumnLeaf: readonly [string, string]
+    flowers: readonly [string, string]
+    flowerMiddle: string
+  }
   /** The soil of the hero, from the grass down. */
   soil: string
   soilDeep: string
@@ -102,6 +115,14 @@ export type Ground = {
 }
 
 const SOIL = {
+  sky: { sun: '#e9b23c', moon: '#e8dcc6', star: '#e8dcc6' },
+  season: {
+    snowCover: '#f7f9fa',
+    leaves: ['#c8642a', '#e09a2f', '#9a4a22'],
+    autumnLeaf: ['#b4501f', '#eaa63a'],
+    flowers: ['#f7f9fa', '#f2a7c0'],
+    flowerMiddle: '#e9b23c',
+  },
   soil: '#3b2b1f',
   soilDeep: '#30241a',
   pebbles: ['#5a4636', '#4a3a2c', '#6b5442', '#3f3125'],
@@ -135,8 +156,22 @@ const SOIL = {
 } as const
 
 export const GROUND: { light: Ground; dark: Ground } = {
-  light: { ...SOIL, page: '#f4f0e6', wordmark: '#1e1a15', dust: SOIL.pebbles[2] },
-  dark: { ...SOIL, page: '#14110d', wordmark: '#f4f0e6', dust: SOIL.onSoilMuted },
+  light: {
+    ...SOIL,
+    page: '#f4f0e6',
+    wordmark: '#1e1a15',
+    dust: SOIL.pebbles[2],
+    snow: '#a9b7c2',
+    petal: '#e58aa8',
+  },
+  dark: {
+    ...SOIL,
+    page: '#14110d',
+    wordmark: '#f4f0e6',
+    dust: SOIL.onSoilMuted,
+    snow: '#f7f9fa',
+    petal: '#f2a7c0',
+  },
 }
 
 // The seed only sets the secondary and tertiary roles: the status pills and

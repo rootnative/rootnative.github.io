@@ -7,7 +7,9 @@ import { LINKS } from '../lib/libraries'
 import { Button } from './button'
 import { LinkButton } from './link-button'
 import { RootNetwork, type NetworkLayout } from './root-network'
+import { SeasonGround, SeasonSky } from './season'
 import { SiteHeader } from './site-header'
+import { Sky } from './sky'
 import { Grass, PageWidth, SoilBand } from './soil'
 import { Wordmark, type WordmarkSize } from './wordmark'
 
@@ -39,61 +41,70 @@ export function HomeHero({ onDigIn }: HomeHeroProps) {
 
   return (
     <>
-      <PageWidth gap="xl">
-        <SiteHeader />
-        <Column gap="lg" style={styles.top}>
-          <Row align="center" gap="sm">
-            <Box style={[styles.rule, { backgroundColor: accent.text }]} />
-            <Typography variant="labelMedium" style={[styles.eyebrow, { color: accent.text }]}>
-              OPEN-SOURCE PACKAGES · REACT NATIVE & EXPO
-            </Typography>
-          </Row>
-          <Grid columns={GRID_COLUMNS} gap="xl">
-            <Grid.Cell span={twoColumns ? 7 : 12}>
-              <Typography level={1} variant={titleVariant} style={styles.title}>
-                <Text style={{ color: theme.colors.onBackground }}>Strong roots for</Text>
-                {twoColumns ? '\n' : ' '}
-                <Text style={{ color: accent.text }}>React Native</Text>
-                <Text style={{ color: theme.colors.onBackground }}> and </Text>
-                <Text style={{ color: accent.text }}>Expo</Text>
-                <Text style={{ color: theme.colors.onBackground }}> apps.</Text>
+      <Box>
+        <SeasonSky />
+        <PageWidth gap="xl">
+          <SiteHeader />
+          <Column gap="lg" style={styles.top}>
+            <Row align="center" gap="sm">
+              <Box style={[styles.rule, { backgroundColor: accent.text }]} />
+              <Typography variant="labelMedium" style={[styles.eyebrow, { color: accent.text }]}>
+                OPEN-SOURCE PACKAGES · REACT NATIVE & EXPO
               </Typography>
-            </Grid.Cell>
-            <Grid.Cell span={twoColumns ? 5 : 12}>
-              <Column gap="lg">
-                <Typography
-                  variant="titleMedium"
-                  style={[styles.lede, { color: theme.colors.onSurfaceVariant }]}
-                >
-                  Root Native builds open-source packages for React Native and Expo. A healthy app
-                  starts below the surface: this page names each root, says what it feeds, and shows
-                  you how to plant it.
+            </Row>
+            <Grid columns={GRID_COLUMNS} gap="xl">
+              <Grid.Cell span={twoColumns ? 7 : 12}>
+                <Typography level={1} variant={titleVariant} style={styles.title}>
+                  <Text style={{ color: theme.colors.onBackground }}>Strong roots for</Text>
+                  {twoColumns ? '\n' : ' '}
+                  <Text style={{ color: accent.text }}>React Native</Text>
+                  <Text style={{ color: theme.colors.onBackground }}> and </Text>
+                  <Text style={{ color: accent.text }}>Expo</Text>
+                  <Text style={{ color: theme.colors.onBackground }}> apps.</Text>
                 </Typography>
-                <Row gap="md" wrap>
-                  <Button
-                    variant="filled"
-                    size="medium"
-                    trailingIcon="arrow-down"
-                    onPress={onDigIn}
+              </Grid.Cell>
+              <Grid.Cell span={twoColumns ? 5 : 12}>
+                <Column gap="lg">
+                  <Typography
+                    variant="titleMedium"
+                    style={[styles.lede, { color: theme.colors.onSurfaceVariant }]}
                   >
-                    Dig in
-                  </Button>
-                  <LinkButton
-                    href={LINKS.org}
-                    variant="outlined"
-                    size="medium"
-                    leadingIcon="github"
-                  >
-                    GitHub
-                  </LinkButton>
-                </Row>
-              </Column>
-            </Grid.Cell>
-          </Grid>
-        </Column>
-        <Wordmark size={wordmark} />
-      </PageWidth>
-      <Grass />
+                    Root Native builds open-source packages for React Native and Expo. A healthy app
+                    starts below the surface: this page names each root, says what it feeds, and
+                    shows you how to plant it.
+                  </Typography>
+                  <Row gap="md" wrap>
+                    <Button
+                      variant="filled"
+                      size="medium"
+                      trailingIcon="arrow-down"
+                      onPress={onDigIn}
+                    >
+                      Dig in
+                    </Button>
+                    <LinkButton
+                      href={LINKS.org}
+                      variant="outlined"
+                      size="medium"
+                      leadingIcon="github"
+                    >
+                      GitHub
+                    </LinkButton>
+                  </Row>
+                </Column>
+              </Grid.Cell>
+            </Grid>
+          </Column>
+          <Box>
+            <Sky size={wordmark} />
+            <Wordmark size={wordmark} />
+          </Box>
+        </PageWidth>
+      </Box>
+      <Box>
+        <Grass />
+        <SeasonGround />
+      </Box>
       <SoilBand>
         <PageWidth>
           <RootNetwork layout={network} wordmark={wordmark} />

@@ -51,6 +51,19 @@ export const TRANSITIONS = {
     duration: 200,
     easing: cubicBezier('cubic-bezier(0.2, 0, 0, 1)'),
   },
+  /** The wheel of the sun and the moon: a slow half turn when the theme changes. */
+  orbit: {
+    type: 'timing',
+    duration: 1100,
+    easing: cubicBezier('cubic-bezier(0.4, 0, 0.2, 1)'),
+  },
+  /** The clock of what falls in a season: one fall from the sky to the ground, at one speed, with no end. */
+  fall: {
+    type: 'timing',
+    duration: 14000,
+    easing: cubicBezier('linear'),
+    repeat: { count: 'infinite', alternate: false },
+  },
   /** The sapling in the wind: there and back, with no end. */
   sway: {
     type: 'timing',
@@ -139,6 +152,8 @@ declare module '@rootnative/inertia' {
     grow: TransitionConfig
     pop: TransitionConfig
     hover: TransitionConfig
+    orbit: TransitionConfig
+    fall: TransitionConfig
     sway: TransitionConfig
     flow: TransitionConfig
   }
