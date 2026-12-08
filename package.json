@@ -27,6 +27,7 @@
     "@rootnative/components": "0.0.6",
     "@rootnative/core": "0.0.6",
     "@rootnative/inertia": "0.0.30",
+    "@rootnative/inertia-svg": "0.0.30",
     "@rootnative/seo": "0.1.0",
     "@rootnative/web-expo": "0.1.0",
     "expo": "~58.0.23",

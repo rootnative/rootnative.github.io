@@ -6,6 +6,8 @@ import {
 } from '@rootnative/inertia'
 import { ENTRANCE_ATTRIBUTE } from '@rootnative/inertia/static-export'
 
+import { LOG_DROP } from './log-drop'
+
 /**
  * The motion vocabulary of the site. `app/_layout.tsx` registers it on a
  * `MotionConfig`, so a component writes `transition="entrance"` and never
@@ -22,6 +24,47 @@ export const TRANSITIONS = {
     duration: 520,
     easing: cubicBezier('cubic-bezier(0.05, 0.7, 0.1, 1)'),
   },
+  /**
+   * The clock of the log drop. Linear, because the physics run in
+   * `lib/log-drop.ts` holds the curve, and as long as that run.
+   */
+  drop: {
+    type: 'timing',
+    duration: LOG_DROP.duration,
+    easing: cubicBezier('linear'),
+  },
+  /** A root or a stem that grows: fast at first, slow at the tip. */
+  grow: {
+    type: 'timing',
+    duration: 1400,
+    easing: cubicBezier('cubic-bezier(0.2, 0.7, 0.2, 1)'),
+  },
+  /** A node at the end of its root: it goes past its size, then back. */
+  pop: {
+    type: 'timing',
+    duration: 500,
+    easing: cubicBezier('cubic-bezier(0.3, 1.4, 0.5, 1)'),
+  },
+  /** The answer to the pointer: short, on the standard curve. */
+  hover: {
+    type: 'timing',
+    duration: 200,
+    easing: cubicBezier('cubic-bezier(0.2, 0, 0, 1)'),
+  },
+  /** The sapling in the wind: there and back, with no end. */
+  sway: {
+    type: 'timing',
+    duration: 2600,
+    easing: cubicBezier('ease-in-out'),
+    repeat: { count: 'infinite', alternate: true },
+  },
+  /** The dashes of a thread: one step of the pattern in each run, at one speed, with no end. */
+  flow: {
+    type: 'timing',
+    duration: 1600,
+    easing: cubicBezier('linear'),
+    repeat: { count: 'infinite', alternate: false },
+  },
 } satisfies NamedTransitions
 
 /**
@@ -30,6 +73,17 @@ export const TRANSITIONS = {
  * spread that adds `delay` still type-checks.
  */
 export const ENTRANCE: TimingTransition = TRANSITIONS.entrance
+
+/** The grow and pop curves as configs, for the same reason. */
+export const GROW: TimingTransition = TRANSITIONS.grow
+export const POP: TimingTransition = TRANSITIONS.pop
+export const HOVER: TimingTransition = TRANSITIONS.hover
+
+/**
+ * When the sapling and the roots start to grow, in milliseconds from the
+ * mount of the hero: the moment the first log hits the ground.
+ */
+export const GROWTH_START = LOG_DROP.firstImpact
 
 /** The gap between two entrance slots of a page heading, in milliseconds. */
 export const STAGGER_INTERVAL = 70
@@ -66,9 +120,26 @@ export const ENTRANCE_MARKER: Record<string, string> = {
   [ENTRANCE_ATTRIBUTE.replace(/^data-/, '')]: 'true',
 }
 
+/**
+ * Marks the root network. A root starts hidden by its stroke offset, which
+ * `entranceGuardCss()` doesn't put back: it sets only the opacity and the
+ * transform. `app/+html.tsx` has a guard of its own for each `path` under
+ * this attribute.
+ */
+export const ROOTS_ATTRIBUTE = 'data-roots'
+export const ROOTS_MARKER: Record<string, string> = {
+  [ROOTS_ATTRIBUTE.replace(/^data-/, '')]: 'true',
+}
+
 /** Narrows `transition="…"` to the names above, and makes a typo an error. */
 declare module '@rootnative/inertia' {
   interface RegisteredTransitions {
     entrance: TransitionConfig
+    drop: TransitionConfig
+    grow: TransitionConfig
+    pop: TransitionConfig
+    hover: TransitionConfig
+    sway: TransitionConfig
+    flow: TransitionConfig
   }
 }

@@ -194,7 +194,6 @@ export const GROUPS: LibraryGroupInfo[] = [
 
 export const LINKS = {
   org: 'https://github.com/rootnative',
-  uiDocs: 'https://rootnative.org/ui/',
   examples: 'https://github.com/raajnadar/waypoint',
   repositories: 'https://github.com/orgs/rootnative/repositories',
 }

@@ -9,7 +9,7 @@ import { LinkButton } from './link-button'
 import { RootNetwork, type NetworkLayout } from './root-network'
 import { SiteHeader } from './site-header'
 import { Grass, PageWidth, SoilBand } from './soil'
-import { Wordmark, type WordmarkLayout } from './wordmark'
+import { Wordmark, type WordmarkSize } from './wordmark'
 
 const GRID_COLUMNS = 12
 
@@ -34,7 +34,7 @@ export function HomeHero({ onDigIn }: HomeHeroProps) {
     expanded: 'displayMedium',
   } as const)
   const twoColumns = useBreakpointValue({ compact: false, expanded: true })
-  const wordmark = useBreakpointValue<WordmarkLayout>({ compact: 'stacked', medium: 'line' })
+  const wordmark = useBreakpointValue<WordmarkSize>({ compact: 'small', medium: 'large' })
   const network = useBreakpointValue<NetworkLayout>({ compact: 'tall', expanded: 'wide' })
 
   return (
@@ -91,7 +91,7 @@ export function HomeHero({ onDigIn }: HomeHeroProps) {
             </Grid.Cell>
           </Grid>
         </Column>
-        <Wordmark layout={wordmark} />
+        <Wordmark size={wordmark} />
       </PageWidth>
       <Grass />
       <SoilBand>

@@ -1,9 +1,15 @@
 import { Typography } from '@rootnative/components'
-import { StyleSheet, View } from 'react-native'
 import { useTheme } from '@rootnative/core'
+import { Motion, useAnimation, useShouldReduceMotion } from '@rootnative/inertia'
+import { interpolate, useAnimatedStyle, type SharedValue } from '@rootnative/inertia/reanimated'
+import { useMemo, useRef } from 'react'
+import { StyleSheet, View, type ViewInstance } from 'react-native'
 import Svg, { Defs, Ellipse, G, LinearGradient, Path, RadialGradient, Stop } from 'react-native-svg'
 
 import { useAccent, useGround } from '../lib/accent'
+import { LOG_DROP, type LogTrack } from '../lib/log-drop'
+import { ENTRANCE, ENTRANCE_MARKER, GROW, GROWTH_START } from '../lib/motion'
+import { useOnScreen } from '../lib/use-on-screen'
 import {
   WORDMARK_CAP_HEIGHT,
   WORDMARK_GLYPHS,
@@ -12,17 +18,39 @@ import {
   type WordmarkGlyph,
 } from '../lib/wordmark'
 
-/** `line` is one line for a wide screen; `stacked` is "Root" over "Natıve" for a phone. */
-export type WordmarkLayout = 'line' | 'stacked'
+/**
+ * The wordmark is one line at each size. `small` is for a phone: its design
+ * units are about one point, so the label and its arrow keep a size that a
+ * person can read.
+ */
+export type WordmarkSize = 'small' | 'large'
 
 /** The dotless i: the leaf of the logo is its dot. */
 const DOTLESS_I = 'ı'
 
-/** The design width of each layout. The art scales to the width of its box. */
-const DESIGN_WIDTH: Record<WordmarkLayout, number> = { line: 1120, stacked: 350 }
+/** The design width of each size. The art scales to the width of its box. */
+const DESIGN_WIDTH: Record<WordmarkSize, number> = { small: 350, large: 1120 }
+
+const TEXT = 'Root Natıve'
 
 /** The leaf is drawn at this wordmark scale; a smaller wordmark gets a smaller leaf. */
 const LEAF_SCALE = 2.12
+
+/** The box of the sapling around the top of the i, in leaf units. It grows from the middle of its bottom edge. */
+const SAPLING_BOX = { left: 64, right: 116, top: 118 }
+
+/**
+ * A log starts this far above the start of the physics run, in points. The
+ * run is in log sizes, and a small wordmark has small logs: without this, the
+ * logs of a phone start in the middle of the page.
+ */
+const LOG_LEAD_IN = 400
+
+/** How far the wind leans the sapling, in degrees. It leans to one side and comes back. */
+const SAPLING_SWAY = 4
+
+/** The "Your app" label comes in when the sapling is almost at its size. */
+const CALLOUT_DELAY = GROWTH_START + 900
 
 function glyph(char: string): WordmarkGlyph {
   const found = WORDMARK_GLYPHS[char]
@@ -68,28 +96,25 @@ export interface WordmarkGeometry {
   groundLetters: number[]
 }
 
-/** How much of the width the letters take: less than all of it, so the name doesn't shout. */
-const FILL: Record<WordmarkLayout, number> = { line: 0.82, stacked: 0.86 }
+/**
+ * How much of the width the letters take: less than all of it, so the name
+ * doesn't shout. A phone has less width, so the letters take more of it.
+ */
+const FILL: Record<WordmarkSize, number> = { small: 0.9, large: 0.82 }
 
-/** Where each glyph and the leaf go, in the design units of the layout. */
-export function wordmarkGeometry(layout: WordmarkLayout): WordmarkGeometry {
-  const width = DESIGN_WIDTH[layout]
-  if (layout === 'line') {
-    const scale = (width * FILL.line) / lineWidth('Root Natıve')
-    const unit = scale / LEAF_SCALE
-    // Room above the capitals for the "Your app" label, which keeps its size
-    // when the art scales down on a tablet.
-    const baseline = Math.ceil(WORDMARK_X_HEIGHT * scale + 112 * unit + 6 + 22)
-    const line = placeLine('Root Natıve', scale, baseline)
-    return geometry(width, baseline + 4, [line], line, unit)
-  }
-  const scale = (width * FILL.stacked) / lineWidth('Natıve')
+/** Where each glyph and the leaf go, in the design units of the size. */
+export function wordmarkGeometry(size: WordmarkSize): WordmarkGeometry {
+  const width = DESIGN_WIDTH[size]
+  const scale = (width * FILL[size]) / lineWidth(TEXT)
   const unit = scale / LEAF_SCALE
-  const first = Math.ceil(WORDMARK_CAP_HEIGHT * scale + 4)
-  // Room between the lines for the leaf and, beside it, the "Your app" label.
-  const second = Math.ceil(first + 14 + WORDMARK_X_HEIGHT * scale + 112 * unit)
-  const ground = placeLine('Natıve', scale, second)
-  return geometry(width, second + 4, [placeLine('Root', scale, first), ground], ground, unit)
+  // Room above the capitals for the "Your app" label, which keeps its size
+  // when the art scales down. The small label has two lines of about 18 units.
+  const baseline =
+    size === 'small'
+      ? Math.ceil(WORDMARK_CAP_HEIGHT * scale + 48)
+      : Math.ceil(WORDMARK_X_HEIGHT * scale + 112 * unit + 6 + 22)
+  const line = placeLine(TEXT, scale, baseline)
+  return geometry(width, baseline + 4, [line], line, unit)
 }
 
 function geometry(
@@ -213,6 +238,91 @@ function Log({
   )
 }
 
+interface LogPlace {
+  id: string
+  cx: number
+  cy: number
+  rx: number
+  ry: number
+}
+
+/** Each o of the wordmark, from left to right. */
+function logPlaces(lines: Line[]): LogPlace[] {
+  return lines.flatMap(({ scale, baseline, glyphs }, lineIndex) =>
+    glyphs.flatMap(({ char, x }, index) => {
+      if (char !== 'o') {
+        return []
+      }
+      const g = glyph(char)
+      return [
+        {
+          id: `log-${lineIndex}-${index}`,
+          cx: x + ((g.left + g.right) / 2) * scale,
+          cy: baseline + ((g.top + g.bottom) / 2) * scale,
+          rx: ((g.right - g.left) / 2) * scale,
+          ry: ((g.bottom - g.top) / 2) * scale,
+        },
+      ]
+    }),
+  )
+}
+
+interface FallingLogProps {
+  place: LogPlace
+  track: LogTrack
+  /** The radius of the physics run, in the units of the art: half the distance between the two logs. */
+  radius: number
+  clock: SharedValue<number>
+  width: number
+  height: number
+}
+
+/**
+ * One log on its way down. It starts above the page, hidden by an animated
+ * style, so it has the entrance marker by hand: rule 4 of the static export.
+ */
+function FallingLog({ place, track, radius, clock, width, height }: FallingLogProps) {
+  const { id, cx, cy, rx, ry } = place
+  // A translate in percent is a share of the size of the log itself, so one
+  // table is correct at each size of the wordmark and needs no measurement.
+  const path = useMemo(
+    () => ({
+      x: track.x.map((value) => (value * radius * 50) / rx),
+      y: track.y.map((value) => (value * radius * 50) / ry),
+      lead: track.lead.map((share) => -share * LOG_LEAD_IN),
+    }),
+    [track, radius, rx, ry],
+  )
+  const dropStyle = useAnimatedStyle(() => ({
+    transform: [
+      { translateX: `${interpolate(clock.value, LOG_DROP.input, path.x)}%` as const },
+      { translateY: `${interpolate(clock.value, LOG_DROP.input, path.y)}%` as const },
+      { translateY: interpolate(clock.value, LOG_DROP.input, path.lead) },
+      { rotate: `${interpolate(clock.value, LOG_DROP.input, track.rotate)}deg` },
+    ],
+  }))
+
+  return (
+    <Motion.View
+      dataSet={ENTRANCE_MARKER}
+      style={[
+        styles.piece,
+        {
+          left: `${((cx - rx) / width) * 100}%`,
+          top: `${((cy - ry) / height) * 100}%`,
+          width: `${((rx * 2) / width) * 100}%`,
+          height: `${((ry * 2) / height) * 100}%`,
+        },
+        dropStyle,
+      ]}
+    >
+      <Svg width="100%" height="100%" viewBox={`${cx - rx} ${cy - ry} ${rx * 2} ${ry * 2}`}>
+        <Log id={id} cx={cx} cy={cy} rx={rx} ry={ry} />
+      </Svg>
+    </Motion.View>
+  )
+}
+
 /** An arrow from the "Your app" label to the leaf, with its head at the leaf. */
 function arrowPath(
   from: [number, number],
@@ -230,7 +340,7 @@ function arrowPath(
 }
 
 interface WordmarkProps {
-  layout: WordmarkLayout
+  size: WordmarkSize
 }
 
 /**
@@ -238,30 +348,47 @@ interface WordmarkProps {
  * Black as fixed paths. The two o's are the ends of logs, and the leaf of the
  * logo is the dot of the i, marked as your app. The tagline is the `<h1>`; this
  * is art with a label.
+ *
+ * The logs drop from the top of the page into the word. When the first one
+ * hits the ground the sapling starts to grow, and `RootNetwork` grows the
+ * roots at the same time.
  */
-export function Wordmark({ layout }: WordmarkProps) {
+export function Wordmark({ size }: WordmarkProps) {
   const theme = useTheme()
   const ground = useGround()
   const accent = useAccent()
-  const { width, height, lines, leaf } = wordmarkGeometry(layout)
+  const { width, height, lines, leaf } = wordmarkGeometry(size)
   const paths = leafPaths(leaf.x, leaf.y, leaf.unit)
   const u = leaf.unit
-  const stacked = layout === 'stacked'
+  const small = size === 'small'
+  const logs = logPlaces(lines)
+  const logRadius = logs[0] && logs[1] ? (logs[1].cx - logs[0].cx) / 2 : 0
+  const clock = useAnimation(1, 'drop', { from: 0 })
+  const boxRef = useRef<ViewInstance>(null)
+  const onScreen = useOnScreen(boxRef)
+  const reduceMotion = useShouldReduceMotion()
+  const swaying = onScreen && !reduceMotion
+  const saplingOrigin = `${(SAPLING_BOX.left / (SAPLING_BOX.left + SAPLING_BOX.right)) * 100}% 100%`
+  const sapling = {
+    x: leaf.x - SAPLING_BOX.left * u,
+    y: leaf.y - SAPLING_BOX.top * u,
+    width: (SAPLING_BOX.left + SAPLING_BOX.right) * u,
+    height: SAPLING_BOX.top * u,
+  }
 
-  // Where the callout goes. On one line it stands on the capitals left of the
-  // leaf and grows upward, so it never covers a letter. When stacked it is
-  // beside the leaf, between the lines, so the sky above "Root" stays clear.
+  // Where the callout goes: it stands on the capitals left of the leaf and
+  // grows upward, so it never covers a letter. The large one is in leaf
+  // units. The small one is in design units, which are about one point on a
+  // phone: in leaf units its arrow would be a few points long.
   const groundLine = lines[lines.length - 1]
   const capTop = groundLine ? groundLine.baseline - WORDMARK_CAP_HEIGHT * groundLine.scale : 0
-  const label = stacked
-    ? { x: leaf.x + 120 * u, y: leaf.y - 112 * u }
-    : { x: leaf.x - 124 * u, y: capTop - 10 }
-  const arrow = stacked
+  const label = small ? { x: leaf.x - 46, y: capTop - 8 } : { x: leaf.x - 124 * u, y: capTop - 10 }
+  const arrow = small
     ? arrowPath(
-        [label.x - 4, label.y + 10],
-        [leaf.x + 118 * u, leaf.y - 96 * u],
-        [leaf.x + 104 * u, leaf.y - 74 * u],
-        6,
+        [label.x + 4, capTop - 34],
+        [leaf.x - 20, capTop - 35],
+        [leaf.x - 46 * u, leaf.y - 86 * u],
+        5,
       )
     : arrowPath(
         [label.x + 8 * u, capTop - 30],
@@ -272,84 +399,122 @@ export function Wordmark({ layout }: WordmarkProps) {
 
   return (
     <View
+      ref={boxRef}
       role="img"
       accessibilityLabel="Root Native"
       style={[styles.box, { aspectRatio: width / height }]}
     >
       <Svg width="100%" height="100%" viewBox={`0 0 ${width} ${height}`}>
-        <Defs>
-          <LinearGradient id="wordmark-leaf" x1="0" y1="1" x2="1" y2="0">
-            <Stop offset="0" stopColor={ground.leaf[0]} />
-            <Stop offset="1" stopColor={ground.leaf[1]} />
-          </LinearGradient>
-        </Defs>
-        {lines.map(({ text, scale, baseline, glyphs }, lineIndex) => (
+        {lines.map(({ text, scale, baseline, glyphs }) => (
           <G key={text} fill={ground.wordmark}>
-            {glyphs.map(({ char, x }, index) => {
-              const g = glyph(char)
-              if (char === 'o') {
-                return (
-                  <Log
-                    key={`${char}${index}`}
-                    id={`log-${lineIndex}-${index}`}
-                    cx={x + ((g.left + g.right) / 2) * scale}
-                    cy={baseline + ((g.top + g.bottom) / 2) * scale}
-                    rx={((g.right - g.left) / 2) * scale}
-                    ry={((g.bottom - g.top) / 2) * scale}
-                  />
-                )
-              }
-              return (
+            {glyphs.map(({ char, x }, index) =>
+              char === 'o' ? null : (
                 <Path
                   key={`${char}${index}`}
-                  d={g.d}
+                  d={glyph(char).d}
                   transform={`translate(${x} ${baseline}) scale(${scale})`}
                 />
-              )
-            })}
+              ),
+            )}
           </G>
         ))}
-        <Path
-          d={paths.stem}
-          stroke={ground.grass[2]}
-          strokeWidth={8 * u}
-          strokeLinecap="round"
-          fill="none"
-        />
-        <Path d={paths.left} fill="url(#wordmark-leaf)" />
-        <Path d={paths.right} fill="url(#wordmark-leaf)" />
-        <G stroke={accent.text} strokeWidth={stacked ? 1.6 : 2.2} fill="none" strokeLinecap="round">
-          <Path d={arrow.line} />
-          <Path d={arrow.head} strokeLinejoin="round" />
-        </G>
       </Svg>
-      {/* Text over the art, not SVG text, as in `RootNetwork`. On one line the
-          label ends at its point, so it grows to the left. */}
-      <View
+      <Motion.View
+        initial={{ scale: 0 }}
+        animate={{ scale: 1 }}
+        transition={{ ...GROW, delay: GROWTH_START }}
         style={[
-          styles.anchor,
-          { left: `${(label.x / width) * 100}%`, top: `${(label.y / height) * 100}%` },
+          styles.piece,
+          {
+            left: `${(sapling.x / width) * 100}%`,
+            top: `${(sapling.y / height) * 100}%`,
+            width: `${(sapling.width / width) * 100}%`,
+            height: `${(sapling.height / height) * 100}%`,
+            transformOrigin: saplingOrigin,
+          },
         ]}
       >
-        <View style={stacked ? styles.labelStacked : styles.labelLine}>
-          <Typography
-            variant={stacked ? 'titleSmall' : 'titleMedium'}
-            style={[
-              styles.labelTitle,
-              stacked ? styles.start : styles.end,
-              { color: theme.colors.onBackground },
-            ]}
+        {/* The sway is a layer of its own: the growth has the scale of the
+            layer around it. It stops when the wordmark is off the screen. */}
+        <Motion.View
+          initial={{ rotate: 0 }}
+          animate={{ rotate: swaying ? SAPLING_SWAY : 0 }}
+          transition={swaying ? 'sway' : 'hover'}
+          style={[styles.fill, { transformOrigin: saplingOrigin }]}
+        >
+          <Svg
+            width="100%"
+            height="100%"
+            viewBox={`${sapling.x} ${sapling.y} ${sapling.width} ${sapling.height}`}
           >
-            Your app
-          </Typography>
-          <Typography
-            variant="bodySmall"
-            style={[stacked ? styles.start : styles.end, { color: theme.colors.onSurfaceVariant }]}
-          >
-            {stacked ? 'grows here' : 'grows on these roots'}
-          </Typography>
+            <Defs>
+              <LinearGradient id="wordmark-leaf" x1="0" y1="1" x2="1" y2="0">
+                <Stop offset="0" stopColor={ground.leaf[0]} />
+                <Stop offset="1" stopColor={ground.leaf[1]} />
+              </LinearGradient>
+            </Defs>
+            <Path
+              d={paths.stem}
+              stroke={ground.grass[2]}
+              strokeWidth={8 * u}
+              strokeLinecap="round"
+              fill="none"
+            />
+            <Path d={paths.left} fill="url(#wordmark-leaf)" />
+            <Path d={paths.right} fill="url(#wordmark-leaf)" />
+          </Svg>
+        </Motion.View>
+      </Motion.View>
+      <Motion.View
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ ...ENTRANCE, delay: CALLOUT_DELAY }}
+        style={styles.callout}
+      >
+        <Svg width="100%" height="100%" viewBox={`0 0 ${width} ${height}`}>
+          <G stroke={accent.text} strokeWidth={small ? 1.6 : 2.2} fill="none" strokeLinecap="round">
+            <Path d={arrow.line} />
+            <Path d={arrow.head} strokeLinejoin="round" />
+          </G>
+        </Svg>
+        {/* Text over the art, not SVG text, as in `RootNetwork`. The label
+            ends at its point, so it grows to the left. */}
+        <View
+          style={[
+            styles.anchor,
+            { left: `${(label.x / width) * 100}%`, top: `${(label.y / height) * 100}%` },
+          ]}
+        >
+          <View style={styles.label}>
+            <Typography
+              variant={small ? 'titleSmall' : 'titleMedium'}
+              style={[styles.labelTitle, styles.end, { color: theme.colors.onBackground }]}
+            >
+              Your app
+            </Typography>
+            <Typography
+              variant="bodySmall"
+              style={[styles.end, { color: theme.colors.onSurfaceVariant }]}
+            >
+              grows on these roots
+            </Typography>
+          </View>
         </View>
-      </View>
+      </Motion.View>
+      {logs.map((place, index) => {
+        const track = LOG_DROP.logs[index]
+        return track ? (
+          <FallingLog
+            key={place.id}
+            place={place}
+            track={track}
+            radius={logRadius}
+            clock={clock}
+            width={width}
+            height={height}
+          />
+        ) : null
+      })}
     </View>
   )
 }
@@ -358,26 +523,33 @@ const styles = StyleSheet.create({
   box: {
     width: '100%',
   },
+  piece: {
+    position: 'absolute',
+    pointerEvents: 'none',
+  },
+  fill: {
+    flex: 1,
+  },
+  callout: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    pointerEvents: 'none',
+  },
   anchor: {
     position: 'absolute',
     width: 0,
   },
-  labelLine: {
+  label: {
     position: 'absolute',
     right: 0,
     bottom: 0,
     width: 180,
   },
-  labelStacked: {
-    position: 'absolute',
-    left: 4,
-    width: 112,
-  },
   labelTitle: {
     fontWeight: '800',
-  },
-  start: {
-    textAlign: 'left',
   },
   end: {
     textAlign: 'right',

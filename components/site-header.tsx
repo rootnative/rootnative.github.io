@@ -12,12 +12,12 @@ import { ThemeToggle } from './theme-toggle'
 
 const MARK_SIZE = 32
 
-/** The bar at the top of each page: the way home, the docs, the showcase, GitHub and the theme. */
+/** The bar at the top of each page: the way home, the showcase, GitHub and the theme. */
 export function SiteHeader() {
   const theme = useTheme()
-  // The compact bar has no room for three buttons beside the name. The hero of
-  // the home page has the docs and the showcase links too.
-  const showsPageLinks = useBreakpointValue({ compact: false, medium: true })
+  // The compact bar has no room for two buttons beside the name. The seed bank
+  // of the home page and the footer have the showcase link too.
+  const showsShowcase = useBreakpointValue({ compact: false, medium: true })
 
   return (
     <Row
@@ -38,15 +38,10 @@ export function SiteHeader() {
       </Link>
 
       <Row align="center" gap="sm">
-        {showsPageLinks ? (
-          <>
-            <LinkButton href={LINKS.uiDocs} variant="text">
-              Docs
-            </LinkButton>
-            <Link href="/showcase" asChild>
-              <Button variant="text">Showcase</Button>
-            </Link>
-          </>
+        {showsShowcase ? (
+          <Link href="/showcase" asChild>
+            <Button variant="text">Showcase</Button>
+          </Link>
         ) : null}
         <LinkButton href={LINKS.org} variant="tonal" leadingIcon="github">
           GitHub

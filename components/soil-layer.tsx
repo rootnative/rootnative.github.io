@@ -1,11 +1,26 @@
 import { Column, Grid, Row, Typography } from '@rootnative/components'
-import { Children, type ReactNode } from 'react'
-import { StyleSheet, View } from 'react-native'
-import Svg, { Path } from 'react-native-svg'
+import { Motion, useInterpolatedStyle, useInView } from '@rootnative/inertia'
+import {
+  Extrapolation,
+  interpolate,
+  useAnimatedProps,
+  type SharedValue,
+} from '@rootnative/inertia/reanimated'
+import { Children, useRef, type ReactNode } from 'react'
+import { StyleSheet, View, type ViewInstance } from 'react-native'
+import Svg from 'react-native-svg'
 
 import { useGround } from '../lib/accent'
+import { ENTRANCE_MARKER, GROW, ROOTS_MARKER, STAGGER_INTERVAL } from '../lib/motion'
 import { MONO_FONT } from '../lib/typography'
-import { TAPROOT_X, type NetworkLayout } from './root-network'
+import { Reveal } from './reveal'
+import {
+  AnimatedPath,
+  pathLength,
+  TAPROOT_ARRIVES,
+  TAPROOT_X,
+  type NetworkLayout,
+} from './root-network'
 import { PageWidth, WaveEdge } from './soil'
 
 /** The width of the taproot in each layer: it thins as it goes down. */
@@ -13,6 +28,42 @@ const TAPROOT_WIDTH = { wide: [8, 6, 5], tall: [6, 5, 4] }
 
 /** On a phone the cards start right of the taproot, and a short root runs to each one. */
 const TALL_INDENT = 56
+
+/**
+ * The taproot starts to grow when this share of the layer is in view. A layer
+ * is higher than most screens, so the share is small.
+ */
+const DIG = { amount: 0.08, transition: 'grow' } as const
+
+interface SideRootProps {
+  d: string
+  stroke: string
+  strokeWidth: number
+  /** The growth of the taproot of the layer, from 0 to 1. */
+  dig: SharedValue<number>
+  /** The side root starts when the taproot is this far. */
+  from: number
+}
+
+/** A root that leaves the taproot of a layer when the taproot gets to it. */
+function SideRoot({ d, stroke, strokeWidth, dig, from }: SideRootProps) {
+  const length = pathLength(d)
+  const animatedProps = useAnimatedProps(() => ({
+    strokeDashoffset: length * interpolate(dig.value, [from, 1], [1, 0], Extrapolation.CLAMP),
+  }))
+  return (
+    <AnimatedPath
+      d={d}
+      stroke={stroke}
+      strokeWidth={strokeWidth}
+      fill="none"
+      strokeLinecap="round"
+      // The gap is longer than the path: see `Root` in `root-network`.
+      strokeDasharray={[length, length * 2]}
+      animatedProps={animatedProps}
+    />
+  )
+}
 
 interface SoilLayerProps {
   /** Which layer from the top: it sets the colour. */
@@ -31,6 +82,9 @@ interface SoilLayerProps {
  * A layer of soil below the hero: a band from edge to edge, with its depth,
  * its title, and its cards. The taproot of the hero runs on through each layer
  * to the bedrock.
+ *
+ * Each part comes in when the visitor scrolls to it: the taproot grows down
+ * through the layer, and the heading and each card rise in.
  */
 export function SoilLayer({
   index,
@@ -42,6 +96,10 @@ export function SoilLayer({
   children,
 }: SoilLayerProps) {
   const ground = useGround()
+  const layerRef = useRef<ViewInstance>(null)
+  const dig = useInView(layerRef, DIG)
+  // The taproot is a view, not a path, so it grows by its scale from the top.
+  const taprootGrowth = useInterpolatedStyle(dig, { scaleY: [0, 1] })
   const tone = ground.layers[index % ground.layers.length] ?? ground.layers[0]
   const wide = layout === 'wide'
   const taprootWidth = TAPROOT_WIDTH[layout][index] ?? 4
@@ -73,31 +131,46 @@ export function SoilLayer({
   )
 
   return (
-    <View style={{ backgroundColor: tone?.color }}>
+    <View ref={layerRef} style={{ backgroundColor: tone?.color }}>
       <WaveEdge color={tone?.color ?? ground.soil} seed={index * 2 + 1} />
       {/* Above the wavy edge, so the taproot runs on over it from the layer above. */}
       <PageWidth style={styles.content}>
         <View style={wide ? styles.innerWide : styles.innerTall}>
-          <View
+          {/* Two layers, each with a scale of its own. The outer one waits for
+              the taproot of the hero, which matters only when a high screen
+              shows this layer at the load. The inner one waits for the scroll. */}
+          <Motion.View
             aria-hidden
-            style={[styles.taproot, taproot, { width: taprootWidth, backgroundColor: ground.root }]}
-          />
+            initial={{ scaleY: 0 }}
+            animate={{ scaleY: 1 }}
+            transition={{ ...GROW, delay: TAPROOT_ARRIVES[layout] }}
+            style={[styles.taproot, taproot, { width: taprootWidth }]}
+          >
+            <Motion.View
+              dataSet={ENTRANCE_MARKER}
+              style={[styles.taprootFill, { backgroundColor: ground.root }, taprootGrowth]}
+            />
+          </Motion.View>
           {wide ? (
-            <View aria-hidden style={[styles.sideRoots, { left: `${TAPROOT_X.wide * 100}%` }]}>
+            <View
+              aria-hidden
+              dataSet={ROOTS_MARKER}
+              style={[styles.sideRoots, { left: `${TAPROOT_X.wide * 100}%` }]}
+            >
               <Svg width="100%" height="100%" viewBox="0 0 120 240">
-                <Path
+                <SideRoot
                   d="M60 80 C40 98 20 108 0 116"
                   stroke={ground.root}
                   strokeWidth={4 - index}
-                  fill="none"
-                  strokeLinecap="round"
+                  dig={dig}
+                  from={0.5}
                 />
-                <Path
+                <SideRoot
                   d="M60 140 C80 160 96 176 110 200"
                   stroke={ground.root}
                   strokeWidth={2}
-                  fill="none"
-                  strokeLinecap="round"
+                  dig={dig}
+                  from={0.65}
                 />
               </Svg>
             </View>
@@ -107,27 +180,36 @@ export function SoilLayer({
               beside a heading column, three cards were too narrow for their text. */}
           {wide ? (
             <Column gap="xl" style={styles.wideColumn}>
-              <Row justify="space-between" align="flex-end" gap="xl" wrap>
-                {name}
-                {text}
-              </Row>
+              <Reveal>
+                <Row justify="space-between" align="flex-end" gap="xl" wrap>
+                  {name}
+                  {text}
+                </Row>
+              </Reveal>
               <Grid columns={columns} gap="lg">
-                {Children.map(children, (child) => (
-                  <Grid.Cell>{child}</Grid.Cell>
+                {Children.map(children, (child, cardIndex) => (
+                  <Grid.Cell>
+                    {/* The cards of one row come into view together, so each one waits for the card before it. */}
+                    <Reveal delay={(cardIndex % columns) * STAGGER_INTERVAL} style={styles.fill}>
+                      {child}
+                    </Reveal>
+                  </Grid.Cell>
                 ))}
               </Grid>
             </Column>
           ) : (
             <Column gap="lg" style={styles.tallColumn}>
-              <Column gap="sm">
-                {name}
-                {text}
-              </Column>
+              <Reveal>
+                <Column gap="sm">
+                  {name}
+                  {text}
+                </Column>
+              </Reveal>
               {Children.map(children, (child) => (
-                <View>
+                <Reveal>
                   <View aria-hidden style={[styles.connector, { backgroundColor: ground.root }]} />
                   {child}
-                </View>
+                </Reveal>
               ))}
             </Column>
           )}
@@ -152,6 +234,14 @@ const styles = StyleSheet.create({
     top: -24,
     bottom: -14,
     zIndex: 2,
+    transformOrigin: 'top',
+  },
+  taprootFill: {
+    flex: 1,
+    transformOrigin: 'top',
+  },
+  fill: {
+    flex: 1,
   },
   sideRoots: {
     position: 'absolute',

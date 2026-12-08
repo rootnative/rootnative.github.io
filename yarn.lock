@@ -1554,6 +1554,11 @@
   resolved "https://registry.yarnpkg.com/@rootnative/core/-/core-0.0.6.tgz#948c09aa2950de6458ea6a137e5b8d72959b63d7"
   integrity sha512-ZVqy66Jq5JRmfmDwekNiTlR7rK8bo9Q+gqBcM7rHIySEjhiAnhrX1vRu96gUf4gOK59HKMpx0rm2sEz24eUKDA==
 
+"@rootnative/inertia-svg@0.0.30":
+  version "0.0.30"
+  resolved "https://registry.yarnpkg.com/@rootnative/inertia-svg/-/inertia-svg-0.0.30.tgz#bf4f2c0385dfeb5f87c4b319c57c2696c9f5bf24"
+  integrity sha512-AxF5/m62mLcJSZoCoE5EutqjvAunakokh6ds2HgcF8jCpgD5cc57K8wbRYQIjD0VbVgVBboxQsmatZwVYMM1PQ==
+
 "@rootnative/inertia@0.0.30":
   version "0.0.30"
   resolved "https://registry.yarnpkg.com/@rootnative/inertia/-/inertia-0.0.30.tgz#0088d7c73de9c8bd2adeca203957a30aa67a5769"

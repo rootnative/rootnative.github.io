@@ -1,12 +1,29 @@
 import { Typography } from '@rootnative/components'
-import { useState } from 'react'
-import { StyleSheet, View, type LayoutChangeEvent } from 'react-native'
+import { Motion, useAnimation, useInterpolatedStyle, useInView } from '@rootnative/inertia'
+import {
+  createAnimatedComponent,
+  useAnimatedProps,
+  type SharedValue,
+} from '@rootnative/inertia/reanimated'
+import { MotionPath } from '@rootnative/inertia-svg'
+import { useEffect, useRef, useState } from 'react'
+import { StyleSheet, View, type LayoutChangeEvent, type ViewInstance } from 'react-native'
 import Svg, { Circle, G, Image as SvgImage, Path } from 'react-native-svg'
 
 import { useGround } from '../lib/accent'
 import { LIBRARIES, type Library } from '../lib/libraries'
+import {
+  ENTRANCE,
+  ENTRANCE_MARKER,
+  GROW,
+  GROWTH_START,
+  HOVER,
+  POP,
+  ROOTS_MARKER,
+} from '../lib/motion'
+import { useOnScreen } from '../lib/use-on-screen'
 import { MONO_FONT } from '../lib/typography'
-import { wordmarkGeometry, type WordmarkLayout } from './wordmark'
+import { wordmarkGeometry, type WordmarkSize } from './wordmark'
 
 /**
  * `wide` spreads the projects across the soil and scales with its box. `tall`
@@ -77,6 +94,133 @@ const TALL_THREADS = [
   `M${CHILD_X} 474 C${CHILD_X + 20} 540 ${CHILD_X + 60} 600 ${CHILD_X + 70} ${TALL_HEIGHT}`,
 ]
 
+/**
+ * When each part of the network starts, in milliseconds after the main roots
+ * start. A main root is at its node before its curve ends, so the node pops
+ * while the tip still moves.
+ */
+const SCHEDULE = {
+  wide: { firstNode: 750, nextNode: 110, sideNode: 800 },
+  tall: { firstNode: 300, nextNode: 220, sideNode: 600 },
+} as const
+/** A side root starts a moment after the node it hangs from. */
+const SIDE_ROOT_AFTER = 120
+/** The name of a node comes in a moment after the node. */
+const LABEL_AFTER = 150
+const HAIR_ROOT_STAGGER = 45
+/**
+ * When the taproot of the network is at the bottom of the soil, in
+ * milliseconds from the mount. The first layer below starts its own taproot
+ * no sooner, also when a high screen shows that layer at the load.
+ */
+export const TAPROOT_ARRIVES = {
+  wide: GROWTH_START + SCHEDULE.wide.firstNode + 3 * SCHEDULE.wide.nextNode + 900,
+  tall: GROWTH_START + SCHEDULE.tall.firstNode + 900,
+}
+
+/** After this time the network is at rest: a part that mounts later doesn't grow again. */
+const GROWN_AFTER = GROWTH_START + 4000
+
+/** A node waits for most of itself to be in view. It goes past its size, as `pop` does. */
+const NODE_IN_VIEW = { amount: 0.6, transition: 'pop' } as const
+/** Under the pointer a node is this much larger, and its root this much thicker. */
+const NODE_HOVER_SCALE = 1.1
+const ROOT_HOVER_WIDTH = 1.35
+
+/** The dash and the gap of a thread, and their sum: one step of the pattern. */
+const THREAD_DASH = [3, 6]
+const THREAD_STEP = 9
+
+/** A path with animated props, for a root or a thread that a shared value drives. */
+export const AnimatedPath = createAnimatedComponent(Path)
+
+/**
+ * The length of a path of `M`, `C` and `L` commands, a little long. A root
+ * grows with a dash of this length that slides along it.
+ */
+export function pathLength(d: string): number {
+  const tokens = d.match(/[MCL]|-?\d*\.?\d+/g) ?? []
+  let length = 0
+  let from: [number, number] = [0, 0]
+  let command = 'M'
+  let index = 0
+  const point = (): [number, number] => {
+    const x = Number(tokens[index])
+    const y = Number(tokens[index + 1])
+    index += 2
+    return [x, y]
+  }
+  while (index < tokens.length) {
+    const token = tokens[index] as string
+    if (/[MCL]/.test(token)) {
+      command = token
+      index += 1
+      continue
+    }
+    if (command === 'C') {
+      const [a, b, to] = [point(), point(), point()]
+      let last = from
+      for (let step = 1; step <= 24; step++) {
+        const t = step / 24
+        const s = 1 - t
+        const at = ([0, 1] as const).map(
+          (axis) =>
+            s * s * s * from[axis] +
+            3 * s * s * t * a[axis] +
+            3 * s * t * t * b[axis] +
+            t * t * t * to[axis],
+        ) as [number, number]
+        length += Math.sqrt((at[0] - last[0]) ** 2 + (at[1] - last[1]) ** 2)
+        last = at
+      }
+      from = to
+    } else {
+      const to = point()
+      if (command === 'L') {
+        length += Math.sqrt((to[0] - from[0]) ** 2 + (to[1] - from[1]) ** 2)
+      }
+      from = to
+    }
+  }
+  return Math.ceil(length) + 2
+}
+
+interface RootProps {
+  d: string
+  /** A `MotionPath` doesn't take the stroke of the group around it. */
+  stroke: string
+  strokeWidth: number
+  opacity: number
+  delay: number
+  /** The network is at rest, so this root mounts at its full length. */
+  grown: boolean
+  /** The pointer is on the node of this root. */
+  active?: boolean
+}
+
+/** One root that grows from its start to its tip. It is thicker while the pointer is on its node. */
+function Root({ d, stroke, strokeWidth, opacity, delay, grown, active = false }: RootProps) {
+  const length = pathLength(d)
+  return (
+    <MotionPath
+      d={d}
+      stroke={stroke}
+      strokeWidth={strokeWidth}
+      opacity={opacity}
+      // The gap is longer than the path, so a round cap of the next dash
+      // never shows as a dot at the tip.
+      strokeDasharray={[length, length * 2]}
+      initial={grown ? false : { strokeDashoffset: length }}
+      animate={{
+        strokeDashoffset: 0,
+        strokeWidth: active ? strokeWidth * ROOT_HOVER_WIDTH : strokeWidth,
+        opacity: active ? 1 : opacity,
+      }}
+      transition={{ strokeDashoffset: { ...GROW, delay }, strokeWidth: HOVER, opacity: HOVER }}
+    />
+  )
+}
+
 /** A short hair root under a letter. The length and the bend vary by letter, so the row looks grown. */
 function hairRoot(x: number, index: number) {
   const length = 30 + ((index * 37) % 34)
@@ -101,84 +245,101 @@ function LoupeIcon({ x, y, size, color }: { x: number; y: number; size: number; 
   )
 }
 
-interface RootNetworkProps {
-  layout: NetworkLayout
-  /** The layout of the wordmark above, so the main roots start under its i. */
-  wordmark: WordmarkLayout
+/** A dashed thread between two projects. Its dashes move along it while `flow` runs from 0 to 1. */
+function Thread({ d, flow }: { d: string; flow: SharedValue<number> }) {
+  const animatedProps = useAnimatedProps(() => ({
+    strokeDashoffset: -flow.value * THREAD_STEP,
+  }))
+  return (
+    <AnimatedPath
+      d={d}
+      strokeWidth={1.2}
+      strokeDasharray={THREAD_DASH}
+      opacity={0.45}
+      animatedProps={animatedProps}
+    />
+  )
+}
+
+interface NetworkNodeProps {
+  node: Node
+  wide: boolean
+  /** The size of the art board of the network. */
+  width: number
+  height: number
+  /** When the root of the node gets to it, in milliseconds from the mount. */
+  delay: number
+  /** The network is at rest, so the node mounts with no wait for its root. */
+  grown: boolean
+  /** The pointer is on this node. */
+  active: boolean
+  onHover: (name: string | null) => void
 }
 
 /**
- * The projects as a root system under the wordmark. Decoration that repeats
- * the layers below, so it is hidden from a screen reader; the layers have the
- * names, the text and the links.
+ * A project on the network, and its name. Three layers, each with a transform
+ * of its own: the node waits for the visitor to scroll to it, then for its
+ * root to get to it, and it grows under the pointer.
  */
-export function RootNetwork({ layout, wordmark }: RootNetworkProps) {
+function NetworkNode({
+  node,
+  wide,
+  width,
+  height,
+  delay,
+  grown,
+  active,
+  onHover,
+}: NetworkNodeProps) {
   const ground = useGround()
-  // The tall layout is in points, so it needs its own width. A phone is the
-  // first guess, for the static export and the first frame.
-  const [tallWidth, setTallWidth] = useState(350)
-  const mark = wordmarkGeometry(wordmark)
-  const wide = layout === 'wide'
-  const width = wide ? WIDE.width : tallWidth
-  const height = wide ? WIDE.height : TALL_HEIGHT
-  const toWidth = width / mark.width
-  const ox = mark.leaf.x * toWidth
-  const nodes = wide ? WIDE_NODES : TALL_NODES
-  const at = Object.fromEntries(nodes.map((node) => [node.name, node]))
-
-  // A main root leaves the i straight down, then bends toward its node.
-  const mainRoots = wide
-    ? nodes
-        .filter((node) => !node.parent)
-        .map(({ x, y, r }) => `M${ox} 0 C${ox} 70 ${x + (ox - x) * 0.35} ${y - 90} ${x} ${y - r}`)
-    : [`M${ox} 0 C${ox} 40 ${T} 10 ${T} 46`, `M${T} 74 L${T} ${TALL_HEIGHT}`]
-  const sideRoots = wide
-    ? WIDE_SIDE_ROOTS
-    : nodes
-        .filter((node) => node.parent)
-        .map(({ x, y, r, parent }) => {
-          const from = at[parent as string] as Node
-          return `M${from.x} ${from.y} C${from.x + 10} ${from.y + 30} ${x - 40} ${y} ${x - r} ${y}`
-        })
+  const { name, x, y, r } = node
+  const library = LIBRARIES.find((entry) => entry.name === name) as Library
+  const ref = useRef<ViewInstance>(null)
+  const seen = useInView(ref, NODE_IN_VIEW)
+  const nodeSeen = useInterpolatedStyle(
+    seen,
+    { opacity: [0, 1], scale: [0.6, 1] },
+    { extrapolate: 'extend' },
+  )
+  const labelSeen = useInterpolatedStyle(seen, { opacity: [0, 1] })
+  // The box of the node: its circle, the ring around it, and the stroke of the ring.
+  const half = r + (wide ? 8 : 6) + 1
 
   return (
-    <View
-      aria-hidden
-      onLayout={
-        wide
-          ? undefined
-          : (event: LayoutChangeEvent) => setTallWidth(event.nativeEvent.layout.width)
-      }
-      style={
-        wide ? [styles.box, { aspectRatio: WIDE.width / WIDE.height }] : [styles.box, { height }]
-      }
-    >
-      <Svg width="100%" height="100%" viewBox={`0 0 ${width} ${height}`}>
-        <G stroke={ground.root} fill="none" strokeLinecap="round">
-          {mark.groundLetters.map((x, index) => (
-            <Path
-              key={`hair-${x}`}
-              d={hairRoot(x * toWidth, index)}
-              strokeWidth={2.5}
-              opacity={0.55}
-            />
-          ))}
-          {(wide ? WIDE_THREADS : TALL_THREADS).map((d) => (
-            <Path key={d} d={d} strokeWidth={1.2} strokeDasharray="3 6" opacity={0.45} />
-          ))}
-          {mainRoots.map((d) => (
-            <Path key={d} d={d} strokeWidth={wide ? 8 : 6} opacity={0.92} />
-          ))}
-          {sideRoots.map((d) => (
-            <Path key={d} d={d} strokeWidth={wide ? 4 : 3} opacity={0.92} />
-          ))}
-          {wide ? <Path d={WIDE_TAPROOT} strokeWidth={9} opacity={0.92} /> : null}
-        </G>
-
-        {nodes.map(({ name, x, y, r }) => {
-          const library = LIBRARIES.find((entry) => entry.name === name) as Library
-          return (
-            <G key={name}>
+    <>
+      <Motion.View
+        ref={ref}
+        dataSet={ENTRANCE_MARKER}
+        onPointerEnter={() => onHover(name)}
+        onPointerLeave={() => onHover(null)}
+        style={[
+          styles.node,
+          wide
+            ? {
+                left: `${((x - half) / width) * 100}%`,
+                top: `${((y - half) / height) * 100}%`,
+                width: `${((half * 2) / width) * 100}%`,
+              }
+            : { left: x - half, top: y - half, width: half * 2 },
+          nodeSeen,
+        ]}
+      >
+        <Motion.View
+          initial={grown ? false : { opacity: 0, scale: 0.6 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ ...POP, delay }}
+          style={styles.fill}
+        >
+          <Motion.View
+            animate={{ scale: active ? NODE_HOVER_SCALE : 1 }}
+            transition="hover"
+            style={styles.fill}
+          >
+            <Svg
+              width="100%"
+              height="100%"
+              viewBox={`${x - half} ${y - half} ${half * 2} ${half * 2}`}
+            >
               <Circle
                 cx={x}
                 cy={y}
@@ -206,37 +367,217 @@ export function RootNetwork({ layout, wordmark }: RootNetworkProps) {
               ) : (
                 <LoupeIcon x={x} y={y} size={r * 1.1} color={ground.onSoil} />
               )}
-            </G>
-          )
-        })}
-      </Svg>
+            </Svg>
+          </Motion.View>
+        </Motion.View>
+      </Motion.View>
 
-      {/* The labels are text over the art, not SVG text. Their size stays the
+      {/* The label is text over the art, not SVG text. Its size stays the
           same at any width, and on @rootnative/web 0.1.0 an SVG text makes the
           server write a style element inside the <svg>, which breaks hydration
           of the static export (React error #418). */}
-      {nodes.map(({ name, x, y, r }) => {
-        const library = LIBRARIES.find((entry) => entry.name === name) as Library
-        const position = wide
-          ? [
-              styles.labelWide,
-              {
-                left: `${(x / width) * 100}%` as const,
-                top: `${((y + r + 14) / height) * 100}%` as const,
-              },
-            ]
-          : { left: x + r + 16, top: y - 19 }
-        return (
-          <View key={name} style={[styles.label, position]}>
-            <Typography variant="titleSmall" style={[styles.name, { color: ground.onSoil }]}>
-              {name}
-            </Typography>
-            <Typography variant="labelSmall" style={[styles.kind, { color: ground.onSoilMuted }]}>
-              {library.kind.toUpperCase()}
-            </Typography>
-          </View>
-        )
-      })}
+      <Motion.View
+        dataSet={ENTRANCE_MARKER}
+        style={[
+          styles.label,
+          wide
+            ? [
+                styles.labelWide,
+                {
+                  left: `${(x / width) * 100}%` as const,
+                  top: `${((y + r + 14) / height) * 100}%` as const,
+                },
+              ]
+            : { left: x + r + 16, top: y - 19 },
+          labelSeen,
+        ]}
+      >
+        <Motion.View
+          initial={grown ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ ...ENTRANCE, delay: delay + LABEL_AFTER }}
+          style={wide ? styles.labelCentre : undefined}
+        >
+          <Typography variant="titleSmall" style={[styles.name, { color: ground.onSoil }]}>
+            {name}
+          </Typography>
+          <Typography variant="labelSmall" style={[styles.kind, { color: ground.onSoilMuted }]}>
+            {library.kind.toUpperCase()}
+          </Typography>
+        </Motion.View>
+      </Motion.View>
+    </>
+  )
+}
+
+interface RootNetworkProps {
+  layout: NetworkLayout
+  /** The size of the wordmark above, so the main roots start under its i. */
+  wordmark: WordmarkSize
+}
+
+/**
+ * The projects as a root system under the wordmark. Decoration that repeats
+ * the layers below, so it is hidden from a screen reader; the layers have the
+ * names, the text and the links.
+ */
+export function RootNetwork({ layout, wordmark }: RootNetworkProps) {
+  const ground = useGround()
+  const [grown, setGrown] = useState(false)
+  useEffect(() => {
+    const timer = setTimeout(() => setGrown(true), GROWN_AFTER)
+    return () => clearTimeout(timer)
+  }, [])
+  const [hovered, setHovered] = useState<string | null>(null)
+  // The dashes of the threads move only while the network is on the screen.
+  // At the end of a run the pattern is where it started, so a stop shows no jump.
+  const boxRef = useRef<ViewInstance>(null)
+  const flowing = useOnScreen(boxRef)
+  const flow = useAnimation(flowing ? 1 : 0, flowing ? 'flow' : { type: 'no-animation' }, {
+    from: 0,
+  })
+  // The tall layout is in points, so it needs its own width. A phone is the
+  // first guess, for the static export and the first frame.
+  const [tallWidth, setTallWidth] = useState(350)
+  const mark = wordmarkGeometry(wordmark)
+  const wide = layout === 'wide'
+  const width = wide ? WIDE.width : tallWidth
+  const height = wide ? WIDE.height : TALL_HEIGHT
+  const toWidth = width / mark.width
+  const ox = mark.leaf.x * toWidth
+  const nodes = wide ? WIDE_NODES : TALL_NODES
+  const at = Object.fromEntries(nodes.map((node) => [node.name, node]))
+
+  // A main root leaves the i straight down, then bends toward its node.
+  const mainRoots = wide
+    ? nodes
+        .filter((node) => !node.parent)
+        .map(({ x, y, r }) => `M${ox} 0 C${ox} 70 ${x + (ox - x) * 0.35} ${y - 90} ${x} ${y - r}`)
+    : [`M${ox} 0 C${ox} 40 ${T} 10 ${T} 46`, `M${T} 74 L${T} ${TALL_HEIGHT}`]
+  const sideRoots = wide
+    ? WIDE_SIDE_ROOTS
+    : nodes
+        .filter((node) => node.parent)
+        .map(({ x, y, r, parent }) => {
+          const from = at[parent as string] as Node
+          return `M${from.x} ${from.y} C${from.x + 10} ${from.y + 30} ${x - 40} ${y} ${x - r} ${y}`
+        })
+
+  // A core node pops when its main root gets to it, and a side node after
+  // its side root, which starts at the core node it hangs from.
+  const schedule = SCHEDULE[layout]
+  const coreNames = nodes.filter((node) => !node.parent).map((node) => node.name)
+  const popDelay = ({ name, parent }: Node): number =>
+    parent
+      ? popDelay(at[parent] as Node) + schedule.sideNode
+      : GROWTH_START + schedule.firstNode + coreNames.indexOf(name) * schedule.nextNode
+  const sideNodes = nodes.filter((node) => node.parent)
+  const lastPop = Math.max(...nodes.map(popDelay))
+
+  return (
+    <View
+      ref={boxRef}
+      aria-hidden
+      dataSet={ROOTS_MARKER}
+      onLayout={
+        wide
+          ? undefined
+          : (event: LayoutChangeEvent) => setTallWidth(event.nativeEvent.layout.width)
+      }
+      style={
+        wide ? [styles.box, { aspectRatio: WIDE.width / WIDE.height }] : [styles.box, { height }]
+      }
+    >
+      {/* The threads fade in as one layer. A dash pattern of their own means
+          they can't grow by a stroke offset as the roots do. */}
+      <Motion.View
+        key={`threads-${layout}`}
+        initial={grown ? false : { opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ ...ENTRANCE, delay: lastPop + 200 }}
+        style={styles.layer}
+      >
+        <Svg width="100%" height="100%" viewBox={`0 0 ${width} ${height}`}>
+          <G stroke={ground.root} fill="none" strokeLinecap="round">
+            {(wide ? WIDE_THREADS : TALL_THREADS).map((d) => (
+              <Thread key={d} d={d} flow={flow} />
+            ))}
+          </G>
+        </Svg>
+      </Motion.View>
+
+      {/* Each root has its path as its key: a new path, at a new width or in
+          the other layout, is a new root. */}
+      <Svg width="100%" height="100%" viewBox={`0 0 ${width} ${height}`}>
+        <G fill="none" strokeLinecap="round">
+          {mark.groundLetters.map((x, index) => {
+            const d = hairRoot(x * toWidth, index)
+            return (
+              <Root
+                key={d}
+                d={d}
+                stroke={ground.root}
+                strokeWidth={2.5}
+                opacity={0.55}
+                delay={GROWTH_START + index * HAIR_ROOT_STAGGER}
+                grown={grown}
+              />
+            )
+          })}
+          {mainRoots.map((d, index) => (
+            <Root
+              key={d}
+              d={d}
+              stroke={ground.root}
+              strokeWidth={wide ? 8 : 6}
+              opacity={0.92}
+              // The taproot of the tall layout starts at the first node.
+              delay={GROWTH_START + (wide ? 0 : index * schedule.firstNode)}
+              grown={grown}
+              // In the tall layout the core nodes are all on one taproot.
+              active={wide && hovered === coreNames[index]}
+            />
+          ))}
+          {sideRoots.map((d, index) => (
+            <Root
+              key={d}
+              d={d}
+              stroke={ground.root}
+              strokeWidth={wide ? 4 : 3}
+              opacity={0.92}
+              delay={
+                popDelay(at[(sideNodes[index] as Node).parent as string] as Node) + SIDE_ROOT_AFTER
+              }
+              grown={grown}
+              active={hovered === sideNodes[index]?.name}
+            />
+          ))}
+          {wide ? (
+            <Root
+              d={WIDE_TAPROOT}
+              stroke={ground.root}
+              strokeWidth={9}
+              opacity={0.92}
+              delay={popDelay(at.impulse as Node) + SIDE_ROOT_AFTER}
+              grown={grown}
+            />
+          ) : null}
+        </G>
+      </Svg>
+
+      {nodes.map((node) => (
+        <NetworkNode
+          key={`${layout}-${node.name}`}
+          node={node}
+          wide={wide}
+          width={width}
+          height={height}
+          delay={popDelay(node)}
+          grown={grown}
+          active={hovered === node.name}
+          onHover={setHovered}
+        />
+      ))}
     </View>
   )
 }
@@ -248,12 +589,28 @@ const styles = StyleSheet.create({
   box: {
     width: '100%',
   },
+  layer: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+  },
+  node: {
+    position: 'absolute',
+    aspectRatio: 1,
+  },
+  fill: {
+    flex: 1,
+  },
   label: {
     position: 'absolute',
   },
   labelWide: {
     width: LABEL_WIDTH,
     marginLeft: -LABEL_WIDTH / 2,
+  },
+  labelCentre: {
     alignItems: 'center',
   },
   name: {
