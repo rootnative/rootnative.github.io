@@ -7,7 +7,7 @@ import {
   type SharedValue,
 } from '@rootnative/inertia/reanimated'
 import { Children, useRef, type ReactNode } from 'react'
-import { StyleSheet, View, type ViewInstance } from 'react-native'
+import { StyleSheet, View, type ViewInstance, type ViewProps } from 'react-native'
 import Svg from 'react-native-svg'
 
 import { useGround } from '../lib/accent'
@@ -75,6 +75,8 @@ interface SoilLayerProps {
   layout: NetworkLayout
   /** The cards in a row on a wide screen. */
   columns?: number
+  /** Reports the place of the layer, for the depth gauge. */
+  onLayout?: ViewProps['onLayout']
   children: ReactNode
 }
 
@@ -93,6 +95,7 @@ export function SoilLayer({
   description,
   layout,
   columns = 3,
+  onLayout,
   children,
 }: SoilLayerProps) {
   const ground = useGround()
@@ -131,7 +134,7 @@ export function SoilLayer({
   )
 
   return (
-    <View ref={layerRef} style={{ backgroundColor: tone?.color }}>
+    <View ref={layerRef} onLayout={onLayout} style={{ backgroundColor: tone?.color }}>
       <WaveEdge color={tone?.color ?? ground.soil} seed={index * 2 + 1} />
       {/* Above the wavy edge, so the taproot runs on over it from the layer above. */}
       <PageWidth style={styles.content}>

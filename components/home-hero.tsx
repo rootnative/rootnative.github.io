@@ -18,6 +18,8 @@ const GRID_COLUMNS = 12
 interface HomeHeroProps {
   /** Scrolls to the layers below the hero. */
   onDigIn: () => void
+  /** Reports where the ground line is, in points from the top of the page. */
+  onGroundLayout?: (y: number) => void
 }
 
 /**
@@ -27,7 +29,7 @@ interface HomeHeroProps {
  * Rule 2 of the static-export rules: each breakpoint value starts at its
  * `compact` entry, so the phone layout is the first paint.
  */
-export function HomeHero({ onDigIn }: HomeHeroProps) {
+export function HomeHero({ onDigIn, onGroundLayout }: HomeHeroProps) {
   const theme = useTheme()
   const accent = useAccent()
   const titleVariant = useBreakpointValue({
@@ -101,7 +103,7 @@ export function HomeHero({ onDigIn }: HomeHeroProps) {
           </Box>
         </PageWidth>
       </Box>
-      <Box>
+      <Box onLayout={({ nativeEvent }) => onGroundLayout?.(nativeEvent.layout.y)}>
         <Grass />
         <SeasonGround />
       </Box>
