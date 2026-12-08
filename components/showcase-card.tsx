@@ -5,7 +5,7 @@ import { Image, ScrollView, StyleSheet } from 'react-native'
 
 import type { ShowcasePlatform } from '../lib/showcase'
 import { ADD_APP_URL, builtWith, type BuiltWith, type ShowcaseApp } from '../lib/showcase-apps'
-import { ChiselCard } from './chisel-card'
+import { FlatCard } from './flat-card'
 import { LinkButton } from './link-button'
 import { Reveal } from './reveal'
 
@@ -111,7 +111,7 @@ export function ShowcaseCard({
 
   return (
     <Reveal style={styles.fill}>
-      <ChiselCard style={styles.fill}>
+      <FlatCard style={styles.fill}>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -191,7 +191,7 @@ export function ShowcaseCard({
             ) : null}
           </Row>
         </Column>
-      </ChiselCard>
+      </FlatCard>
     </Reveal>
   )
 }
@@ -202,7 +202,7 @@ export function AddYourAppCard() {
 
   return (
     <Reveal style={styles.fill}>
-      <ChiselCard style={styles.fill} borderColor={theme.colors.outline}>
+      <FlatCard style={styles.fill} borderColor={theme.colors.outline}>
         <Column p="lg" gap="md" flex={1} align="center" justify="center">
           <Box p="sm" style={{ backgroundColor: theme.colors.primaryContainer }}>
             <Icon source="plus" size={22} color={theme.colors.onPrimaryContainer} />
@@ -221,7 +221,7 @@ export function AddYourAppCard() {
             Add your app
           </LinkButton>
         </Column>
-      </ChiselCard>
+      </FlatCard>
     </Reveal>
   )
 }

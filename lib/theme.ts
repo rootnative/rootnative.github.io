@@ -1,82 +1,145 @@
 import { createMaterialTheme } from '@rootnative/core/create-theme'
 
-/** The colours of the raised elements, in one scheme. See `useAccent` in `lib/accent.ts`. */
+/** The colours of the buttons, the links and the rules, in one scheme. See `useAccent` in `lib/accent.ts`. */
 export type Accent = {
-  /** Text and thin lines: links, rules, the eyebrow, and the highlighted word of the title. */
+  /** Text and thin lines: links, rules, the eyebrow, and the highlighted words of the title. */
   text: string
-  /**
-   * The face of a main button, its stripes, and its label. The face and the
-   * stripes are a dark and a light grey, and the label keeps a contrast of at
-   * least 4.5:1 on each.
-   */
+  /** The face of a filled button and its label: ink and paper, at more than 4.5:1. */
   accent: string
-  accentStripe: string
   onAccent: string
-  /**
-   * The face and the stripes of a main button under the pointer, one step
-   * darker. The library still blends its 8 % hover layer over the face, so
-   * these keep the step between the face and the stripes after that blend.
-   */
+  /** The face of a filled button under the pointer. The library blends its 8 % hover layer over it. */
   accentHover: string
-  accentStripeHover: string
-  /** The side faces of each raised element: the buttons, the cards, the hero panel and its tiles. */
-  accentSide: string
-  /** The face of the hero panel, its text, and the darker parts in it. */
-  panel: string
-  onPanel: string
-  panelShade: string
-  /** The face of a quiet button and its label. */
+  /** The face of a tonal button and its label, and the hover fill of an outlined one. */
   soft: string
   onSoft: string
-  /** The border of a quiet or outlined button. */
+  /** The border and the label of an outlined button. */
   line: string
 }
 
-// Black and white only, so the library marks carry the colour of the page.
-// The values are hand-picked: no Material role is a true black.
-// `scripts/build-cards.mjs` copies the dark values.
-const INK = '#1a1a1a'
-const PAPER = '#f2f2f2'
+// The colours of the org logo: its near-black, its white, and its leaf green,
+// which runs from #507830 at the stem to #b0d058 at the tip. The values are
+// hand-picked: no Material role is a true black. `scripts/build-cards.mjs`
+// has the same green for the README art.
+//
+// A button is flat: ink with a paper label on the light page, and paper with an
+// ink label on the dark one. The green is for text: links, rules and the
+// highlighted words.
+const INK = '#1e1a15'
+const PAPER = '#f4f0e6'
+
+const LEAF = {
+  tip: '#a6cc52',
+  mid: '#7fa940',
+  deep: '#6f9a3a',
+  text: '#476e29',
+}
 
 export const ACCENTS: { light: Accent; dark: Accent } = {
   light: {
-    text: INK,
-    accent: '#262626',
-    accentStripe: '#5a5a5a',
-    onAccent: '#ffffff',
+    text: LEAF.text,
+    accent: INK,
+    onAccent: PAPER,
     accentHover: '#000000',
-    accentStripeHover: '#333333',
-    // A black side on the near-black face has no edge. The right face keeps
-    // this light grey, and `SHADE` in `lib/depth.ts` darkens the cut face
-    // and the bottom face, so each face stands out from the face and the page.
-    accentSide: '#a8a8a8',
-    panel: '#262626',
-    onPanel: '#ffffff',
-    panelShade: '#000000',
-    soft: '#e0e0e0',
+    soft: '#e6dfd0',
     onSoft: INK,
     line: INK,
   },
   dark: {
-    text: PAPER,
+    text: LEAF.tip,
     accent: PAPER,
-    accentStripe: '#aaaaaa',
     onAccent: INK,
-    accentHover: '#b8b8b8',
-    accentStripeHover: '#858585',
-    accentSide: '#bdbdbd',
-    panel: '#2a2a2a',
-    onPanel: PAPER,
-    panelShade: '#000000',
-    soft: '#333333',
+    accentHover: '#ffffff',
+    soft: '#2b251d',
     onSoft: PAPER,
     line: PAPER,
   },
 }
 
+/**
+ * The colours of the ground on the home page. Above the ground is the page and
+ * the wordmark; they follow the scheme. Below it are the soil, the roots and
+ * the layers; they are the same in both schemes, because soil is dark.
+ */
+export type Ground = {
+  /** The page above the ground, and the wordmark on it. */
+  page: string
+  wordmark: string
+  /** The soil of the hero, from the grass down. */
+  soil: string
+  soilDeep: string
+  pebbles: readonly [string, string, string, string]
+  /** The end of a log, for the two o's of the wordmark: bark, the light outer wood, the heartwood, its rings, the pith and a crack. */
+  wood: {
+    bark: string
+    barkLine: string
+    sapwood: string
+    heart: string
+    heartEdge: string
+    ring: string
+    pith: string
+  }
+  /** The three blades of the grass, and the two ends of the leaf: the stem and the tip. */
+  grass: readonly [string, string, string]
+  leaf: readonly [string, string]
+  /** A root, the ring of a project node, and the face of a node. */
+  root: string
+  ring: string
+  node: string
+  /** Text on the soil. Each pair keeps 4.5:1 or more on the soil and on each layer. */
+  onSoil: string
+  onSoilMuted: string
+  link: string
+  /** A card on a layer, its border, and the block of its install command. */
+  card: string
+  cardLine: string
+  code: string
+  /** The layers below the hero, from the top down, and the bedrock at the end. */
+  layers: readonly { color: string; muted: string }[]
+  bedrock: string
+  onBedrock: string
+}
+
+const SOIL = {
+  soil: '#3b2b1f',
+  soilDeep: '#30241a',
+  pebbles: ['#5a4636', '#4a3a2c', '#6b5442', '#3f3125'],
+  wood: {
+    bark: '#4a3322',
+    barkLine: '#2b1d12',
+    sapwood: '#e6c690',
+    heart: '#d9ad72',
+    heartEdge: '#c39158',
+    ring: '#a5763f',
+    pith: '#6e4a2c',
+  },
+  grass: [LEAF.deep, '#8bb546', '#5f8a32'],
+  leaf: ['#507830', '#b0d058'],
+  root: '#e8dcc6',
+  ring: '#8bb546',
+  node: '#17110c',
+  onSoil: '#f4f0e6',
+  onSoilMuted: '#b6a58c',
+  link: LEAF.tip,
+  card: 'rgba(15, 11, 8, 0.35)',
+  cardLine: 'rgba(232, 220, 198, 0.16)',
+  code: 'rgba(15, 11, 8, 0.55)',
+  layers: [
+    { color: '#5a4330', muted: '#d6c2a6' },
+    { color: '#45331f', muted: '#c9b393' },
+    { color: '#2e2218', muted: '#b8a385' },
+  ],
+  bedrock: '#0f0b08',
+  onBedrock: '#b6a58c',
+} as const
+
+export const GROUND: { light: Ground; dark: Ground } = {
+  light: { ...SOIL, page: '#f4f0e6', wordmark: '#1e1a15' },
+  dark: { ...SOIL, page: '#14110d', wordmark: '#f4f0e6' },
+}
+
 // The seed only sets the secondary and tertiary roles: the status pills and
 // the card previews. The primary roles come from `ACCENTS`.
-const SEED = '#ffb300'
+const SEED = LEAF.mid
 
 // `roundness: 0` makes each corner square. The buttons and the cards then take
 // the chisel cut of `lib/chisel.ts`, which needs a square corner to cut.
@@ -94,19 +157,17 @@ const primaryRoles = (accent: Accent) => ({
   onPrimary: accent.onAccent,
   primaryContainer: accent.soft,
   onPrimaryContainer: accent.onSoft,
-  inversePrimary: accent.accentSide,
 })
 
-// In each scheme a card is one step lighter than the page, so the cards and
-// the buttons are the light blocks of the page. The theme gives the page and
-// a card the same colour. The light scheme moves the page down, and the dark
-// scheme moves the cards up. `scripts/build-cards.mjs` copies the dark rule.
+// The page is the ground above the soil: paper in the light scheme, night in
+// the dark one. A card stays one step lighter than the page, so the dark scheme
+// moves the cards up.
 export const lightTheme = {
   ...neutral.lightTheme,
   colors: {
     ...neutral.lightTheme.colors,
     ...primaryRoles(ACCENTS.light),
-    background: neutral.lightTheme.colors.surfaceContainer,
+    background: GROUND.light.page,
   },
 }
 
@@ -115,6 +176,7 @@ export const darkTheme = {
   colors: {
     ...neutral.darkTheme.colors,
     ...primaryRoles(ACCENTS.dark),
+    background: GROUND.dark.page,
     surface: neutral.darkTheme.colors.surfaceContainer,
   },
 }

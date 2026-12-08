@@ -18,7 +18,8 @@
     "verify": "yarn lint && yarn typecheck && yarn format:check",
     "showcase:check": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-showcase.mjs",
     "build:icons": "node scripts/build-icons.mjs",
-    "build:cards": "node scripts/build-cards.mjs"
+    "build:banner": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-banner.mjs",
+    "build:wordmark": "node scripts/build-wordmark.mjs"
   },
   "dependencies": {
     "@material/material-color-utilities": "^0.4.0",

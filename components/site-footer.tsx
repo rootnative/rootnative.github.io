@@ -1,24 +1,23 @@
 import { Column, Row, Typography } from '@rootnative/components'
-import { useTheme } from '@rootnative/core'
 import { Link } from 'expo-router'
-import { StyleSheet } from 'react-native'
+import { StyleSheet, Text, View } from 'react-native'
+import Svg, { Defs, Path, Pattern, Rect } from 'react-native-svg'
 
+import { useGround } from '../lib/accent'
 import { MARK_ORG } from '../lib/brand-marks'
 import { LIBRARIES, LINKS } from '../lib/libraries'
 import { MAINTAINER } from '../lib/site'
+import { MONO_FONT } from '../lib/typography'
 import { BrandMark } from './brand-mark'
 import { Reveal } from './reveal'
+import { PageWidth, WaveEdge } from './soil'
 
 const NEW_TAB = { target: '_blank', rel: 'noopener' } as const
 
 function ColumnTitle({ children }: { children: string }) {
-  const theme = useTheme()
-
+  const ground = useGround()
   return (
-    <Typography
-      variant="labelSmall"
-      style={[styles.columnTitle, { color: theme.colors.onSurfaceVariant }]}
-    >
+    <Typography variant="labelSmall" style={[styles.columnTitle, { color: ground.onSoilMuted }]}>
       {children.toUpperCase()}
     </Typography>
   )
@@ -29,87 +28,177 @@ function ColumnTitle({ children }: { children: string }) {
  * its label, so a column of short names doesn't line up.
  */
 function FooterLink({ href, children }: { href: string; children: string }) {
-  const theme = useTheme()
+  const ground = useGround()
   const external = href.startsWith('http')
-
   return (
     <Link
       href={href}
       {...(external ? NEW_TAB : undefined)}
-      style={[theme.typography.bodyMedium, { color: theme.colors.primary }]}
+      style={[styles.link, { color: ground.onSoil }]}
     >
       {children}
     </Link>
   )
 }
 
-/** The end of each page: the name, each project, and the other links. */
+/** Faint layers of rock, so the bedrock reads as stone and not as a flat band. */
+function Strata() {
+  const ground = useGround()
+  return (
+    <View aria-hidden style={StyleSheet.absoluteFill}>
+      <Svg width="100%" height="100%">
+        <Defs>
+          <Pattern id="strata" width={240} height={36} patternUnits="userSpaceOnUse">
+            <Path
+              d="M0 18 C40 14 80 22 120 18 C160 14 200 22 240 18"
+              stroke={ground.onBedrock}
+              strokeWidth={1}
+              fill="none"
+              opacity={0.07}
+            />
+          </Pattern>
+        </Defs>
+        <Rect width="100%" height="100%" fill="url(#strata)" />
+      </Svg>
+    </View>
+  )
+}
+
+/**
+ * The end of each page: the bedrock under the soil, with the name, each
+ * project, and the other links.
+ */
 export function SiteFooter() {
-  const theme = useTheme()
+  const ground = useGround()
+  const muted = { color: ground.onSoilMuted }
 
   return (
-    <Reveal>
-      <Row
-        role="contentinfo"
-        wrap
-        gap="xl"
-        justify="space-between"
-        style={[styles.footer, { borderTopColor: theme.colors.outlineVariant }]}
-      >
-        <Column gap="md" style={styles.about}>
-          <Row align="center" gap="sm">
-            <BrandMark uri={MARK_ORG} size={28} radius={7} label="" />
-            <Typography variant="titleMedium" style={styles.name}>
-              Root Native
-            </Typography>
-          </Row>
-          <Typography variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-            Built and maintained by{' '}
-            <Link href={MAINTAINER.url} {...NEW_TAB} style={{ color: theme.colors.primary }}>
-              {MAINTAINER.name}
-            </Link>
-            . Open source and MIT licensed. The projects are young and they move fast. Open an issue
-            or star a repository: that sets what comes next.
-          </Typography>
-        </Column>
+    <View role="contentinfo" style={{ backgroundColor: ground.bedrock }}>
+      <WaveEdge color={ground.bedrock} seed={9} />
+      <Strata />
+      <PageWidth style={styles.inner}>
+        <Reveal>
+          <Column gap="xl">
+            <Row
+              justify="space-between"
+              wrap
+              gap="sm"
+              style={[styles.strip, { borderBottomColor: ground.cardLine }]}
+            >
+              <Typography variant="labelMedium" style={[styles.mono, muted]}>
+                BEDROCK · NATIVE LAYER
+              </Typography>
+              <Typography variant="labelMedium" style={[styles.mono, muted]}>
+                iOS · ANDROID · WEB
+              </Typography>
+            </Row>
 
-        <Row wrap gap="xl">
-          <Column gap="sm">
-            <ColumnTitle>Projects</ColumnTitle>
-            {LIBRARIES.map(({ name, docsUrl, githubUrl }) => (
-              <FooterLink key={name} href={docsUrl ?? githubUrl}>
-                {name}
-              </FooterLink>
-            ))}
+            <Row wrap gap="xl" justify="space-between">
+              <Column gap="md" style={styles.about}>
+                <Row align="center" gap="sm">
+                  <BrandMark uri={MARK_ORG} size={36} radius={9} label="" />
+                  <Typography variant="titleLarge" style={[styles.name, { color: ground.onSoil }]}>
+                    Root Native
+                  </Typography>
+                </Row>
+                <Typography variant="bodyLarge" style={{ color: ground.onSoil }}>
+                  Open-source packages for React Native and Expo, from the root.
+                </Typography>
+                <Typography variant="bodyMedium" style={muted}>
+                  Built and maintained by{' '}
+                  <Link href={MAINTAINER.url} {...NEW_TAB} style={{ color: ground.link }}>
+                    {MAINTAINER.name}
+                  </Link>
+                  . The projects are young and they move fast. Open an issue or star a repository:
+                  that sets what comes next.
+                </Typography>
+              </Column>
+
+              <Row wrap gap="xl" style={styles.columns}>
+                <Column gap="sm">
+                  <ColumnTitle>Projects</ColumnTitle>
+                  {LIBRARIES.map(({ name, kind, docsUrl, githubUrl }) => (
+                    <Row key={name} align="baseline" gap="sm">
+                      <FooterLink href={docsUrl ?? githubUrl}>{name}</FooterLink>
+                      <Typography variant="labelSmall" style={[styles.kind, muted]}>
+                        {kind.toLowerCase()}
+                      </Typography>
+                    </Row>
+                  ))}
+                </Column>
+                <Column gap="sm">
+                  <ColumnTitle>More</ColumnTitle>
+                  <FooterLink href="/showcase">Showcase</FooterLink>
+                  <FooterLink href={LINKS.examples}>Example app</FooterLink>
+                  <FooterLink href={LINKS.repositories}>All repositories</FooterLink>
+                  <FooterLink href={LINKS.org}>GitHub</FooterLink>
+                </Column>
+              </Row>
+            </Row>
+
+            <Row
+              justify="space-between"
+              wrap
+              gap="sm"
+              style={[styles.bottom, { borderTopColor: ground.cardLine }]}
+            >
+              <Typography variant="bodySmall" style={muted}>
+                Open source, MIT licensed.
+              </Typography>
+              <Typography variant="bodySmall" style={muted}>
+                This site runs on Root Native: <Text style={{ color: ground.link }}>web</Text>,{' '}
+                <Text style={{ color: ground.link }}>ui</Text> and{' '}
+                <Text style={{ color: ground.link }}>inertia</Text>.
+              </Typography>
+            </Row>
           </Column>
-          <Column gap="sm">
-            <ColumnTitle>More</ColumnTitle>
-            <FooterLink href="/showcase">Showcase</FooterLink>
-            <FooterLink href={LINKS.examples}>Example app</FooterLink>
-            <FooterLink href={LINKS.repositories}>All repositories</FooterLink>
-            <FooterLink href={LINKS.org}>GitHub</FooterLink>
-          </Column>
-        </Row>
-      </Row>
-    </Reveal>
+        </Reveal>
+      </PageWidth>
+    </View>
   )
 }
 
 const styles = StyleSheet.create({
-  footer: {
-    borderTopWidth: 1,
-    paddingTop: 32,
+  inner: {
+    paddingTop: 40,
+    paddingBottom: 48,
+    zIndex: 2,
+  },
+  strip: {
+    borderBottomWidth: 1,
+    borderStyle: 'dashed',
+    paddingBottom: 16,
+  },
+  mono: {
+    fontFamily: MONO_FONT,
+    letterSpacing: 3,
+    fontWeight: '700',
   },
   about: {
     flexBasis: 320,
     flexGrow: 1,
-    maxWidth: 420,
+    maxWidth: 440,
   },
   name: {
     fontWeight: '800',
   },
+  columns: {
+    columnGap: 64,
+  },
   columnTitle: {
+    fontFamily: MONO_FONT,
     letterSpacing: 2,
     paddingBottom: 4,
+  },
+  link: {
+    fontSize: 15,
+    fontWeight: '600',
+  },
+  kind: {
+    fontFamily: MONO_FONT,
+  },
+  bottom: {
+    borderTopWidth: 1,
+    paddingTop: 20,
   },
 })

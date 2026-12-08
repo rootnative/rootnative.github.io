@@ -79,9 +79,8 @@ export default function NotFoundScreen() {
               </Rise>
             </Stagger>
           </Column>
-
-          <SiteFooter />
         </Column>
+        <SiteFooter />
       </Motion.ScrollView>
     </>
   )

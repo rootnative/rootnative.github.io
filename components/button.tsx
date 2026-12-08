@@ -1,120 +1,77 @@
 import { Button as BaseButton, type ButtonProps } from '@rootnative/components'
-import { useTheme } from '@rootnative/core'
-import { useMemo, useState } from 'react'
-import { StyleSheet, type GestureResponderEvent } from 'react-native'
+import { useState } from 'react'
+import { StyleSheet } from 'react-native'
 
-import { stripes, useAccent } from '../lib/accent'
-import { chisel, chiselOutline, CUT } from '../lib/chisel'
-import { Raised, usePressed } from './raised'
-
-const SHAPE = chisel(CUT.button)
+import { useAccent } from '../lib/accent'
 
 /**
- * The `Button` of the site: the library button with the chisel cut and two
- * side faces. A text button stays flat, and a filled button has the stripes
- * of `lib/accent.ts`. A filled button darkens under the pointer.
+ * The `Button` of the site: flat and square. A filled button is solid ink with
+ * a paper label, and it darkens under the pointer. An outlined button has an
+ * ink border, and a tonal button is a quiet tint. A text button is the
+ * library's own.
  *
- * `shape="square"` matters. The default shape is a pill at each theme
- * roundness, and a pill has no corner to cut.
- *
- * Each variant renders as the outlined variant of the library, with its own
- * colours. The library puts a filled or tonal container on a shadow carrier
- * of the same colour, which the site can't style. The carrier is a rectangle
- * behind the container, so it fills the two cut corners. The outlined variant
- * has no carrier and the same padding. An outlined button takes the surface
- * colour, because the side faces show through a button with no fill.
+ * Each of the three renders as the outlined variant of the library with its
+ * own colours, so all three have the same border box and line up in a row.
  */
 export function Button({
   variant = 'filled',
   style,
-  onPressIn,
-  onPressOut,
   onHoverIn,
   onHoverOut,
   ...props
 }: ButtonProps) {
-  const { colors } = useTheme()
   const accent = useAccent()
-  const { pressed, handlers } = usePressed()
   const [hovered, setHovered] = useState(false)
-  const filledHover = variant === 'filled' && hovered
 
   const face = {
     filled: {
-      containerColor: filledHover ? accent.accentHover : accent.accent,
-      contentColor: accent.onAccent,
-      side: accent.accentSide,
+      container: hovered ? accent.accentHover : accent.accent,
+      content: accent.onAccent,
+      border: hovered ? accent.accentHover : accent.accent,
     },
-    tonal: { containerColor: accent.soft, contentColor: accent.onSoft, side: accent.accentSide },
+    tonal: { container: accent.soft, content: accent.onSoft, border: accent.soft },
     outlined: {
-      containerColor: colors.surface,
-      contentColor: colors.onSurface,
-      side: accent.accentSide,
+      container: hovered ? accent.soft : 'transparent',
+      content: accent.line,
+      border: accent.line,
     },
   }[variant as string]
-
-  const outlined = variant === 'outlined' || variant === 'tonal'
-  const outlineColor = accent.line
-  const stripeColor =
-    variant === 'filled' ? (hovered ? accent.accentStripeHover : accent.accentStripe) : undefined
-  const shape = useMemo(
-    () => [
-      SHAPE,
-      outlined ? chiselOutline(CUT.button, outlineColor, 1) : styles.noBorder,
-      outlined ? { borderColor: outlineColor } : undefined,
-      stripeColor ? stripes(stripeColor) : undefined,
-      style,
-    ],
-    [outlined, outlineColor, stripeColor, style],
-  )
 
   if (!face) {
     return (
       <BaseButton
         shape="square"
         variant={variant}
-        onPressIn={onPressIn}
-        onPressOut={onPressOut}
         onHoverIn={onHoverIn}
         onHoverOut={onHoverOut}
         {...props}
-        style={[SHAPE, style]}
+        style={style}
       />
     )
   }
 
   return (
-    <Raised color={face.side} pressed={pressed}>
-      <BaseButton
-        shape="square"
-        variant="outlined"
-        containerColor={face.containerColor}
-        contentColor={face.contentColor}
-        {...props}
-        onPressIn={(event: GestureResponderEvent) => {
-          handlers.onPressIn()
-          onPressIn?.(event)
-        }}
-        onPressOut={(event: GestureResponderEvent) => {
-          handlers.onPressOut()
-          onPressOut?.(event)
-        }}
-        onHoverIn={(event) => {
-          setHovered(true)
-          onHoverIn?.(event)
-        }}
-        onHoverOut={(event) => {
-          setHovered(false)
-          onHoverOut?.(event)
-        }}
-        style={shape}
-      />
-    </Raised>
+    <BaseButton
+      shape="square"
+      variant="outlined"
+      containerColor={face.container}
+      contentColor={face.content}
+      {...props}
+      onHoverIn={(event) => {
+        setHovered(true)
+        onHoverIn?.(event)
+      }}
+      onHoverOut={(event) => {
+        setHovered(false)
+        onHoverOut?.(event)
+      }}
+      style={[styles.border, { borderColor: face.border }, style]}
+    />
   )
 }
 
 const styles = StyleSheet.create({
-  noBorder: {
-    borderWidth: 0,
+  border: {
+    borderWidth: 2,
   },
 })

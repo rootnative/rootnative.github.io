@@ -1,0 +1,126 @@
+import { Box, Column, Grid, Row, Typography } from '@rootnative/components'
+import { useBreakpointValue, useTheme } from '@rootnative/core'
+import { StyleSheet, Text } from 'react-native'
+
+import { useAccent } from '../lib/accent'
+import { LINKS } from '../lib/libraries'
+import { Button } from './button'
+import { LinkButton } from './link-button'
+import { RootNetwork, type NetworkLayout } from './root-network'
+import { SiteHeader } from './site-header'
+import { Grass, PageWidth, SoilBand } from './soil'
+import { Wordmark, type WordmarkLayout } from './wordmark'
+
+const GRID_COLUMNS = 12
+
+interface HomeHeroProps {
+  /** Scrolls to the layers below the hero. */
+  onDigIn: () => void
+}
+
+/**
+ * The top of the home page: the tagline, the wordmark on the ground, and the
+ * projects as roots in the soil under it.
+ *
+ * Rule 2 of the static-export rules: each breakpoint value starts at its
+ * `compact` entry, so the phone layout is the first paint.
+ */
+export function HomeHero({ onDigIn }: HomeHeroProps) {
+  const theme = useTheme()
+  const accent = useAccent()
+  const titleVariant = useBreakpointValue({
+    compact: 'displaySmall',
+    medium: 'displayMedium',
+    expanded: 'displayMedium',
+  } as const)
+  const twoColumns = useBreakpointValue({ compact: false, expanded: true })
+  const wordmark = useBreakpointValue<WordmarkLayout>({ compact: 'stacked', medium: 'line' })
+  const network = useBreakpointValue<NetworkLayout>({ compact: 'tall', expanded: 'wide' })
+
+  return (
+    <>
+      <PageWidth gap="xl">
+        <SiteHeader />
+        <Column gap="lg" style={styles.top}>
+          <Row align="center" gap="sm">
+            <Box style={[styles.rule, { backgroundColor: accent.text }]} />
+            <Typography variant="labelMedium" style={[styles.eyebrow, { color: accent.text }]}>
+              OPEN-SOURCE PACKAGES · REACT NATIVE & EXPO
+            </Typography>
+          </Row>
+          <Grid columns={GRID_COLUMNS} gap="xl">
+            <Grid.Cell span={twoColumns ? 7 : 12}>
+              <Typography level={1} variant={titleVariant} style={styles.title}>
+                <Text style={{ color: theme.colors.onBackground }}>Strong roots for</Text>
+                {twoColumns ? '\n' : ' '}
+                <Text style={{ color: accent.text }}>React Native</Text>
+                <Text style={{ color: theme.colors.onBackground }}> and </Text>
+                <Text style={{ color: accent.text }}>Expo</Text>
+                <Text style={{ color: theme.colors.onBackground }}> apps.</Text>
+              </Typography>
+            </Grid.Cell>
+            <Grid.Cell span={twoColumns ? 5 : 12}>
+              <Column gap="lg">
+                <Typography
+                  variant="titleMedium"
+                  style={[styles.lede, { color: theme.colors.onSurfaceVariant }]}
+                >
+                  Root Native builds open-source packages for React Native and Expo. A healthy app
+                  starts below the surface: this page names each root, says what it feeds, and shows
+                  you how to plant it.
+                </Typography>
+                <Row gap="md" wrap>
+                  <Button
+                    variant="filled"
+                    size="medium"
+                    trailingIcon="arrow-down"
+                    onPress={onDigIn}
+                  >
+                    Dig in
+                  </Button>
+                  <LinkButton
+                    href={LINKS.org}
+                    variant="outlined"
+                    size="medium"
+                    leadingIcon="github"
+                  >
+                    GitHub
+                  </LinkButton>
+                </Row>
+              </Column>
+            </Grid.Cell>
+          </Grid>
+        </Column>
+        <Wordmark layout={wordmark} />
+      </PageWidth>
+      <Grass />
+      <SoilBand>
+        <PageWidth>
+          <RootNetwork layout={network} wordmark={wordmark} />
+        </PageWidth>
+      </SoilBand>
+    </>
+  )
+}
+
+const styles = StyleSheet.create({
+  top: {
+    paddingTop: 24,
+  },
+  rule: {
+    width: 40,
+    height: 2,
+  },
+  eyebrow: {
+    letterSpacing: 2.5,
+    fontWeight: '700',
+  },
+  title: {
+    fontWeight: '800',
+    letterSpacing: -1.5,
+  },
+  lede: {
+    fontWeight: '400',
+    lineHeight: 28,
+  },
+})

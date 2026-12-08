@@ -9,13 +9,11 @@ import {
 
 export type LibraryStatus = 'in the lab' | 'experimental' | 'stable'
 
-/** Which live preview a featured card shows in its media region. */
-export type PreviewKind = 'motion' | 'components' | 'runtime'
-
 /**
- * `core` is the three projects that Root Native works on first: `web`, `ui`
- * and `inertia`. `web` is the first entry of each list, and `game-engine` the last. The home page has one section for each group, and the core
- * section has the large cards.
+ * `core` is the interface of an app and how it behaves: `web`, `ui`, `inertia`
+ * and `impulse`. `more` is the tools and the games. `web` is the first entry
+ * of each list, and `game-engine` the last. The home page has one layer of
+ * soil for each group, and the core projects are the main roots.
  */
 export type LibraryGroup = 'core' | 'more'
 
@@ -30,9 +28,9 @@ export interface Library {
    * plain surface instead of inside the themed icon badge.
    */
   mark?: string
-  /** What the project is for, in one or two words. The hero slider shows it as a label. */
+  /** What the project is for, in one or two words: the label of its node and its card. */
   kind: string
-  /** One short sentence for the hero slider. The card has the longer `description`. */
+  /** One short sentence, for the README tiles (`scripts/build-cards.mjs`). The card has the longer `description`. */
   tagline: string
   description: string
   /** The status of a library with no `npmPackage`. A published library takes its status from its npm version. */
@@ -48,17 +46,6 @@ export interface Library {
   githubUrl: string
   /** The docs site of the project. A project with no docs site has only its repository. */
   docsUrl?: string
-  /**
-   * A featured library takes a larger title. Only a featured library may carry
-   * a `preview`. The core projects are the featured ones.
-   */
-  featured?: boolean
-  /**
-   * The live demo in the card's media region. Each preview runs the library
-   * the card is about instead of describing it, so the card is the first
-   * demo a visitor sees. See [components/card-preview.tsx](../components/card-preview.tsx).
-   */
-  preview?: PreviewKind
 }
 
 /**
@@ -89,8 +76,6 @@ export const LIBRARIES: Library[] = [
     meta: 'In place of react-native-web',
     githubUrl: 'https://github.com/rootnative/web',
     docsUrl: 'https://rootnative.org/web/',
-    featured: true,
-    preview: 'runtime',
   },
   {
     name: 'ui',
@@ -107,8 +92,6 @@ export const LIBRARIES: Library[] = [
     meta: 'Components, theme engine, icons and a CLI',
     githubUrl: 'https://github.com/rootnative/ui',
     docsUrl: 'https://rootnative.org/ui/',
-    featured: true,
-    preview: 'components',
   },
   {
     name: 'inertia',
@@ -125,14 +108,12 @@ export const LIBRARIES: Library[] = [
     meta: 'Built on react-native-reanimated',
     githubUrl: 'https://github.com/rootnative/inertia',
     docsUrl: 'https://rootnative.org/inertia/',
-    featured: true,
-    preview: 'motion',
   },
   {
     name: 'impulse',
     kind: 'Gestures',
     tagline: 'A tap, a drag or a long press, written as an intent.',
-    group: 'more',
+    group: 'core',
     icon: 'gesture-tap',
     mark: MARK_IMPULSE,
     description:
@@ -202,12 +183,12 @@ export const GROUPS: LibraryGroupInfo[] = [
     group: 'core',
     title: 'The core',
     description:
-      'A web runtime, components and animation. Each one works alone, and they work best together.',
+      'A web runtime, components, animation and gestures: the interface and how it behaves. Each one works alone, and they work best together.',
   },
   {
     group: 'more',
     title: 'More from Root Native',
-    description: 'Gestures, tools for your builds and your layout checks, and games.',
+    description: 'Tools for your builds and your layout checks, and games.',
   },
 ]
 

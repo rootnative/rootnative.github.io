@@ -85,9 +85,8 @@ export default function ShowcaseScreen() {
               <AddYourAppCard />
             </Grid.Cell>
           </Grid>
-
-          <SiteFooter />
         </Column>
+        <SiteFooter />
       </Motion.ScrollView>
     </>
   )

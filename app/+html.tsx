@@ -4,7 +4,6 @@ import { shellTags } from '@rootnative/seo/expo-router'
 import { ScrollViewStyleReset, useServerDocumentContext } from 'expo-router/html'
 import type { PropsWithChildren } from 'react'
 
-import { STRIPE_PROPERTY_CSS } from '../lib/accent'
 import { darkTheme, lightTheme } from '../lib/theme'
 
 const LIGHT_BACKGROUND = lightTheme.colors.background
@@ -34,9 +33,9 @@ const schemeGuard = {
 }
 
 /**
- * The hosts the first paint reads from: the org avatar in the hero and the
- * library marks on the cards (`lib/brand-marks.ts`), and the version pills
- * (`lib/use-npm-version.ts`). The pills use `fetch`, which is a CORS request,
+ * The hosts the first paint reads from: the org avatar in the header and the
+ * library marks in the soil and on the cards (`lib/brand-marks.ts`), and the
+ * versions on the cards (`lib/use-npm-version.ts`). The pills use `fetch`, which is a CORS request,
  * so that connection needs `crossOrigin`.
  */
 const PRECONNECT = [
@@ -57,8 +56,6 @@ export default function Root({ children }: PropsWithChildren) {
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
         <ScrollViewStyleReset />
         <style dangerouslySetInnerHTML={{ __html: rootCss }} />
-        {/* Registers the stripe colour of a filled button as a colour, so its hover fades. */}
-        <style dangerouslySetInnerHTML={{ __html: STRIPE_PROPERTY_CSS }} />
         <script dangerouslySetInnerHTML={{ __html: schemeGuard.script }} />
         <style dangerouslySetInnerHTML={{ __html: schemeGuard.css }} />
         <style dangerouslySetInnerHTML={{ __html: entranceGuardCss() }} />
