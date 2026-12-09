@@ -167,6 +167,8 @@ function Sample({ visible, onDismiss }: SampleProps) {
 interface BuiltWithProps {
   /** A button with a question for the hero, an icon button for the top bar, or a line of text for the footer. */
   variant: 'button' | 'icon' | 'link'
+  /** The size of the button variant. The hero takes a smaller one on a phone. */
+  size?: 'small' | 'medium'
 }
 
 /**
@@ -174,7 +176,7 @@ interface BuiltWithProps {
  * popup of its own, so a page can have one in the top bar and one in the
  * footer. It needs a `PortalHost` above it, which `app/_layout.tsx` has.
  */
-export function BuiltWith({ variant }: BuiltWithProps) {
+export function BuiltWith({ variant, size = 'medium' }: BuiltWithProps) {
   const { soft, onSoft } = useAccent()
   const ground = useGround()
   const [open, setOpen] = useState(false)
@@ -184,7 +186,7 @@ export function BuiltWith({ variant }: BuiltWithProps) {
       {variant === 'button' ? (
         <Button
           variant="tonal"
-          size="medium"
+          size={size}
           leadingIcon="layers-triple-outline"
           trailingIcon="arrow-right"
           onPress={() => setOpen(true)}

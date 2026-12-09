@@ -46,14 +46,19 @@ export function HomeHero({ onDigIn, onGroundLayout }: HomeHeroProps) {
   const twoColumns = useBreakpointValue({ compact: false, expanded: true })
   const wordmark = useBreakpointValue<WordmarkSize>({ compact: 'small', medium: 'large' })
   const network = useBreakpointValue<NetworkLayout>({ compact: 'tall', expanded: 'wide' })
+  // On a phone the browser bars leave about 650 points, and the wordmark must be on that first
+  // screen. So the text block is tighter there.
+  const phone = wordmark === 'small'
+  // A medium button is 56 points tall, too large beside the 14-point text of a phone.
+  const buttonSize = phone ? 'small' : 'medium'
 
   return (
     <>
       <Box>
         <SeasonSky />
-        <PageWidth gap="xl">
+        <PageWidth gap={phone ? 'lg' : 'xl'}>
           <SiteHeader />
-          <Column gap="lg" style={styles.top}>
+          <Column gap={phone ? 'md' : 'lg'} style={phone ? undefined : styles.top}>
             <Row align="center" gap="sm">
               <Box style={[styles.rule, { backgroundColor: accent.text }]} />
               <Typography
@@ -64,7 +69,7 @@ export function HomeHero({ onDigIn, onGroundLayout }: HomeHeroProps) {
                 OPEN-SOURCE PACKAGES · REACT NATIVE & EXPO
               </Typography>
             </Row>
-            <Grid columns={GRID_COLUMNS} gap="xl">
+            <Grid columns={GRID_COLUMNS} gap={phone ? 'md' : 'xl'}>
               <Grid.Cell span={twoColumns ? 7 : 12}>
                 <Typography level={1} variant={titleVariant} style={styles.title}>
                   <Text {...firstPaint('ink')} style={{ color: theme.colors.onBackground }}>
@@ -88,16 +93,20 @@ export function HomeHero({ onDigIn, onGroundLayout }: HomeHeroProps) {
                 </Typography>
               </Grid.Cell>
               <Grid.Cell span={twoColumns ? 5 : 12}>
-                <Column gap="lg">
+                <Column gap={phone ? 'md' : 'lg'}>
                   {/* Just above the description, where a visitor reads first. The
                       row keeps the button as wide as its text. */}
                   <Row>
-                    <BuiltWith variant="button" />
+                    <BuiltWith variant="button" size={buttonSize} />
                   </Row>
                   <Typography
                     variant="titleMedium"
                     {...firstPaint('muted')}
-                    style={[styles.lede, { color: theme.colors.onSurfaceVariant }]}
+                    style={[
+                      styles.lede,
+                      phone && styles.ledePhone,
+                      { color: theme.colors.onSurfaceVariant },
+                    ]}
                   >
                     Root Native builds open-source packages for React Native and Expo. A healthy app
                     starts below the surface: this page names each root, says what it feeds, and
@@ -106,7 +115,7 @@ export function HomeHero({ onDigIn, onGroundLayout }: HomeHeroProps) {
                   <Row gap="md" wrap>
                     <Button
                       variant="filled"
-                      size="medium"
+                      size={buttonSize}
                       trailingIcon="arrow-down"
                       onPress={onDigIn}
                     >
@@ -115,7 +124,7 @@ export function HomeHero({ onDigIn, onGroundLayout }: HomeHeroProps) {
                     <LinkButton
                       href={LINKS.org}
                       variant="outlined"
-                      size="medium"
+                      size={buttonSize}
                       leadingIcon="github"
                     >
                       GitHub
@@ -164,5 +173,9 @@ const styles = StyleSheet.create({
   lede: {
     fontWeight: '400',
     lineHeight: 28,
+  },
+  ledePhone: {
+    fontSize: 14,
+    lineHeight: 21,
   },
 })

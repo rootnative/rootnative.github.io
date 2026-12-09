@@ -13,6 +13,7 @@ import Svg from 'react-native-svg'
 import { useGround } from '../lib/accent'
 import { ENTRANCE_MARKER, GROW, ROOTS_MARKER, STAGGER_INTERVAL } from '../lib/motion'
 import { MONO_FONT } from '../lib/typography'
+import { GAUGE_ROOM } from './depth-gauge'
 import { Reveal } from './reveal'
 import {
   AnimatedPath,
@@ -36,8 +37,11 @@ const LANES = {
   tall: { top: 18, bottom: 33, bend: 4 },
 }
 
-/** On a phone the cards start right of the taproot, and a short root runs to each one. */
-const TALL_INDENT = 56
+/**
+ * On a phone the cards start right of the taproot, and a short root runs to
+ * each one. The gap is small, so the cards get most of the width of a phone.
+ */
+const TALL_INDENT = TAPROOT_X.tall + 16
 
 /**
  * The taproot starts to grow when this share of the layer is in view. A layer
@@ -274,6 +278,8 @@ const styles = StyleSheet.create({
   },
   tallColumn: {
     paddingLeft: TALL_INDENT,
+    // The cards stop short of the depth gauge at the right edge.
+    paddingRight: GAUGE_ROOM,
   },
   depth: {
     fontFamily: MONO_FONT,

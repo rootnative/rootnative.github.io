@@ -12,6 +12,7 @@ import { StyleSheet, View } from 'react-native'
 
 import { useGround } from '../lib/accent'
 import { MONO_FONT } from '../lib/typography'
+import { PAGE_MAX_WIDTH, PAGE_PADDING } from './soil'
 
 /** A part of the ground: where it starts, in points from the top of the page, and its name. */
 export interface DepthZone {
@@ -36,6 +37,23 @@ const SIZES = {
 }
 const TICKS = 11
 const MARKER = 7
+
+/** The gap between the gauge and the content beside it. */
+const GAUGE_GAP = 7
+
+/**
+ * The room that the content beside the gauge needs on its right, more than
+ * the padding of the page, for a page of this width. A screen wider than the
+ * page box has a margin at each side, and the gauge needs less room or none.
+ */
+export function gaugeRoom(size: keyof typeof SIZES, pageWidth: number): number {
+  const { room, edge } = SIZES[size]
+  const margin = Math.max(0, (pageWidth - PAGE_MAX_WIDTH) / 2)
+  return Math.max(0, room + edge + GAUGE_GAP - PAGE_PADDING - margin)
+}
+
+/** The room beside the small gauge. A phone or a tablet has no margin beside the page box. */
+export const GAUGE_ROOM = gaugeRoom('small', 0)
 
 /** The gauge fades in over this much scroll, in points, when the ground line is above it. */
 const SHOW_TRAVEL = 80

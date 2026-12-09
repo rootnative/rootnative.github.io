@@ -5,7 +5,7 @@ import { PageHead } from '@rootnative/seo/expo-router'
 import { useMemo, useRef, useState } from 'react'
 import { StyleSheet, View, type ScrollViewInstance } from 'react-native'
 
-import { DepthGauge, type DepthZone } from '../components/depth-gauge'
+import { DepthGauge, gaugeRoom, type DepthZone } from '../components/depth-gauge'
 import { HomeHero } from '../components/home-hero'
 import { ProjectCard } from '../components/project-card'
 import { type NetworkLayout } from '../components/root-network'
@@ -49,6 +49,11 @@ export default function HomeScreen() {
   // soil of the hero, each layer, then the bedrock of the footer.
   const [groundY, setGroundY] = useState(0)
   const [layerTops, setLayerTops] = useState<number[]>([])
+  // The footer stops short of the depth gauge where the page has no margin for
+  // it. The width is 0 until the first layout, so the static export and the
+  // first render agree.
+  const [pageWidth, setPageWidth] = useState(0)
+  const gauge = layout === 'wide' ? 'large' : 'small'
   const setLayerTop = (index: number, y: number) =>
     setLayerTops((tops) => (tops[index] === y ? tops : Object.assign([...tops], { [index]: y })))
   const zones = useMemo<DepthZone[]>(
@@ -71,6 +76,7 @@ export default function HomeScreen() {
       <Motion.ScrollView
         ref={scrollRef}
         onScroll={onScroll}
+        onLayout={({ nativeEvent }) => setPageWidth(nativeEvent.layout.width)}
         scrollEventThrottle={16}
         style={{ backgroundColor: theme.colors.background }}
         contentContainerStyle={styles.scroll}
@@ -117,14 +123,9 @@ export default function HomeScreen() {
           </SoilLayer>
         </View>
 
-        <SiteFooter />
+        <SiteFooter gaugeRoom={gaugeRoom(gauge, pageWidth)} />
       </Motion.ScrollView>
-      <DepthGauge
-        scrollY={scrollY}
-        maxScrollY={maxScrollY}
-        zones={zones}
-        size={layout === 'wide' ? 'large' : 'small'}
-      />
+      <DepthGauge scrollY={scrollY} maxScrollY={maxScrollY} zones={zones} size={gauge} />
     </>
   )
 }

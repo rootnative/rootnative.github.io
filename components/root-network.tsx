@@ -27,17 +27,20 @@ import { wordmarkGeometry, type WordmarkSize } from './wordmark'
 
 /**
  * `wide` spreads the projects across the soil and scales with its box. `tall`
- * hangs them down a taproot at the left, in points, for a phone or a tablet.
+ * hangs them on a taproot that swings from side to side, in points, for a
+ * phone or a tablet.
  */
 export type NetworkLayout = 'wide' | 'tall'
 
 /** The design box of the wide layout: the width of the page content, and the depth of the soil. */
 export const WIDE = { width: 1120, height: 600 }
 
-/** Where the taproot leaves the network at the bottom, so the layers below can carry it on. */
-export const TAPROOT_X = { wide: 1040 / WIDE.width, tall: 24 }
-
-const TALL_HEIGHT = 640
+/**
+ * Where the taproot leaves the network at the bottom, so the layers below can
+ * carry it on. On a phone it is near the left edge of the content, so the
+ * cards of the layers get most of the width.
+ */
+export const TAPROOT_X = { wide: 1040 / WIDE.width, tall: 4 }
 
 /** A project on the network: its centre, its radius, and the node it hangs from. */
 type Node = { name: string; x: number; y: number; r: number; parent?: string }
@@ -51,23 +54,105 @@ const WIDE_NODES: Node[] = [
   { name: 'web', x: 300, y: 200, r: 46 },
   { name: 'ui', x: 590, y: 260, r: 46 },
   { name: 'inertia', x: 860, y: 220, r: 46 },
-  { name: 'impulse', x: 1060, y: 160, r: 46 },
+  // Far enough in that its name stays clear of the depth gauge at 840 wide.
+  { name: 'impulse', x: 1020, y: 160, r: 46 },
   { name: 'devhub', x: 130, y: 400, r: 32, parent: 'web' },
   { name: 'loupe', x: 450, y: 430, r: 32, parent: 'ui' },
   { name: 'game-engine', x: 760, y: 440, r: 32, parent: 'inertia' },
 ]
 
-const T = TAPROOT_X.tall
-const CHILD_X = 92
-const TALL_NODES: Node[] = [
-  { name: 'web', x: T, y: 74, r: 28 },
-  { name: 'devhub', x: CHILD_X, y: 150, r: 19, parent: 'web' },
-  { name: 'ui', x: T, y: 236, r: 28 },
-  { name: 'loupe', x: CHILD_X, y: 312, r: 19, parent: 'ui' },
-  { name: 'inertia', x: T, y: 398, r: 28 },
-  { name: 'game-engine', x: CHILD_X, y: 474, r: 19, parent: 'inertia' },
-  { name: 'impulse', x: T, y: 560, r: 28 },
+/**
+ * The tall network, in points. The taproot swings from one side to the other:
+ * each core project is at a bend, on the other side from the one before, and
+ * the project that hangs from it is a little lower and further in. A name is
+ * on the inner side of its node, and the taproot crosses under the name of the
+ * side project.
+ */
+const TALL = {
+  /** The left side: a node with its ring keeps clear of the edge of the screen. */
+  left: 24,
+  /** The right side is this far from the right edge, clear of the depth gauge, and no further right than `maxRight` on a tablet. */
+  rightInset: 48,
+  maxRight: 400,
+  /** The first core project, and the distance from one core project to the next. */
+  top: 74,
+  pitch: 176,
+  coreRadius: 28,
+  /** Where a side project is from its core project. */
+  side: { dx: 68, dy: 76, radius: 19 },
+  /** How far under a core project the taproot crosses: under the side project and its name. */
+  cross: 118,
+  /** How far the crossing bends before it goes straight. */
+  bend: 40,
+  /** From the last core project to the bottom of the network. */
+  bottom: 80,
+}
+
+/** The core projects from the top, and the project that hangs from each. */
+const TALL_CORE: { name: string; side?: string }[] = [
+  { name: 'web', side: 'devhub' },
+  { name: 'ui', side: 'loupe' },
+  { name: 'inertia', side: 'game-engine' },
+  { name: 'impulse' },
 ]
+
+const TALL_HEIGHT = TALL.top + (TALL_CORE.length - 1) * TALL.pitch + TALL.bottom
+
+/**
+ * The nodes of the tall network in a box of this width. The first core
+ * project is on the right, under the i, and the last one is on the left, where
+ * the taproot goes on to the layers below.
+ */
+function tallNodes(width: number): Node[] {
+  const right = Math.min(width - TALL.rightInset, TALL.maxRight)
+  return TALL_CORE.flatMap(({ name, side }, index) => {
+    const onRight = index % 2 === 0
+    const x = onRight ? right : TALL.left
+    const y = TALL.top + index * TALL.pitch
+    const core: Node = { name, x, y, r: TALL.coreRadius }
+    if (!side) {
+      return [core]
+    }
+    const inward = onRight ? -1 : 1
+    return [
+      core,
+      {
+        name: side,
+        x: x + inward * TALL.side.dx,
+        y: y + TALL.side.dy,
+        r: TALL.side.radius,
+        parent: name,
+      },
+    ]
+  })
+}
+
+/**
+ * The taproot of the tall network in pieces: from the i to the first core
+ * node, from each core node to the next, and from the last one to the bottom.
+ * A piece grows after the node above it pops. Between two core nodes it goes
+ * down, crosses under the side project, and goes down into the next node.
+ */
+function tallTaproot(ox: number, cores: Node[]): string[] {
+  const first = cores[0] as Node
+  const last = cores[cores.length - 1] as Node
+  const crossings = cores.slice(1).map((to, index) => {
+    const from = cores[index] as Node
+    const y = from.y + TALL.cross
+    const way = Math.sign(to.x - from.x)
+    const middle = (from.x + to.x) / 2
+    return (
+      `M${from.x} ${from.y + from.r} C${from.x} ${y} ${from.x + way * TALL.bend} ${y} ${middle} ${y} ` +
+      `C${to.x - way * TALL.bend} ${y} ${to.x} ${y} ${to.x} ${to.y - to.r}`
+    )
+  })
+  return [
+    `M${ox} 0 C${ox} 24 ${first.x} 20 ${first.x} ${first.y - first.r}`,
+    ...crossings,
+    // The last piece bends to where the taproot of the layers below is.
+    `M${last.x} ${last.y + last.r} C${last.x} ${TALL_HEIGHT - 20} ${TAPROOT_X.tall} ${TALL_HEIGHT - 30} ${TAPROOT_X.tall} ${TALL_HEIGHT}`,
+  ]
+}
 
 /** The roots of the wide network that don't start under the i: from a core node to a side node, and the taproot. */
 const WIDE_SIDE_ROOTS = [
@@ -76,7 +161,7 @@ const WIDE_SIDE_ROOTS = [
   'M826 252 C784 300 770 380 760 440',
 ]
 // From the right side of impulse, so it passes its label, then down to the layers.
-const WIDE_TAPROOT = 'M1098 186 C1112 250 1100 330 1075 420 C1055 490 1040 540 1040 600'
+const WIDE_TAPROOT = 'M1058 186 C1080 250 1074 330 1060 420 C1048 490 1040 540 1040 600'
 
 /** Dashed threads between neighbours: the projects work together, not only through the core. */
 const WIDE_THREADS = [
@@ -84,15 +169,26 @@ const WIDE_THREADS = [
   'M450 430 C560 480 660 480 760 440',
   'M300 200 C400 250 500 260 590 260',
   'M590 260 C690 240 780 220 860 220',
-  'M860 220 C940 190 1000 170 1060 160',
+  'M860 220 C920 196 975 174 1020 160',
   'M760 440 C780 500 800 560 810 600',
   'M130 400 C80 380 40 390 0 410',
   'M300 200 C220 170 120 160 0 175',
 ]
-const TALL_THREADS = [
-  `M${CHILD_X} 150 C${CHILD_X + 40} 210 ${CHILD_X + 40} 260 ${CHILD_X} 312 C${CHILD_X + 40} 370 ${CHILD_X + 40} 420 ${CHILD_X} 474`,
-  `M${CHILD_X} 474 C${CHILD_X + 20} 540 ${CHILD_X + 60} 600 ${CHILD_X + 70} ${TALL_HEIGHT}`,
-]
+/**
+ * The threads of the tall network. A name is on the inner side of its node,
+ * so a thread keeps to the outer side: from loupe down the left edge to
+ * impulse, and from game-engine down to the bottom.
+ */
+function tallThreads(at: Record<string, Node>): string[] {
+  const { loupe, impulse } = at as Record<'loupe' | 'impulse', Node>
+  const games = at['game-engine'] as Node
+  const edge = TALL.left - 14
+  return [
+    `M${loupe.x} ${loupe.y + loupe.r} C${loupe.x - 30} ${loupe.y + 70} ${edge} ${loupe.y + 70} ${edge} ${loupe.y + 140} ` +
+      `C${edge} ${impulse.y - 90} ${impulse.x} ${impulse.y - 70} ${impulse.x} ${impulse.y - impulse.r}`,
+    `M${games.x} ${games.y + games.r} C${games.x} ${games.y + 70} ${games.x + 30} ${TALL_HEIGHT - 60} ${games.x + 30} ${TALL_HEIGHT}`,
+  ]
+}
 
 /**
  * When each part of the network starts, in milliseconds after the main roots
@@ -101,7 +197,8 @@ const TALL_THREADS = [
  */
 const SCHEDULE = {
   wide: { firstNode: 750, nextNode: 110, sideNode: 800 },
-  tall: { firstNode: 300, nextNode: 220, sideNode: 600 },
+  // A piece of the tall taproot starts at the node above, as a side root does.
+  tall: { firstNode: 300, nextNode: 500, sideNode: 600 },
 } as const
 /** A side root starts a moment after the node it hangs from. */
 const SIDE_ROOT_AFTER = 120
@@ -115,7 +212,13 @@ const HAIR_ROOT_STAGGER = 45
  */
 export const TAPROOT_ARRIVES = {
   wide: GROWTH_START + SCHEDULE.wide.firstNode + 3 * SCHEDULE.wide.nextNode + 900,
-  tall: GROWTH_START + SCHEDULE.tall.firstNode + 900,
+  // The last piece starts at the last core node, and it is short.
+  tall:
+    GROWTH_START +
+    SCHEDULE.tall.firstNode +
+    (TALL_CORE.length - 1) * SCHEDULE.tall.nextNode +
+    SIDE_ROOT_AFTER +
+    400,
 }
 
 /** After this time the network is at rest: a part that mounts later doesn't grow again. */
@@ -304,6 +407,8 @@ function NetworkNode({
   const labelSeen = useInterpolatedStyle(seen, { opacity: [0, 1] })
   // The box of the node: its circle, the ring around it, and the stroke of the ring.
   const half = r + (wide ? 8 : 6) + 1
+  // In the tall layout a name is on the inner side of its node.
+  const nameOnLeft = !wide && x > width / 2
 
   return (
     <>
@@ -388,7 +493,9 @@ function NetworkNode({
                   top: `${((y + r + 14) / height) * 100}%` as const,
                 },
               ]
-            : { left: x + r + 16, top: y - 19 },
+            : nameOnLeft
+              ? { right: width - (x - r - 16), top: y - 19 }
+              : { left: x + r + 16, top: y - 19 },
           labelSeen,
         ]}
       >
@@ -396,7 +503,7 @@ function NetworkNode({
           initial={grown ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ ...ENTRANCE, delay: delay + LABEL_AFTER }}
-          style={wide ? styles.labelCentre : undefined}
+          style={wide ? styles.labelCentre : nameOnLeft ? styles.labelEnd : undefined}
         >
           <Typography variant="titleSmall" style={[styles.name, { color: ground.onSoil }]}>
             {name}
@@ -445,34 +552,46 @@ export function RootNetwork({ layout, wordmark }: RootNetworkProps) {
   const height = wide ? WIDE.height : TALL_HEIGHT
   const toWidth = width / mark.width
   const ox = mark.leaf.x * toWidth
-  const nodes = wide ? WIDE_NODES : TALL_NODES
+  const nodes = wide ? WIDE_NODES : tallNodes(width)
   const at = Object.fromEntries(nodes.map((node) => [node.name, node]))
-
-  // A main root leaves the i straight down, then bends toward its node.
-  const mainRoots = wide
-    ? nodes
-        .filter((node) => !node.parent)
-        .map(({ x, y, r }) => `M${ox} 0 C${ox} 70 ${x + (ox - x) * 0.35} ${y - 90} ${x} ${y - r}`)
-    : [`M${ox} 0 C${ox} 40 ${T} 10 ${T} 46`, `M${T} 74 L${T} ${TALL_HEIGHT}`]
-  const sideRoots = wide
-    ? WIDE_SIDE_ROOTS
-    : nodes
-        .filter((node) => node.parent)
-        .map(({ x, y, r, parent }) => {
-          const from = at[parent as string] as Node
-          return `M${from.x} ${from.y} C${from.x + 10} ${from.y + 30} ${x - 40} ${y} ${x - r} ${y}`
-        })
+  const cores = nodes.filter((node) => !node.parent)
+  const sideNodes = nodes.filter((node) => node.parent)
 
   // A core node pops when its main root gets to it, and a side node after
   // its side root, which starts at the core node it hangs from.
   const schedule = SCHEDULE[layout]
-  const coreNames = nodes.filter((node) => !node.parent).map((node) => node.name)
+  const coreNames = cores.map((node) => node.name)
   const popDelay = ({ name, parent }: Node): number =>
     parent
       ? popDelay(at[parent] as Node) + schedule.sideNode
       : GROWTH_START + schedule.firstNode + coreNames.indexOf(name) * schedule.nextNode
-  const sideNodes = nodes.filter((node) => node.parent)
   const lastPop = Math.max(...nodes.map(popDelay))
+
+  // In the wide layout a main root leaves the i straight down, then bends
+  // toward its node, and all of them grow at once. In the tall layout the main
+  // roots are the pieces of the taproot, and each one waits for the node above
+  // it. A main root is thicker while the pointer is on the node at its end.
+  const mainRoots: { d: string; delay: number; node?: string }[] = wide
+    ? cores.map(({ name, x, y, r }) => ({
+        d: `M${ox} 0 C${ox} 70 ${x + (ox - x) * 0.35} ${y - 90} ${x} ${y - r}`,
+        delay: GROWTH_START,
+        node: name,
+      }))
+    : tallTaproot(ox, cores).map((d, index) => {
+        const above = cores[index - 1]
+        return {
+          d,
+          delay: above ? popDelay(above) + SIDE_ROOT_AFTER : GROWTH_START,
+          node: cores[index]?.name,
+        }
+      })
+  const sideRoots = wide
+    ? WIDE_SIDE_ROOTS
+    : sideNodes.map(({ x, y, r, parent }) => {
+        const from = at[parent as string] as Node
+        const way = Math.sign(x - from.x)
+        return `M${from.x} ${from.y} C${from.x + way * 10} ${from.y + 30} ${x - way * 40} ${y} ${x - way * r} ${y}`
+      })
 
   return (
     <View
@@ -499,7 +618,7 @@ export function RootNetwork({ layout, wordmark }: RootNetworkProps) {
       >
         <Svg width="100%" height="100%" viewBox={`0 0 ${width} ${height}`}>
           <G stroke={ground.root} fill="none" strokeLinecap="round">
-            {(wide ? WIDE_THREADS : TALL_THREADS).map((d) => (
+            {(wide ? WIDE_THREADS : tallThreads(at)).map((d) => (
               <Thread key={d} d={d} flow={flow} />
             ))}
           </G>
@@ -524,18 +643,16 @@ export function RootNetwork({ layout, wordmark }: RootNetworkProps) {
               />
             )
           })}
-          {mainRoots.map((d, index) => (
+          {mainRoots.map(({ d, delay, node }) => (
             <Root
               key={d}
               d={d}
               stroke={ground.root}
               strokeWidth={wide ? 8 : 6}
               opacity={0.92}
-              // The taproot of the tall layout starts at the first node.
-              delay={GROWTH_START + (wide ? 0 : index * schedule.firstNode)}
+              delay={delay}
               grown={grown}
-              // In the tall layout the core nodes are all on one taproot.
-              active={wide && hovered === coreNames[index]}
+              active={node !== undefined && hovered === node}
             />
           ))}
           {sideRoots.map((d, index) => (
@@ -612,6 +729,9 @@ const styles = StyleSheet.create({
   },
   labelCentre: {
     alignItems: 'center',
+  },
+  labelEnd: {
+    alignItems: 'flex-end',
   },
   name: {
     fontWeight: '700',

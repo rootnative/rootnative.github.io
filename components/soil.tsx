@@ -5,6 +5,14 @@ import Svg, { Circle, Defs, LinearGradient, Path, Pattern, Rect, Stop } from 're
 
 import { useGround } from '../lib/accent'
 
+/**
+ * The padding of the page at each side (the `lg` spacing token), and the
+ * widest box of the page with that padding. A wider screen has a margin at
+ * each side.
+ */
+export const PAGE_PADDING = 24
+export const PAGE_MAX_WIDTH = 1168
+
 /** The width of the page content. A band of soil is wider: it runs from edge to edge. */
 export function PageWidth({ style, ...props }: ColumnProps) {
   return <Column px="lg" style={[styles.pageWidth, style]} {...props} />
@@ -76,7 +84,7 @@ export function WaveEdge({ color, seed }: { color: string; seed: number }) {
 const styles = StyleSheet.create({
   pageWidth: {
     width: '100%',
-    maxWidth: 1168,
+    maxWidth: PAGE_MAX_WIDTH,
     marginHorizontal: 'auto',
   },
   grass: {

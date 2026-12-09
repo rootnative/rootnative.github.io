@@ -10,15 +10,22 @@ import { wordmarkGeometry, type WordmarkSize } from './wordmark'
 
 /**
  * The wheel that carries the sun and the moon, in the design units of the
- * wordmark: where its middle is on the ground line, how far a body is from
- * the middle, and the radius of the sun and of its glow.
+ * wordmark: where its middle is (`x`, and `lift` above the ground line), how
+ * far a body is from the middle, and the radius of the sun and of its glow.
+ *
+ * The lower body must stay under the ground line, so `radius - lift` is at
+ * least `glow`. On a phone the letters take the full width, so the middle is
+ * above the ground and the sun stands above the e.
  *
  * The wheel goes a little past the right edge of the wordmark, and no more
  * than the padding of the page: a body must not make the page scroll sideways.
  */
-const WHEEL: Record<WordmarkSize, { x: number; radius: number; sun: number; glow: number }> = {
-  small: { x: 327, radius: 26, sun: 8, glow: 12 },
-  large: { x: 986, radius: 110, sun: 30, glow: 44 },
+const WHEEL: Record<
+  WordmarkSize,
+  { x: number; lift: number; radius: number; sun: number; glow: number }
+> = {
+  small: { x: 322, lift: 26, radius: 40, sun: 8, glow: 12 },
+  large: { x: 986, lift: 0, radius: 110, sun: 30, glow: 44 },
 }
 
 /** The moon is a little smaller than the sun. The bite makes it a crescent. */
@@ -54,9 +61,9 @@ interface SkyProps {
 
 /**
  * The sky behind the wordmark: the sun by day, the moon and the stars by
- * night. The two bodies are on one wheel with its middle on the ground line.
- * Each change of the theme turns the wheel half a turn, so one body sets
- * behind the ground and the other rises.
+ * night. The two bodies are on one wheel with its middle on or above the
+ * ground line. Each change of the theme turns the wheel half a turn, so one
+ * body sets behind the ground and the other rises.
  *
  * The parts below the ground line are hidden by the grass and the soil, which
  * come later on the page. Put this before the wordmark, in a box of the same size.
@@ -73,7 +80,7 @@ export function Sky({ size }: SkyProps) {
   }
 
   const { width, height } = wordmarkGeometry(size)
-  const { x, radius, sun, glow } = WHEEL[size]
+  const { x, lift, radius, sun, glow } = WHEEL[size]
   const half = radius + glow
   const moon = sun * MOON.size
 
@@ -102,7 +109,7 @@ export function Sky({ size }: SkyProps) {
           styles.wheel,
           {
             left: `${((x - half) / width) * 100}%`,
-            top: `${((height - half) / height) * 100}%`,
+            top: `${((height - lift - half) / height) * 100}%`,
             width: `${((half * 2) / width) * 100}%`,
           },
         ]}

@@ -154,9 +154,10 @@ export interface WordmarkGeometry {
 
 /**
  * How much of the width the letters take: less than all of it, so the name
- * doesn't shout. A phone has less width, so the letters take more of it.
+ * doesn't shout. A phone has less width, so the letters take all of it, and
+ * the sun and the moon of `Sky` stand above the e.
  */
-const FILL: Record<WordmarkSize, number> = { small: 0.9, large: 0.82 }
+const FILL: Record<WordmarkSize, number> = { small: 1, large: 0.82 }
 
 /** Where each glyph and the leaf go, in the design units of the size. */
 export function wordmarkGeometry(size: WordmarkSize): WordmarkGeometry {

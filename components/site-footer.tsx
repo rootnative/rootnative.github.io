@@ -65,11 +65,16 @@ function Strata() {
   )
 }
 
+interface SiteFooterProps {
+  /** Room on the right for the depth gauge of the home page, in points. */
+  gaugeRoom?: number
+}
+
 /**
  * The end of each page: the bedrock under the soil, with the name, each
  * project, and the other links.
  */
-export function SiteFooter() {
+export function SiteFooter({ gaugeRoom = 0 }: SiteFooterProps) {
   const ground = useGround()
   const muted = { color: ground.onSoilMuted }
 
@@ -79,7 +84,7 @@ export function SiteFooter() {
       <Strata />
       <PageWidth style={styles.inner}>
         <Reveal>
-          <Column gap="xl">
+          <Column gap="xl" style={{ paddingRight: gaugeRoom }}>
             <Row
               justify="space-between"
               wrap
@@ -146,7 +151,7 @@ export function SiteFooter() {
               <Typography variant="bodySmall" style={muted}>
                 Open source, MIT licensed.
               </Typography>
-              <Row align="center" gap="sm" wrap>
+              <Row align="center" gap="sm" wrap style={styles.builtWith}>
                 <Typography variant="bodySmall" style={muted}>
                   This site is built with our own packages.
                 </Typography>
@@ -176,9 +181,12 @@ const styles = StyleSheet.create({
     letterSpacing: 3,
     fontWeight: '700',
   },
+  // Both blocks shrink to the width of a small phone. Without it the text and
+  // the columns of links went past the edge of the screen at 320 wide.
   about: {
     flexBasis: 320,
     flexGrow: 1,
+    flexShrink: 1,
     maxWidth: 440,
   },
   name: {
@@ -186,6 +194,7 @@ const styles = StyleSheet.create({
   },
   columns: {
     columnGap: 64,
+    flexShrink: 1,
   },
   columnTitle: {
     fontFamily: MONO_FONT,
@@ -202,5 +211,10 @@ const styles = StyleSheet.create({
   bottom: {
     borderTopWidth: 1,
     paddingTop: 20,
+  },
+  // A row is as wide as its content and doesn't shrink, so on a phone the link went past the
+  // edge of the screen and never wrapped.
+  builtWith: {
+    flexShrink: 1,
   },
 })
