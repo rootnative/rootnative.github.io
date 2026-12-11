@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: A bug in a package
+    url: https://github.com/rootnative
+    about: Open the issue in the repository of that package.
+  - name: Add your app to the showcase
+    url: https://github.com/rootnative/rootnative.github.io/tree/main/showcase
+    about: Open a pull request that adds one file. The guide shows how.
+  - name: Documentation
+    url: https://rootnative.org
+    about: The guides and the API of each project.

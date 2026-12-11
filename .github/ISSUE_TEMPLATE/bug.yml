@@ -1,0 +1,39 @@
+name: Bug on the site
+description: Something on rootnative.org looks wrong or doesn't work.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Put one bug in each issue, and first look for an open issue about the same bug. For a bug in a Root Native package, open the issue in the repository of that package.
+
+  - type: input
+    id: page
+    attributes:
+      label: Page link
+      description: The address of the page with the bug.
+      placeholder: https://rootnative.org/showcase
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happens
+    attributes:
+      label: What happens
+      description: What you see. For a visual problem, add a screenshot or a short video.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expect
+    validations:
+      required: true
+
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      description: Optional. The browser and its version, the device, and the OS.
+      placeholder: Safari 18, iPhone 15, iOS 18.6
