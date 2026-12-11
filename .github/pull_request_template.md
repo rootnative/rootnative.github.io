@@ -5,6 +5,7 @@
 
 ## Add an app to the showcase
 
+- [ ] The title is `feat: add <your app> to the showcase`.
 - [ ] The pull request adds one file: `showcase/<your-app>.ts`.
 - [ ] The app uses at least one `@rootnative/*` package.
 - [ ] People can get the app now from at least one link in the entry.

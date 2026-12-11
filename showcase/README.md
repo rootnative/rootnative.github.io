@@ -31,7 +31,7 @@ libraries.
    yarn showcase:check
    ```
 
-5. Open a pull request.
+5. Open a pull request. Use the title `feat: add <your app> to the showcase`.
 
 `yarn showcase:check` downloads each image to check it, so it needs a network connection.
 
