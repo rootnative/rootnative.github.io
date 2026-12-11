@@ -34,7 +34,7 @@ const OUT = path.join(ROOT, 'public', 'share-card.png')
 const WIDTH = 1200
 const HEIGHT = 630
 
-/** `GROUND.light` and `LEAF.text` in lib/theme.ts: the page, the ink, and the green for text. */
+/** `PAPER`, `INK` and `LEAF.text` in lib/theme.ts. The card is on paper, not on the sky. */
 const PAGE = '#f4f0e6'
 const INK = '#1e1a15'
 const MUTED = '#5e5547'

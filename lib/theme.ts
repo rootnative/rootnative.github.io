@@ -23,24 +23,27 @@ export type Accent = {
 //
 // A button is flat: ink with a paper label on the light page, and paper with an
 // ink label on the dark one. The green is for text: links, rules and the
-// highlighted words.
+// highlighted words. On the blue sky of the light page, the text green is one
+// step darker (`textOnSky`) to keep 4.5:1.
 const INK = '#1e1a15'
 const PAPER = '#f4f0e6'
+const SKY = '#c8e0f2'
 
 const LEAF = {
   tip: '#a6cc52',
   mid: '#7fa940',
   deep: '#6f9a3a',
   text: '#476e29',
+  textOnSky: '#426826',
 }
 
 export const ACCENTS: { light: Accent; dark: Accent } = {
   light: {
-    text: LEAF.text,
+    text: LEAF.textOnSky,
     accent: INK,
     onAccent: PAPER,
     accentHover: '#000000',
-    soft: '#e6dfd0',
+    soft: '#e4f0f9',
     onSoft: INK,
     line: INK,
   },
@@ -66,8 +69,8 @@ export type Ground = {
   wordmark: string
   /** The dust that a log kicks up from the ground, in front of the page. */
   dust: string
-  /** The sun, the moon and the stars behind the wordmark. Each scheme can show each of them: one body sets as the other rises. */
-  sky: { sun: string; moon: string; star: string }
+  /** The sun and its glow, the moon and the stars behind the wordmark. Each scheme can show each of them: one body sets as the other rises. */
+  sky: { sun: string; glow: string; moon: string; star: string }
   /** The animals in the soil: an earthworm and its band, an ant, a grub and its head, a beetle and its head. */
   life: {
     worm: string
@@ -78,7 +81,7 @@ export type Ground = {
     beetle: string
     beetleHead: string
   }
-  /** What falls from the sky in a season. It follows the scheme: white snow doesn't show on the light page. */
+  /** What falls from the sky in a season. Each scheme has its own value, because each page has its own colour. */
   snow: string
   petal: string
   /** The art of the seasons on the ground: the snow, the leaves of autumn, the two ends of the sapling in autumn, and a flower with its middle. */
@@ -125,7 +128,7 @@ export type Ground = {
 }
 
 const SOIL = {
-  sky: { sun: '#e9b23c', moon: '#e8dcc6', star: '#e8dcc6' },
+  sky: { sun: '#e9b23c', glow: '#fff4cc', moon: '#e8dcc6', star: '#e8dcc6' },
   life: {
     worm: '#cf9484',
     wormBand: '#e8b8a8',
@@ -177,10 +180,10 @@ const SOIL = {
 export const GROUND: { light: Ground; dark: Ground } = {
   light: {
     ...SOIL,
-    page: '#f4f0e6',
+    page: SKY,
     wordmark: '#1e1a15',
     dust: SOIL.pebbles[2],
-    snow: '#a9b7c2',
+    snow: '#f7f9fa',
     petal: '#e58aa8',
   },
   dark: {
@@ -215,7 +218,7 @@ const primaryRoles = (accent: Accent) => ({
   onPrimaryContainer: accent.onSoft,
 })
 
-// The page is the ground above the soil: paper in the light scheme, night in
+// The page is the sky above the soil: day blue in the light scheme, night in
 // the dark one. A card stays one step lighter than the page, so the dark scheme
 // moves the cards up.
 export const lightTheme = {

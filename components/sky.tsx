@@ -115,7 +115,7 @@ export function Sky({ size }: SkyProps) {
         ]}
       >
         <Svg width="100%" height="100%" viewBox={`${-half} ${-half} ${half * 2} ${half * 2}`}>
-          <Circle cx={0} cy={-radius} r={glow} fill={ground.sky.sun} opacity={0.22} />
+          <Circle cx={0} cy={-radius} r={glow} fill={ground.sky.glow} opacity={0.55} />
           <Circle cx={0} cy={-radius} r={sun} fill={ground.sky.sun} />
           {/* The moon is drawn upside down: it is the right way up after a
               half turn. The bite has the colour of the page. */}
