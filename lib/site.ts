@@ -33,4 +33,4 @@ export const SHARE_CARD = {
 } satisfies Pick<PageMeta, 'image' | 'imageSize' | 'imageAlt' | 'twitterCard'>
 
 export const PAGE_DESCRIPTION =
-  'Root Native builds open-source projects that power React Native & Expo apps — a web runtime, UI components, and animations without boilerplate, plus gestures, developer tools, and a game engine.'
+  'Open-source projects for React Native & Expo apps: a web runtime, UI components, animations, gestures, developer tools, and a game engine.'
