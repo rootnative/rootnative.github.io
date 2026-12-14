@@ -1544,15 +1544,15 @@
     invariant "^2.2.4"
     nullthrows "^1.1.1"
 
-"@rootnative/components@0.0.6":
-  version "0.0.6"
-  resolved "https://registry.yarnpkg.com/@rootnative/components/-/components-0.0.6.tgz#f06666db02e6a14f1d77a58c32503201438827dc"
-  integrity sha512-SQe85afDalvch7IbcCYJ++BtYCdEVOn0ecuClVMDo7kghFEXsrmp4WqR5cE/K/X/lzSH6GTtZNGe+iqG8CDCvA==
+"@rootnative/components@0.1.0":
+  version "0.1.0"
+  resolved "https://registry.yarnpkg.com/@rootnative/components/-/components-0.1.0.tgz#be040dd1934dbdb16cfc9ea694a12fb8e08945ed"
+  integrity sha512-24znPtfAe3rOlxs7dlGy9kwGSfxJJ0He8YbmqbOnYxHruUBDNhqBWcjk7ryTcKWitWeaugwTMFQm+oAhu9M3Qg==
 
-"@rootnative/core@0.0.6":
-  version "0.0.6"
-  resolved "https://registry.yarnpkg.com/@rootnative/core/-/core-0.0.6.tgz#948c09aa2950de6458ea6a137e5b8d72959b63d7"
-  integrity sha512-ZVqy66Jq5JRmfmDwekNiTlR7rK8bo9Q+gqBcM7rHIySEjhiAnhrX1vRu96gUf4gOK59HKMpx0rm2sEz24eUKDA==
+"@rootnative/core@0.1.0":
+  version "0.1.0"
+  resolved "https://registry.yarnpkg.com/@rootnative/core/-/core-0.1.0.tgz#64edceb2d33853268bca4bd5ed005e8b9af75a5a"
+  integrity sha512-sVRjIJq7xbKt54JxlKzS3shHzHznKiv3EYYE+RyXXEYZFHFz+E1hzKc6G8b2xr5A39JwLPuA/XU88+QqCN3eLA==
 
 "@rootnative/inertia-svg@0.0.30":
   version "0.0.30"

@@ -25,8 +25,8 @@
   "dependencies": {
     "@material/material-color-utilities": "^0.4.0",
     "@react-native-vector-icons/material-design-icons": "^13.1.4",
-    "@rootnative/components": "0.0.6",
-    "@rootnative/core": "0.0.6",
+    "@rootnative/components": "0.1.0",
+    "@rootnative/core": "0.1.0",
     "@rootnative/inertia": "0.0.30",
     "@rootnative/inertia-svg": "0.0.30",
     "@rootnative/seo": "0.2.1",

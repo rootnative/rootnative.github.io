@@ -19,8 +19,15 @@ import { Wordmark, WORDMARK_SIZE, type WordmarkSize } from './wordmark'
 
 const GRID_COLUMNS = 12
 
-/** The columns of the title and of the text beside it, from `expanded` up. */
-const SPAN = { title: 7, aside: 5 }
+/**
+ * The columns of the title and of the text beside it: the full row on a phone
+ * and a tablet, two columns from `expanded` up. `Grid` writes the width of
+ * each breakpoint as CSS, so the static HTML has the columns of each width.
+ */
+const SPAN = {
+  title: { compact: GRID_COLUMNS, expanded: 7 },
+  aside: { compact: GRID_COLUMNS, expanded: 5 },
+} as const
 
 const TITLE_VARIANT = {
   compact: 'displaySmall',
@@ -101,10 +108,7 @@ export function HomeHero({ onDigIn, onGroundLayout }: HomeHeroProps) {
               </Typography>
             </Row>
             <Grid columns={GRID_COLUMNS} gap={space.grid} style={phone && styles.wideGrid}>
-              <Grid.Cell
-                span={twoColumns ? SPAN.title : GRID_COLUMNS}
-                style={phone && styles.wideTitleCell}
-              >
+              <Grid.Cell span={SPAN.title} style={phone && styles.wideCell}>
                 <Typography
                   level={1}
                   variant={titleVariant}
@@ -131,10 +135,7 @@ export function HomeHero({ onDigIn, onGroundLayout }: HomeHeroProps) {
                   </Text>
                 </Typography>
               </Grid.Cell>
-              <Grid.Cell
-                span={twoColumns ? SPAN.aside : GRID_COLUMNS}
-                style={phone && styles.wideAsideCell}
-              >
+              <Grid.Cell span={SPAN.aside} style={phone && styles.wideCell}>
                 <Column
                   gap={space.stack}
                   style={phone && styles.wideAside}
@@ -209,12 +210,6 @@ const TITLE_FONT = typography[TITLE_VARIANT.medium]
 // it the values that `HomeHero` renders for a wider screen, as CSS, until the
 // script renders that layout. Change the two together.
 const fromMedium = (style: TextStyle) => ({ unstable_minWidth: { [MEDIUM]: style } })
-const wideCell = (columns: number) => ({
-  unstable_minWidth: {
-    [MEDIUM]: { paddingStart: HALF_GAP, paddingEnd: HALF_GAP },
-    [EXPANDED]: { flexBasis: `${(columns / GRID_COLUMNS) * 100}%` as const },
-  },
-})
 
 const styles = StyleSheet.create({
   top: {
@@ -247,8 +242,9 @@ const styles = StyleSheet.create({
     marginStart: -HALF_GAP,
     marginEnd: -HALF_GAP,
   }),
-  wideTitleCell: wideCell(SPAN.title),
-  wideAsideCell: wideCell(SPAN.aside),
+  // The gap of the grid is one value for each render, so the half gap of a
+  // cell needs its own style. The width of a cell comes from `SPAN`.
+  wideCell: fromMedium({ paddingStart: HALF_GAP, paddingEnd: HALF_GAP }),
   wideTitle: fromMedium({ fontSize: TITLE_FONT.fontSize, lineHeight: TITLE_FONT.lineHeight }),
   wideAside: fromMedium({ gap: spacing[SPACE.roomy.stack] }),
 })

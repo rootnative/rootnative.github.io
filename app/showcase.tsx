@@ -39,13 +39,18 @@ export function generateMetadata() {
 
 const GRID_COLUMNS = 12
 
+/**
+ * A map, not `useBreakpointValue`: `Grid` writes each width as CSS, so the
+ * static HTML has the columns.
+ */
+const SPAN = { compact: GRID_COLUMNS, expanded: 6 } as const
+
 export default function ShowcaseScreen() {
   const theme = useTheme()
   const titleVariant = useBreakpointValue({
     compact: 'displaySmall',
     medium: 'displayMedium',
   } as const)
-  const span = useBreakpointValue({ compact: 12, expanded: 6 })
 
   return (
     <>
@@ -86,11 +91,11 @@ export default function ShowcaseScreen() {
 
           <Grid columns={GRID_COLUMNS} gap="lg">
             {SHOWCASE_APPS.map((app) => (
-              <Grid.Cell key={app.slug} span={span}>
+              <Grid.Cell key={app.slug} span={SPAN}>
                 <ShowcaseCard {...app} />
               </Grid.Cell>
             ))}
-            <Grid.Cell span={span}>
+            <Grid.Cell span={SPAN}>
               <AddYourAppCard />
             </Grid.Cell>
           </Grid>
