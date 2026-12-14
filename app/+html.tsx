@@ -8,6 +8,7 @@ import { shellTags } from '@rootnative/seo/expo-router'
 import { ScrollViewStyleReset, useServerDocumentContext } from 'expo-router/html'
 import type { PropsWithChildren } from 'react'
 
+import { heroPrepaintCss } from '../components/home-hero'
 import { dayGuardScript } from '../lib/daylight'
 import { firstPaintCss } from '../lib/first-paint'
 import { ROOTS_ATTRIBUTE } from '../lib/motion'
@@ -51,6 +52,13 @@ const firstPaint = firstPaintCss({
   muted: darkTheme.colors.onSurfaceVariant,
   accent: ACCENTS.dark.text,
 })
+
+/**
+ * The static HTML has the compact layout of each part. The `unstable_minWidth`
+ * styles give a wide screen its own layout from the first paint, and this CSS
+ * does it for the two parts of the hero that a style can't reach.
+ */
+const prepaint = heroPrepaintCss()
 
 /**
  * GitHub Pages has `/showcase` and gives the 404 page for `/showcase/`: it
@@ -122,6 +130,7 @@ export default function Root({ children }: PropsWithChildren) {
         <style dangerouslySetInnerHTML={{ __html: rootCss }} />
         <script dangerouslySetInnerHTML={{ __html: slashRedirect + schemeGuard.script }} />
         <style dangerouslySetInnerHTML={{ __html: schemeGuard.css + firstPaint }} />
+        <style dangerouslySetInnerHTML={{ __html: prepaint }} />
         <style dangerouslySetInnerHTML={{ __html: themeFadeCss() }} />
         <style dangerouslySetInnerHTML={{ __html: entranceGuardCss() + rootsGuard.css }} />
         <noscript>

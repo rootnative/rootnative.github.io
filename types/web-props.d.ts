@@ -1,4 +1,6 @@
 import 'react-native'
+// The `unstable_minWidth` style key of `@rootnative/web`: rule 2 of the static-export rules.
+import type {} from '@rootnative/web/unstable-min-width'
 
 /**
  * Props that `@rootnative/web` writes to the DOM node and the react-native types
@@ -18,6 +20,11 @@ declare module 'react-native' {
      * Writes each key out as a `data-*` attribute. This site needs it so
      * `app/+html.tsx` can reach the animated elements with plain CSS.
      */
+    dataSet?: Record<string, string | number | undefined>
+  }
+
+  interface TextProps {
+    /** The same for a text, as the title of `components/home-hero.tsx`. */
     dataSet?: Record<string, string | number | undefined>
   }
 

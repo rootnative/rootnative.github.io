@@ -1,7 +1,7 @@
-import { useThemeMode } from '@rootnative/core'
+import { breakpoints, useThemeMode } from '@rootnative/core'
 import { Motion } from '@rootnative/inertia'
 import { useState } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { StyleSheet, View, type ViewStyle } from 'react-native'
 import Svg, { Circle } from 'react-native-svg'
 
 import { useGround } from '../lib/accent'
@@ -54,6 +54,30 @@ const STARS: Record<WordmarkSize, { x: number; y: number; r: number }[]> = {
 
 /** The first star waits until the moon is most of the way up. */
 const FIRST_STAR = 600
+
+/**
+ * The wheel of the small sky that puts its sun on the sun of the large sky,
+ * at the same size, in a sky box of the large size. The static HTML has the
+ * small sky at each width: see `WORDMARK_SIZE`. The glow is about 2% larger.
+ *
+ * The scaled wheel goes further past the right edge than the large one, but
+ * the scroll view of the page clips it.
+ */
+function smallWheelAsLargeBox(): ViewStyle {
+  const { width, height } = wordmarkGeometry('large')
+  const small = WHEEL.small
+  const large = WHEEL.large
+  const scale = large.sun / small.sun
+  const half = (small.radius + small.glow) * scale
+  const sunY = height - large.lift - large.radius
+  const percent = (fraction: number) => `${fraction * 100}%` as const
+  return {
+    left: percent((large.x - half) / width),
+    // The middle of the sun is `glow` below the top of its wheel box.
+    top: percent((sunY - small.glow * scale) / height),
+    width: percent((half * 2) / width),
+  }
+}
 
 interface SkyProps {
   size: WordmarkSize
@@ -112,6 +136,7 @@ export function Sky({ size }: SkyProps) {
             top: `${((height - lift - half) / height) * 100}%`,
             width: `${((half * 2) / width) * 100}%`,
           },
+          size === 'small' && styles.smallAsLarge,
         ]}
       >
         <Svg width="100%" height="100%" viewBox={`${-half} ${-half} ${half * 2} ${half * 2}`}>
@@ -149,5 +174,8 @@ const styles = StyleSheet.create({
   wheel: {
     position: 'absolute',
     aspectRatio: 1,
+  },
+  smallAsLarge: {
+    unstable_minWidth: { [breakpoints.medium]: smallWheelAsLargeBox() },
   },
 })

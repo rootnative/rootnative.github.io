@@ -1,5 +1,5 @@
 import { Typography } from '@rootnative/components'
-import { useTheme } from '@rootnative/core'
+import { breakpoints, useTheme } from '@rootnative/core'
 import { Motion, useAnimation, useAnimator, useShouldReduceMotion } from '@rootnative/inertia'
 import {
   Extrapolation,
@@ -8,7 +8,7 @@ import {
   type SharedValue,
 } from '@rootnative/inertia/reanimated'
 import { useMemo, useRef } from 'react'
-import { Pressable, StyleSheet, View, type ViewInstance } from 'react-native'
+import { Pressable, StyleSheet, View, type ViewInstance, type ViewStyle } from 'react-native'
 import Svg, {
   Circle,
   Defs,
@@ -39,6 +39,13 @@ import {
  * person can read.
  */
 export type WordmarkSize = 'small' | 'large'
+
+/**
+ * The size at each breakpoint. The static HTML has the small size at each
+ * width, so from `medium` up the style `smallAsLarge` moves its letters to
+ * the place of the large ones.
+ */
+export const WORDMARK_SIZE = { compact: 'small', medium: 'large' } as const
 
 /** The dotless i: the leaf of the logo is its dot. */
 const DOTLESS_I = 'ı'
@@ -172,6 +179,33 @@ export function wordmarkGeometry(size: WordmarkSize): WordmarkGeometry {
       : Math.ceil(WORDMARK_X_HEIGHT * scale + 112 * unit + 6 + 22)
   const line = placeLine(TEXT, scale, baseline)
   return geometry(width, baseline + 4, [line], line, unit)
+}
+
+/**
+ * The box of the small wordmark that puts its letters where the large
+ * wordmark has them, at the same size, in a box of the same height.
+ *
+ * Each value is in percent of the width of the box around the wordmark, so it
+ * is correct at each width. The letters of each size start at x 0. The top
+ * margin is less than 0, so the box goes over the buttons above it: with no
+ * pointer events, a click still gets to them.
+ */
+function smallAsLargeBox(): ViewStyle {
+  const small = wordmarkGeometry('small')
+  const large = wordmarkGeometry('large')
+  const smallLine = small.lines[small.lines.length - 1]
+  const largeLine = large.lines[large.lines.length - 1]
+  if (!smallLine || !largeLine) return {}
+  const ratio = largeLine.scale / large.width / (smallLine.scale / small.width)
+  const top = largeLine.baseline / large.width - (ratio * smallLine.baseline) / small.width
+  const bottom = large.height / large.width - top - (ratio * small.height) / small.width
+  const percent = (fraction: number) => `${fraction * 100}%` as const
+  return {
+    width: percent(ratio),
+    marginTop: percent(top),
+    marginBottom: percent(bottom),
+    pointerEvents: 'none',
+  }
 }
 
 function geometry(
@@ -664,7 +698,7 @@ export function Wordmark({ size }: WordmarkProps) {
       )
 
   return (
-    <View style={[styles.box, { aspectRatio: width / height }]}>
+    <View style={[styles.box, { aspectRatio: width / height }, small && styles.smallAsLarge]}>
       {/* The art is an image for a screen reader, so the button that plays
           the fall again is beside it, not in it. */}
       <View ref={boxRef} role="img" accessibilityLabel="Root Native" style={styles.fill}>
@@ -844,6 +878,9 @@ export function Wordmark({ size }: WordmarkProps) {
 const styles = StyleSheet.create({
   box: {
     width: '100%',
+  },
+  smallAsLarge: {
+    unstable_minWidth: { [breakpoints.medium]: smallAsLargeBox() },
   },
   piece: {
     position: 'absolute',

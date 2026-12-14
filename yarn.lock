@@ -1564,22 +1564,22 @@
   resolved "https://registry.yarnpkg.com/@rootnative/inertia/-/inertia-0.0.30.tgz#0088d7c73de9c8bd2adeca203957a30aa67a5769"
   integrity sha512-kXHp+RAARfP8BwbBNQZf2XrSJiyRc6UpS5Mn1md/0Z9U18H5/PRhbuGoQKgaubz6Dw8/rj4AVRQzIarah7Jzyw==
 
-"@rootnative/seo@0.2.0":
-  version "0.2.0"
-  resolved "https://registry.yarnpkg.com/@rootnative/seo/-/seo-0.2.0.tgz#cba71ce9912f91e0a201b76516bade36acc90d94"
-  integrity sha512-bN8wV/eaUK806ZGzCFtHM85P11Em6l0XI3H04nP8/28OJcg0bFiboreVdchZ9//Y8n1x0pc80clgBRE0wPwMKQ==
+"@rootnative/seo@0.2.1":
+  version "0.2.1"
+  resolved "https://registry.yarnpkg.com/@rootnative/seo/-/seo-0.2.1.tgz#6533286f6d25351b173bfb718702b6a46569e85d"
+  integrity sha512-aIbNaFLMU8PwLHFUsi1hc6RIRbbgoMUI+Xksu7901nRQ7KMx/S0lrdhi/wCP9i74iUMN3ExU7rhLcq1NqmDR1g==
 
-"@rootnative/web-expo@0.2.0":
-  version "0.2.0"
-  resolved "https://registry.yarnpkg.com/@rootnative/web-expo/-/web-expo-0.2.0.tgz#bf68ed097403962fe95af0f8df09224317972d9e"
-  integrity sha512-7a12/zCcvpBdVc2d2/w+3VZN4rAV886JmKY76+XLN96ijMf3O9aBxtUDgIg1k6G5HZJELd66Ik8NabcQ+rmaDg==
+"@rootnative/web-expo@0.2.1":
+  version "0.2.1"
+  resolved "https://registry.yarnpkg.com/@rootnative/web-expo/-/web-expo-0.2.1.tgz#9d00181edbe1b171a16733a771f05dd22f878b52"
+  integrity sha512-nMIC+t7UVLb8IuHGu26Xu9aQyckhLgsEwFX2dWU4+pO7c7VV+Gd3On5cPvw419AaKPy6J/Sf0PYaQ8vFhy1k/A==
   dependencies:
-    "@rootnative/web" "0.2.0"
+    "@rootnative/web" "0.2.1"
 
-"@rootnative/web@0.2.0":
-  version "0.2.0"
-  resolved "https://registry.yarnpkg.com/@rootnative/web/-/web-0.2.0.tgz#a110a1c7e71beb3b7ccd308a1d534be13c07bae0"
-  integrity sha512-0GR2mo2hGBJI+L2iiD9FlrNGz1JuihXl993Febl6TF8juae+OdfVazj+NxBqmDaGdH/AlkMJETqpKBg9sdazGQ==
+"@rootnative/web@0.2.1":
+  version "0.2.1"
+  resolved "https://registry.yarnpkg.com/@rootnative/web/-/web-0.2.1.tgz#bc6dc92e6cf62208432cdb3d99b0f20c1d8eaa3f"
+  integrity sha512-nNgLByeBpmGfEoGYsQyjL7awL6crNjf0kdORxdBFuW+gV1iW/aW4PBbH3rrbZyL4Ez1bWTm0MFdPvRV7zc+BYA==
   dependencies:
     "@react-native/normalize-colors" "0.88.1"
 
