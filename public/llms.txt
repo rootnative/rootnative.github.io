@@ -1,0 +1,35 @@
+# Root Native
+
+> Root Native is a set of open-source libraries and tools for React Native and Expo apps. Each package works alone, and they work best together.
+
+Every package is on npm under the `@rootnative` scope, with the MIT license. Each project has its own docs and its own `llms.txt` with the full API. Read that file before you write code with a package.
+
+## Projects
+
+- [@rootnative/web](https://rootnative.org/web/): A web runtime for React Native apps, in place of react-native-web. The app imports `react-native` and runs in the browser as a real web app, with semantic HTML, atomic CSS and server rendering.
+- [Root Native UI](https://rootnative.org/ui/): Material Design 3 components for React Native that run in Expo Go. A theme engine takes any other design system. Packages: `@rootnative/components`, `@rootnative/core`, `@rootnative/icons` and the `rootnative` CLI.
+- [@rootnative/inertia](https://rootnative.org/inertia/): Declarative animations for React Native, built on Reanimated. An animation is a prop on a component, with no shared values or worklets to write. Add-ons: `@rootnative/inertia-gestures`, `@rootnative/inertia-gradients`, `@rootnative/inertia-svg`.
+- [@rootnative/impulse](https://rootnative.org/impulse/): Declarative gestures for React Native, built on Gesture Handler. You write one hook for each intent, such as a tap, a drag or a long press, in place of a builder chain.
+- [@rootnative/devhub](https://rootnative.org/devhub/): Keep every Expo development build, and open any one on a simulator. A CLI and a local page download your EAS builds, find the build that matches your native code, and install it.
+- [@rootnative/loupe](https://github.com/rootnative/loupe): Layout checks for iOS and Android, built for AI agents. An MCP server, a CLI and a skill give your agent exact layout numbers in place of a guess from a screenshot.
+- [@rootnative/game-engine](https://github.com/rootnative/game-engine): A 2D and 3D game engine for React Native that runs in Expo Go. An ECS core with a Skia renderer for 2D and a three.js renderer for 3D, with no custom native build.
+
+## Docs for LLMs
+
+- [@rootnative/web llms.txt](https://rootnative.org/web/llms.txt): the API and the setup for Expo, React Native CLI and Vite apps.
+- [@rootnative/web llms-full.txt](https://rootnative.org/web/llms-full.txt): every docs page in one file.
+- [Root Native UI llms.txt](https://rootnative.org/ui/llms.txt): the components, the theme engine and the CLI.
+- [Root Native UI llms-full.txt](https://rootnative.org/ui/llms-full.txt): every docs page in one file.
+- [@rootnative/inertia llms.txt](https://rootnative.org/inertia/llms.txt): the animation props, the hooks and the add-on packages.
+- [@rootnative/inertia llms-full.txt](https://rootnative.org/inertia/llms-full.txt): every docs page in one file.
+- [@rootnative/impulse llms.txt](https://rootnative.org/impulse/llms.txt): the gesture hooks and their options.
+- [@rootnative/impulse llms-full.txt](https://rootnative.org/impulse/llms-full.txt): every docs page in one file.
+- [@rootnative/devhub llms.txt](https://rootnative.org/devhub/llms.txt): the CLI commands and the core library.
+- [@rootnative/game-engine llms.txt](https://unpkg.com/@rootnative/game-engine/llms.txt): the engine core, the renderers, physics and assets.
+- [@rootnative/game-engine llms-full.txt](https://unpkg.com/@rootnative/game-engine/llms-full.txt): every docs page in one file.
+- [@rootnative/loupe llms.txt](https://raw.githubusercontent.com/rootnative/loupe/main/packages/loupe/llms.txt): the setup, the rules for an agent, and each command.
+
+## Optional
+
+- [Showcase](https://rootnative.org/showcase): apps that use Root Native.
+- [Source code](https://github.com/rootnative): one GitHub repository for each project.
