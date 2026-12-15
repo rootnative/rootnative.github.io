@@ -149,17 +149,6 @@ export const ENTRANCE_MARKER: Record<string, string> = {
   [ENTRANCE_ATTRIBUTE.replace(/^data-/, '')]: 'true',
 }
 
-/**
- * Marks the root network. A root starts hidden by its stroke offset, which
- * `entranceGuardCss()` doesn't put back: it sets only the opacity and the
- * transform. `app/+html.tsx` has a guard of its own for each `path` under
- * this attribute.
- */
-export const ROOTS_ATTRIBUTE = 'data-roots'
-export const ROOTS_MARKER: Record<string, string> = {
-  [ROOTS_ATTRIBUTE.replace(/^data-/, '')]: 'true',
-}
-
 /** Narrows `transition="…"` to the names above, and makes a typo an error. */
 declare module '@rootnative/inertia' {
   interface RegisteredTransitions {

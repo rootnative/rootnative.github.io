@@ -12,15 +12,7 @@ import Svg, { Circle, G, Image as SvgImage, Path } from 'react-native-svg'
 
 import { useGround } from '../lib/accent'
 import { LIBRARIES, type Library } from '../lib/libraries'
-import {
-  ENTRANCE,
-  ENTRANCE_MARKER,
-  GROW,
-  GROWTH_START,
-  HOVER,
-  POP,
-  ROOTS_MARKER,
-} from '../lib/motion'
+import { ENTRANCE, ENTRANCE_MARKER, GROW, GROWTH_START, HOVER, POP } from '../lib/motion'
 import { useOnScreen } from '../lib/use-on-screen'
 import { MONO_FONT } from '../lib/typography'
 import { wordmarkGeometry, type WordmarkSize } from './wordmark'
@@ -594,7 +586,6 @@ export function RootNetwork({ layout, wordmark }: RootNetworkProps) {
     <View
       ref={boxRef}
       aria-hidden
-      dataSet={ROOTS_MARKER}
       onLayout={
         wide
           ? undefined

@@ -11,7 +11,7 @@ import { StyleSheet, View, type ViewInstance, type ViewProps } from 'react-nativ
 import Svg from 'react-native-svg'
 
 import { useGround } from '../lib/accent'
-import { ENTRANCE_MARKER, GROW, ROOTS_MARKER, STAGGER_INTERVAL } from '../lib/motion'
+import { ENTRANCE_MARKER, GROW, STAGGER_INTERVAL } from '../lib/motion'
 import { MONO_FONT } from '../lib/typography'
 import { GAUGE_ROOM } from './depth-gauge'
 import { Reveal } from './reveal'
@@ -170,11 +170,7 @@ export function SoilLayer({
             />
           </Motion.View>
           {wide ? (
-            <View
-              aria-hidden
-              dataSet={ROOTS_MARKER}
-              style={[styles.sideRoots, { left: `${TAPROOT_X.wide * 100}%` }]}
-            >
+            <View aria-hidden style={[styles.sideRoots, { left: `${TAPROOT_X.wide * 100}%` }]}>
               <Svg width="100%" height="100%" viewBox="0 0 120 240">
                 <SideRoot
                   d="M60 80 C40 98 20 108 0 116"
