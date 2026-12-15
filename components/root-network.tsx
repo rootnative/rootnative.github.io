@@ -290,8 +290,6 @@ export function pathLength(d: string): number {
 
 interface RootProps {
   d: string
-  /** A `MotionPath` doesn't take the stroke of the group around it. */
-  stroke: string
   strokeWidth: number
   opacity: number
   delay: number
@@ -302,12 +300,11 @@ interface RootProps {
 }
 
 /** One root that grows from its start to its tip. It is thicker while the pointer is on its node. */
-function Root({ d, stroke, strokeWidth, opacity, delay, grown, active = false }: RootProps) {
+function Root({ d, strokeWidth, opacity, delay, grown, active = false }: RootProps) {
   const length = pathLength(d)
   return (
     <MotionPath
       d={d}
-      stroke={stroke}
       strokeWidth={strokeWidth}
       opacity={opacity}
       // The gap is longer than the path, so a round cap of the next dash
@@ -628,14 +625,13 @@ export function RootNetwork({ layout, wordmark }: RootNetworkProps) {
       {/* Each root has its path as its key: a new path, at a new width or in
           the other layout, is a new root. */}
       <Svg width="100%" height="100%" viewBox={`0 0 ${width} ${height}`}>
-        <G fill="none" strokeLinecap="round">
+        <G stroke={ground.root} fill="none" strokeLinecap="round">
           {mark.groundLetters.map((x, index) => {
             const d = hairRoot(x * toWidth, index)
             return (
               <Root
                 key={d}
                 d={d}
-                stroke={ground.root}
                 strokeWidth={2.5}
                 opacity={0.55}
                 delay={GROWTH_START + index * HAIR_ROOT_STAGGER}
@@ -647,7 +643,6 @@ export function RootNetwork({ layout, wordmark }: RootNetworkProps) {
             <Root
               key={d}
               d={d}
-              stroke={ground.root}
               strokeWidth={wide ? 8 : 6}
               opacity={0.92}
               delay={delay}
@@ -659,7 +654,6 @@ export function RootNetwork({ layout, wordmark }: RootNetworkProps) {
             <Root
               key={d}
               d={d}
-              stroke={ground.root}
               strokeWidth={wide ? 4 : 3}
               opacity={0.92}
               delay={
@@ -672,7 +666,6 @@ export function RootNetwork({ layout, wordmark }: RootNetworkProps) {
           {wide ? (
             <Root
               d={WIDE_TAPROOT}
-              stroke={ground.root}
               strokeWidth={9}
               opacity={0.92}
               delay={popDelay(at.impulse as Node) + SIDE_ROOT_AFTER}

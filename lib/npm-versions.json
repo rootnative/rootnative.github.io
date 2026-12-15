@@ -1,7 +1,7 @@
 {
-  "@rootnative/web": "0.2.1",
+  "@rootnative/web": "0.2.2",
   "@rootnative/components": "0.1.0",
-  "@rootnative/inertia": "0.0.30",
+  "@rootnative/inertia": "0.1.0",
   "@rootnative/impulse": "0.0.1",
   "@rootnative/devhub": "0.0.0-alpha.1",
   "@rootnative/loupe": "0.0.2",
