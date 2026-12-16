@@ -10,16 +10,18 @@ import { Rise } from '../components/rise'
 import { SiteFooter } from '../components/site-footer'
 import { SiteHeader } from '../components/site-header'
 import { STAGGER_INTERVAL } from '../lib/motion'
-import { MONO_FONT } from '../lib/typography'
+import { MONO_FONT, variantWidths } from '../lib/typography'
 import { firstPaint } from '../lib/first-paint'
+
+const TITLE_VARIANT = {
+  compact: 'displaySmall',
+  medium: 'displayMedium',
+  expanded: 'displayLarge',
+} as const
 
 export default function NotFoundScreen() {
   const theme = useTheme()
-  const titleVariant = useBreakpointValue({
-    compact: 'displaySmall',
-    medium: 'displayMedium',
-    expanded: 'displayLarge',
-  } as const)
+  const titleVariant = useBreakpointValue(TITLE_VARIANT)
 
   return (
     <>
@@ -56,7 +58,10 @@ export default function NotFoundScreen() {
                   level={1}
                   variant={titleVariant}
                   {...firstPaint('text')}
-                  style={styles.title}
+                  style={[
+                    styles.title,
+                    titleVariant === TITLE_VARIANT.compact && styles.titleWidths,
+                  ]}
                 >
                   Page not found
                 </Typography>
@@ -123,6 +128,7 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     letterSpacing: -1.5,
   },
+  titleWidths: variantWidths(TITLE_VARIANT),
   lead: {
     maxWidth: 560,
   },

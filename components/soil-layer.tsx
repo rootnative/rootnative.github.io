@@ -1,4 +1,5 @@
 import { Column, Grid, Row, Typography } from '@rootnative/components'
+import { breakpoints } from '@rootnative/core'
 import { Motion, useInterpolatedStyle, useInView } from '@rootnative/inertia'
 import {
   Extrapolation,
@@ -7,11 +8,12 @@ import {
   type SharedValue,
 } from '@rootnative/inertia/reanimated'
 import { Children, useRef, type ReactNode } from 'react'
-import { StyleSheet, View, type ViewInstance, type ViewProps } from 'react-native'
+import { StyleSheet, View, type ViewInstance, type ViewProps, type ViewStyle } from 'react-native'
 import Svg from 'react-native-svg'
 
 import { useGround } from '../lib/accent'
 import { ENTRANCE_MARKER, GROW, STAGGER_INTERVAL } from '../lib/motion'
+import { lightTheme } from '../lib/theme'
 import { MONO_FONT } from '../lib/typography'
 import { GAUGE_ROOM } from './depth-gauge'
 import { Reveal } from './reveal'
@@ -27,6 +29,38 @@ import { SOIL_LIFE, SoilLife } from './soil-life'
 
 /** The width of the taproot in each layer: it thins as it goes down. */
 const TAPROOT_WIDTH = { wide: [8, 6, 5], tall: [6, 5, 4] }
+
+/** The space above and below the content of a layer. */
+const PADDING = { wide: 88, tall: 44 }
+
+/** The gap on the right of the wide content, for the taproot. */
+const WIDE_RIGHT = 130
+
+const DESCRIPTION_MAX_WIDTH = 440
+
+const { spacing } = lightTheme
+
+// The static HTML has the tall layout at each width: rule 2 of the
+// static-export rules. A `fromExpanded` style gives it the values of the wide
+// layout from that width up, until the script renders the wide layout. Change
+// the two together.
+const fromExpanded = (style: ViewStyle) => ({
+  unstable_minWidth: { [breakpoints.expanded]: style },
+})
+
+/** The taproot of each layer, in each layout. */
+const TAPROOTS = TAPROOT_WIDTH.wide.map((wideWidth, index) => {
+  const tallWidth = TAPROOT_WIDTH.tall[index] ?? wideWidth
+  const wide = {
+    left: `${TAPROOT_X.wide * 100}%`,
+    marginLeft: -wideWidth / 2,
+    width: wideWidth,
+  } as const
+  return StyleSheet.create({
+    wide,
+    tall: { left: TAPROOT_X.tall - tallWidth / 2, width: tallWidth, ...fromExpanded(wide) },
+  })
+})
 
 /**
  * The burrows of the animals of a layer, in the padding above the heading and
@@ -119,10 +153,7 @@ export function SoilLayer({
   const taprootGrowth = useInterpolatedStyle(dig, { scaleY: [0, 1] })
   const tone = ground.layers[index % ground.layers.length] ?? ground.layers[0]
   const wide = layout === 'wide'
-  const taprootWidth = TAPROOT_WIDTH[layout][index] ?? 4
-  const taproot = wide
-    ? { left: `${TAPROOT_X.wide * 100}%` as const, marginLeft: -taprootWidth / 2 }
-    : { left: TAPROOT_X.tall - taprootWidth / 2 }
+  const taproot = (TAPROOTS[index] ?? TAPROOTS[TAPROOTS.length - 1])?.[layout]
 
   const name = (
     <Column gap="sm">
@@ -141,7 +172,7 @@ export function SoilLayer({
   const text = (
     <Typography
       variant="bodyLarge"
-      style={[wide ? styles.descriptionWide : undefined, { color: tone?.muted }]}
+      style={[wide ? styles.descriptionWide : styles.descriptionTall, { color: tone?.muted }]}
     >
       {description}
     </Typography>
@@ -162,7 +193,7 @@ export function SoilLayer({
             initial={{ scaleY: 0 }}
             animate={{ scaleY: 1 }}
             transition={{ ...GROW, delay: TAPROOT_ARRIVES[layout] }}
-            style={[styles.taproot, taproot, { width: taprootWidth }]}
+            style={[styles.taproot, taproot]}
           >
             <Motion.View
               dataSet={ENTRANCE_MARKER}
@@ -192,41 +223,42 @@ export function SoilLayer({
 
           {/* The heading is above the cards, so the cards take the full width:
               beside a heading column, three cards were too narrow for their text. */}
-          {wide ? (
-            <Column gap="xl" style={styles.wideColumn}>
-              <Reveal>
+          <Column gap={wide ? 'xl' : 'lg'} style={wide ? styles.wideColumn : styles.tallColumn}>
+            <Reveal>
+              {wide ? (
                 <Row justify="space-between" align="flex-end" gap="xl" wrap>
                   {name}
                   {text}
                 </Row>
-              </Reveal>
-              <Grid columns={columns} gap="lg">
-                {Children.map(children, (child, cardIndex) => (
-                  <Grid.Cell>
-                    {/* The cards of one row come into view together, so each one waits for the card before it. */}
-                    <Reveal delay={(cardIndex % columns) * STAGGER_INTERVAL} style={styles.fill}>
-                      {child}
-                    </Reveal>
-                  </Grid.Cell>
-                ))}
-              </Grid>
-            </Column>
-          ) : (
-            <Column gap="lg" style={styles.tallColumn}>
-              <Reveal>
-                <Column gap="sm">
+              ) : (
+                <Column gap="sm" style={styles.tallHeading}>
                   {name}
                   {text}
                 </Column>
-              </Reveal>
-              {Children.map(children, (child) => (
-                <Reveal>
-                  <View aria-hidden style={[styles.connector, { backgroundColor: ground.root }]} />
-                  {child}
-                </Reveal>
+              )}
+            </Reveal>
+            {/* One grid in both layouts: it writes the columns of each width
+                as CSS, so the static HTML has the cards of a wide screen. */}
+            <Grid columns={{ compact: 1, expanded: columns }} gap="lg">
+              {Children.map(children, (child, cardIndex) => (
+                <Grid.Cell>
+                  {/* The cards of one row come into view together, so each one waits for the card before it. */}
+                  <Reveal
+                    delay={wide ? (cardIndex % columns) * STAGGER_INTERVAL : undefined}
+                    style={styles.fill}
+                  >
+                    {wide ? null : (
+                      <View
+                        aria-hidden
+                        style={[styles.connector, { backgroundColor: ground.root }]}
+                      />
+                    )}
+                    {child}
+                  </Reveal>
+                </Grid.Cell>
               ))}
-            </Column>
-          )}
+            </Grid>
+          </Column>
         </View>
       </PageWidth>
     </View>
@@ -238,10 +270,11 @@ const styles = StyleSheet.create({
     zIndex: 2,
   },
   innerWide: {
-    paddingVertical: 88,
+    paddingVertical: PADDING.wide,
   },
   innerTall: {
-    paddingVertical: 44,
+    paddingVertical: PADDING.tall,
+    ...fromExpanded({ paddingTop: PADDING.wide, paddingBottom: PADDING.wide }),
   },
   taproot: {
     position: 'absolute',
@@ -265,18 +298,27 @@ const styles = StyleSheet.create({
     height: 240,
     zIndex: 1,
   },
-  // The gap on the right is for the taproot.
   wideColumn: {
-    paddingRight: 130,
+    paddingRight: WIDE_RIGHT,
   },
   descriptionWide: {
-    maxWidth: 440,
+    maxWidth: DESCRIPTION_MAX_WIDTH,
   },
+  descriptionTall: fromExpanded({ maxWidth: DESCRIPTION_MAX_WIDTH }),
   tallColumn: {
     paddingLeft: TALL_INDENT,
     // The cards stop short of the depth gauge at the right edge.
     paddingRight: GAUGE_ROOM,
+    ...fromExpanded({ paddingLeft: 0, paddingRight: WIDE_RIGHT, gap: spacing.xl }),
   },
+  // The `Row` of the wide layout.
+  tallHeading: fromExpanded({
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    alignItems: 'flex-end',
+    gap: spacing.xl,
+  }),
   depth: {
     fontFamily: MONO_FONT,
     letterSpacing: 2.5,
@@ -293,5 +335,6 @@ const styles = StyleSheet.create({
     width: TALL_INDENT - TAPROOT_X.tall,
     height: 2,
     opacity: 0.8,
+    ...fromExpanded({ display: 'none' }),
   },
 })

@@ -15,6 +15,7 @@ import { SHOWCASE_APPS } from '../lib/showcase-apps'
 import { SHARE_CARD, site } from '../lib/site'
 import { firstPaint } from '../lib/first-paint'
 import { appList } from '../lib/structured-data'
+import { variantWidths } from '../lib/typography'
 
 const PAGE_META = {
   title: 'Apps built with Root Native',
@@ -45,12 +46,11 @@ const GRID_COLUMNS = 12
  */
 const SPAN = { compact: GRID_COLUMNS, expanded: 6 } as const
 
+const TITLE_VARIANT = { compact: 'displaySmall', medium: 'displayMedium' } as const
+
 export default function ShowcaseScreen() {
   const theme = useTheme()
-  const titleVariant = useBreakpointValue({
-    compact: 'displaySmall',
-    medium: 'displayMedium',
-  } as const)
+  const titleVariant = useBreakpointValue(TITLE_VARIANT)
 
   return (
     <>
@@ -71,7 +71,10 @@ export default function ShowcaseScreen() {
                   level={1}
                   variant={titleVariant}
                   {...firstPaint('text')}
-                  style={styles.title}
+                  style={[
+                    styles.title,
+                    titleVariant === TITLE_VARIANT.compact && styles.titleWidths,
+                  ]}
                 >
                   Built with Root Native
                 </Typography>
@@ -120,6 +123,7 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     letterSpacing: -1,
   },
+  titleWidths: variantWidths(TITLE_VARIANT),
   lead: {
     maxWidth: 640,
   },

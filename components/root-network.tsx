@@ -1,4 +1,5 @@
 import { Typography } from '@rootnative/components'
+import { breakpoints } from '@rootnative/core'
 import { Motion, useAnimation, useInterpolatedStyle, useInView } from '@rootnative/inertia'
 import {
   createAnimatedComponent,
@@ -591,9 +592,7 @@ export function RootNetwork({ layout, wordmark }: RootNetworkProps) {
           ? undefined
           : (event: LayoutChangeEvent) => setTallWidth(event.nativeEvent.layout.width)
       }
-      style={
-        wide ? [styles.box, { aspectRatio: WIDE.width / WIDE.height }] : [styles.box, { height }]
-      }
+      style={[styles.box, wide ? styles.wideBox : styles.tallBox]}
     >
       {/* The threads fade in as one layer. A dash pattern of their own means
           they can't grow by a stroke offset as the roots do. */}
@@ -689,6 +688,23 @@ const LABEL_WIDTH = 160
 const styles = StyleSheet.create({
   box: {
     width: '100%',
+  },
+  wideBox: {
+    aspectRatio: WIDE.width / WIDE.height,
+  },
+  // The static HTML has the tall layout at each width. From `expanded` up the
+  // box takes the shape of the wide layout, and the tall art stays hidden: it
+  // doesn't fit that box. The art waits for the script in both layouts, so a
+  // visitor with the script sees no change.
+  tallBox: {
+    height: TALL_HEIGHT,
+    unstable_minWidth: {
+      [breakpoints.expanded]: {
+        height: 'auto',
+        aspectRatio: WIDE.width / WIDE.height,
+        opacity: 0,
+      },
+    },
   },
   layer: {
     position: 'absolute',
