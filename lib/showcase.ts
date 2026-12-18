@@ -8,6 +8,9 @@ export type ShowcasePackage =
   | '@rootnative/impulse'
   | '@rootnative/inertia'
   | '@rootnative/seo'
+  | '@rootnative/web'
+  | '@rootnative/web-expo'
+  | '@rootnative/web-metro'
 
 export type ShowcasePlatform = 'ios' | 'android' | 'web'
 

@@ -22,11 +22,14 @@ export const ADD_APP_URL = 'https://github.com/rootnative/rootnative.github.io/t
 
 /**
  * The name of the library that each package belongs to. `seo` is a package of
- * the `ui` repository, but it has no card of its own on the home page, so it
- * shows on its own. The `Record` makes a new `ShowcasePackage` a type error
- * here until it has a library.
+ * the `web` repository, but it is not the runtime and has no card of its own on
+ * the home page, so it shows on its own. The `Record` makes a new
+ * `ShowcasePackage` a type error here until it has a library.
  */
 const LIBRARY_OF: Record<ShowcasePackage, string> = {
+  '@rootnative/web': 'web',
+  '@rootnative/web-expo': 'web',
+  '@rootnative/web-metro': 'web',
   '@rootnative/cli': 'ui',
   '@rootnative/components': 'ui',
   '@rootnative/core': 'ui',
