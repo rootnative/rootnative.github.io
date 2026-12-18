@@ -35,6 +35,11 @@ export function startThemeFade() {
 /**
  * The CSS for the HTML shell. A visitor who asked for less motion gets the
  * change at once, as the rest of the site does with `reducedMotion="user"`.
+ *
+ * Don't give a scroll container a background colour of the theme. Chromium
+ * runs a fade of `background-color` on the compositor, and a container that
+ * scrolls can keep the colour of one frame after the fade ends: the page
+ * stayed light in the dark theme. Put the colour on a view around it.
  */
 export function themeFadeCss(): string {
   const transition = PROPERTIES.map(

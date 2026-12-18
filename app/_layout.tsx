@@ -29,6 +29,9 @@ const THEMES = { light: lightTheme, dark: darkTheme }
  * screen inside it draws. The first push to a route showed that grey for a
  * frame. With the site colours on the navigator, the screen has the right
  * colour from the first frame.
+ *
+ * The screen also paints the background of each page. The scroll view of a
+ * page has no colour of its own: see `themeFadeCss`.
  */
 function NavigationTheme({ children }: { children: ReactNode }) {
   const theme = useTheme()

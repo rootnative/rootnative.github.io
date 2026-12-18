@@ -1,7 +1,7 @@
 import { Box, Column, Icon, Row, Typography } from '@rootnative/components'
 import { useTheme, useThemeMode } from '@rootnative/core'
 import { useEffect, useState } from 'react'
-import { Image, ScrollView, StyleSheet } from 'react-native'
+import { Image, ScrollView, StyleSheet, View } from 'react-native'
 
 import type { ShowcasePlatform } from '../lib/showcase'
 import { ADD_APP_URL, builtWith, type BuiltWith, type ShowcaseApp } from '../lib/showcase-apps'
@@ -112,19 +112,22 @@ export function ShowcaseCard({
   return (
     <Reveal style={styles.fill}>
       <FlatCard style={styles.fill}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          style={[styles.screenshotBand, { backgroundColor: theme.colors.surfaceContainerLow }]}
-          contentContainerStyle={styles.screenshots}
-        >
-          {screenshots.map(({ url, darkUrl, alt }) => {
-            const uri = scheme === 'dark' && darkUrl ? darkUrl : url
-            // The key is the file, so a change of scheme loads the new file
-            // with a new size and a new error state.
-            return <Screenshot key={uri} uri={uri} alt={alt} />
-          })}
-        </ScrollView>
+        {/* The colour is on this view, not on the `ScrollView`: see
+            `themeFadeCss`. */}
+        <View style={{ backgroundColor: theme.colors.surfaceContainerLow }}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.screenshots}
+          >
+            {screenshots.map(({ url, darkUrl, alt }) => {
+              const uri = scheme === 'dark' && darkUrl ? darkUrl : url
+              // The key is the file, so a change of scheme loads the new file
+              // with a new size and a new error state.
+              return <Screenshot key={uri} uri={uri} alt={alt} />
+            })}
+          </ScrollView>
+        </View>
 
         <Column p="lg" gap="md" flex={1}>
           <Row align="center" gap="md">
@@ -231,14 +234,6 @@ const styles = StyleSheet.create({
   // pass the cell height through for cards of equal height.
   fill: {
     flex: 1,
-  },
-  // A `ScrollView` grows and shrinks by default. The text column below has a
-  // flex basis of 0, so the band took half of the spare height of the card,
-  // and the column lost its last rows. These keys keep the band at the height
-  // of its screenshots.
-  screenshotBand: {
-    flexGrow: 0,
-    flexShrink: 0,
   },
   screenshots: {
     gap: 12,

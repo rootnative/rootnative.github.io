@@ -57,10 +57,7 @@ export default function ShowcaseScreen() {
       <PageHead {...PAGE_META} jsonLd={JSON_LD} />
       {/* A `Motion.ScrollView`, so `useInView` in each card can read the
           scroll offset of the page. */}
-      <Motion.ScrollView
-        style={{ backgroundColor: theme.colors.background }}
-        contentContainerStyle={styles.scroll}
-      >
+      <Motion.ScrollView contentContainerStyle={styles.scroll}>
         <Column gap="xl" px="lg" style={styles.page}>
           <SiteHeader />
 

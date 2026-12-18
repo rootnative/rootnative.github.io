@@ -33,10 +33,7 @@ export default function NotFoundScreen() {
       <PageHead title="Page not found — Root Native" noindex />
       {/* A `Motion.ScrollView`, so `useInView` in the footer can read the
           scroll offset of the page. */}
-      <Motion.ScrollView
-        style={{ backgroundColor: theme.colors.background }}
-        contentContainerStyle={styles.scroll}
-      >
+      <Motion.ScrollView contentContainerStyle={styles.scroll}>
         <Column gap="xl" px="lg" style={styles.page}>
           <SiteHeader />
 

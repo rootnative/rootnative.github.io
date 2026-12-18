@@ -1,4 +1,4 @@
-import { useBreakpointValue, useTheme } from '@rootnative/core'
+import { useBreakpointValue } from '@rootnative/core'
 import { Motion, useScroll } from '@rootnative/inertia'
 import { toMetadata, type PageMeta } from '@rootnative/seo'
 import { PageHead } from '@rootnative/seo/expo-router'
@@ -38,7 +38,6 @@ export function generateMetadata() {
 const DEPTHS = ['01 · TOPSOIL', '02 · SUBSOIL', '03 · SEED BANK']
 
 export default function HomeScreen() {
-  const theme = useTheme()
   const layout = useBreakpointValue<NetworkLayout>({ compact: 'tall', expanded: 'wide' })
   const scrollRef = useRef<ScrollViewInstance>(null)
   const { scrollY, maxScrollY, onScroll } = useScroll()
@@ -78,7 +77,6 @@ export default function HomeScreen() {
         onScroll={onScroll}
         onLayout={({ nativeEvent }) => setPageWidth(nativeEvent.layout.width)}
         scrollEventThrottle={16}
-        style={{ backgroundColor: theme.colors.background }}
         contentContainerStyle={styles.scroll}
       >
         <HomeHero
