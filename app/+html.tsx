@@ -5,6 +5,7 @@ import { ScrollViewStyleReset, useServerDocumentContext } from 'expo-router/html
 import type { PropsWithChildren } from 'react'
 
 import { heroPrepaintCss } from '../components/home-hero'
+import { analyticsScript } from '../lib/analytics'
 import { dayGuardScript } from '../lib/daylight'
 import { firstPaintCss } from '../lib/first-paint'
 import { themeFadeCss } from '../lib/theme-fade'
@@ -116,6 +117,7 @@ export default function Root({ children }: PropsWithChildren) {
             and does not hydrate. They come after `shellTags`, so the charset stays in the
             first 1024 bytes. */}
         {headNodes}
+        <script dangerouslySetInnerHTML={{ __html: analyticsScript() }} />
       </head>
       <body {...bodyAttributes}>
         {children}
