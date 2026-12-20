@@ -14,6 +14,8 @@
 
 [Website](https://rootnative.org/) · [Showcase](https://rootnative.org/showcase) · [Examples](https://github.com/raajnadar/waypoint) · [All repositories](https://github.com/orgs/rootnative/repositories)
 
+**Community:** [Discord](https://discord.gg/T8VuYTk2Qs) · [Bluesky](https://bsky.app/profile/rootnative.org) · [X](https://x.com/rootnative_org) · [Instagram](https://www.instagram.com/rootnative_org/)
+
 ### The core
 
 A web runtime, components, animation and gestures: the interface and how it behaves. Each one works alone, and they work best together.

@@ -5,7 +5,7 @@ import Svg, { Defs, Path, Pattern, Rect } from 'react-native-svg'
 
 import { useGround } from '../lib/accent'
 import { MARK_ORG } from '../lib/brand-marks'
-import { LIBRARIES, LINKS } from '../lib/libraries'
+import { LIBRARIES, LINKS, SOCIAL } from '../lib/libraries'
 import { MAINTAINER } from '../lib/site'
 import { MONO_FONT } from '../lib/typography'
 import { BuiltWith } from './built-with'
@@ -138,6 +138,14 @@ export function SiteFooter({ gaugeRoom = 0 }: SiteFooterProps) {
                   <FooterLink href={LINKS.examples}>Example app</FooterLink>
                   <FooterLink href={LINKS.repositories}>All repositories</FooterLink>
                   <FooterLink href={LINKS.org}>GitHub</FooterLink>
+                </Column>
+                <Column gap="sm">
+                  <ColumnTitle>Community</ColumnTitle>
+                  {SOCIAL.map(({ name, url }) => (
+                    <FooterLink key={name} href={url}>
+                      {name}
+                    </FooterLink>
+                  ))}
                 </Column>
               </Row>
             </Row>

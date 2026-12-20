@@ -9,3 +9,6 @@ contact_links:
   - name: Documentation
     url: https://rootnative.org
     about: The guides and the API of each project.
+  - name: Chat
+    url: https://discord.gg/T8VuYTk2Qs
+    about: Talk with the maintainers and other users on Discord.

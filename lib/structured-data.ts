@@ -1,7 +1,7 @@
 import type { JsonLd } from '@rootnative/seo'
 import { organization, webSite } from '@rootnative/seo/schema'
 
-import { LIBRARIES, LINKS } from './libraries'
+import { LIBRARIES, LINKS, SOCIAL } from './libraries'
 import type { ShowcasePlatform } from './showcase'
 import type { ShowcaseApp } from './showcase-apps'
 import { MAINTAINER, ORG_LOGO, PAGE_DESCRIPTION, site } from './site'
@@ -21,7 +21,11 @@ import { MAINTAINER, ORG_LOGO, PAGE_DESCRIPTION, site } from './site'
 const ORG_ID = `${site.url}/#organization`
 
 /** The profiles of the organisation on other sites. */
-const PROFILES = [LINKS.org, 'https://www.npmjs.com/org/rootnative']
+const PROFILES = [
+  LINKS.org,
+  'https://www.npmjs.com/org/rootnative',
+  ...SOCIAL.filter(({ profile }) => profile).map(({ url }) => url),
+]
 
 /** The organisation and the site, for the home page. */
 export function siteData(): JsonLd[] {

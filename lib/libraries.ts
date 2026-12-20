@@ -197,3 +197,15 @@ export const LINKS = {
   examples: 'https://github.com/raajnadar/waypoint',
   repositories: 'https://github.com/orgs/rootnative/repositories',
 }
+
+/**
+ * The links of Root Native on social sites, in the order of the footer. The
+ * README has the same list: change them together. An invite isn't a profile,
+ * so `profile: false` keeps it out of the `sameAs` list of the JSON-LD.
+ */
+export const SOCIAL = [
+  { name: 'Discord', url: 'https://discord.gg/T8VuYTk2Qs', profile: false },
+  { name: 'Bluesky', url: 'https://bsky.app/profile/rootnative.org', profile: true },
+  { name: 'X', url: 'https://x.com/rootnative_org', profile: true },
+  { name: 'Instagram', url: 'https://www.instagram.com/rootnative_org/', profile: true },
+] as const
