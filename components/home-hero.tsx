@@ -222,6 +222,9 @@ const styles = StyleSheet.create({
   eyebrow: {
     letterSpacing: 2.5,
     fontWeight: '700',
+    // A text in a row doesn't shrink on native, nor on the web from @rootnative/web 0.3.0:
+    // without this, the label keeps the full row width beside the rule and goes past the edge.
+    flexShrink: 1,
   },
   title: {
     fontWeight: '800',

@@ -1564,22 +1564,22 @@
   resolved "https://registry.yarnpkg.com/@rootnative/inertia/-/inertia-0.1.0.tgz#808d6085df3f44135f6e2a275854d343fb7ac347"
   integrity sha512-Lf/1hmNa2QpuD+7N92ldE0laBa42lszurt53LK4FouyyaT1sdplEjwGanTw6SqWjdKxNYdtKuvSzlvMr8f3hlg==
 
-"@rootnative/seo@0.2.1":
-  version "0.2.1"
-  resolved "https://registry.yarnpkg.com/@rootnative/seo/-/seo-0.2.1.tgz#6533286f6d25351b173bfb718702b6a46569e85d"
-  integrity sha512-aIbNaFLMU8PwLHFUsi1hc6RIRbbgoMUI+Xksu7901nRQ7KMx/S0lrdhi/wCP9i74iUMN3ExU7rhLcq1NqmDR1g==
+"@rootnative/seo@0.3.0":
+  version "0.3.0"
+  resolved "https://registry.yarnpkg.com/@rootnative/seo/-/seo-0.3.0.tgz#fc682b96826895494a4903b8d21f6400f2220071"
+  integrity sha512-FdcYqeX+5XHvsJYIjmCP18FCdeHr3GUQw0OKxw8bt0xcJMLmwc2Dted/RRhLL3GStUM0RJTj1c1ffzwOYemCqA==
 
-"@rootnative/web-expo@0.2.2":
-  version "0.2.2"
-  resolved "https://registry.yarnpkg.com/@rootnative/web-expo/-/web-expo-0.2.2.tgz#5c6fa63ae6df39ba121bb3a90373508d445a2b69"
-  integrity sha512-5EPViRy/TKo3ue19wwJKjjZcVVT4tp0vvq1kh5QNfZropwUPCM21MhvceO6xVelRXbmCNuAuITPjbirVteiQow==
+"@rootnative/web-expo@0.3.0":
+  version "0.3.0"
+  resolved "https://registry.yarnpkg.com/@rootnative/web-expo/-/web-expo-0.3.0.tgz#bd3bebe979530117a1ce1fff2e3e25edc0e49073"
+  integrity sha512-97uF+QjcopTymx4GIViM+FrBR+Jnvl/Cfz4sq4RBUcTO5mQAkzohpD0d/6b39wB+5sfUa8Fvk5UiN66m5u32mg==
   dependencies:
-    "@rootnative/web" "0.2.2"
+    "@rootnative/web" "0.3.0"
 
-"@rootnative/web@0.2.2":
-  version "0.2.2"
-  resolved "https://registry.yarnpkg.com/@rootnative/web/-/web-0.2.2.tgz#3fc1d9d9cb68837cc7a9f18151b276e6f4a08294"
-  integrity sha512-rLycxMYRIHVJPup5PAWeiyGwiAbF+3ZIK5gQkuSXlOukGHqoEWNmlHfwaIzF6/07Q4yL2mBsx7WbKRMJF76WmQ==
+"@rootnative/web@0.3.0":
+  version "0.3.0"
+  resolved "https://registry.yarnpkg.com/@rootnative/web/-/web-0.3.0.tgz#cb60748d1f6ad5bf81473ea7c35821074a19a0a4"
+  integrity sha512-0Yjjn3pmLXKryBli5GkFIyMoQsXeCxNLzWboPmmmkwbQXoKfroBGk0ivazwYyCVaRv9WAQZuCjZ7VlLr/kI+Cw==
   dependencies:
     "@react-native/normalize-colors" "0.88.1"
 
