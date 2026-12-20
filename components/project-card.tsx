@@ -17,10 +17,15 @@ const MARK_SIZE = 36
 const CARD_LIFT = 4
 
 /** A text link on the soil. A text `Button` takes the theme colours, which are for the page, not the soil. */
-function SoilLink({ href, children }: { href: string; children: string }) {
+function SoilLink({ href, label, children }: { href: string; label: string; children: string }) {
   const ground = useGround()
   return (
-    <Link href={href} {...NEW_TAB} style={[styles.link, { color: ground.link }]}>
+    <Link
+      href={href}
+      {...NEW_TAB}
+      accessibilityLabel={label}
+      style={[styles.link, { color: ground.link }]}
+    >
       {children}
     </Link>
   )
@@ -90,8 +95,14 @@ export function ProjectCard({
             {version ? `${status} · ${version}` : status}
           </Typography>
           <Row gap="md">
-            {docsUrl ? <SoilLink href={docsUrl}>Docs ↗</SoilLink> : null}
-            <SoilLink href={githubUrl}>GitHub ↗</SoilLink>
+            {docsUrl ? (
+              <SoilLink href={docsUrl} label={`Docs for ${name}`}>
+                Docs ↗
+              </SoilLink>
+            ) : null}
+            <SoilLink href={githubUrl} label={`GitHub repository for ${name}`}>
+              GitHub ↗
+            </SoilLink>
           </Row>
         </Row>
       </Column>
