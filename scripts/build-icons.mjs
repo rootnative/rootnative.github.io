@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Builds this app's icon slots from the rootnative GitHub org avatar.
+// Builds this app's icon slots from the org logo, `brand/logo.png`.
 //
 //   yarn build:icons
 //
@@ -11,10 +11,14 @@
 // static export's HTML and has to be a file on disk, so a view-time URL is not
 // an option here.
 //
-// So these four files are copies, and this script is what keeps them honest:
-// they are DERIVED, never authored. The org avatar remains the single source of
-// truth, and when it changes on GitHub the fix is to re-run this and commit the
-// output -- not to edit a PNG.
+// So these files are copies, and this script is what keeps them honest: they
+// are DERIVED, never authored. `brand/logo.png` is the source of truth, and
+// when the logo changes the fix is to replace that file, re-run this and commit
+// the output -- not to edit a PNG.
+//
+// The source was the GitHub org avatar until 2026-12-20. GitHub serves that at
+// 460 px at most, and the icons from it were soft. The logo file is 1254 px.
+// Upload `public/icon-512.png` as the org avatar, so the two stay one picture.
 //
 // Everything is done in this file rather than with a dependency, which is the
 // same call `ui`, `inertia`, `impulse`, and `game-engine` make in their
@@ -32,9 +36,9 @@
 //     `inset` below and that plugin's `imageWidth` are a PAIR: the plugin
 //     renders this 512 px square at 400 dp, so an inset of 0.4 puts the mark at
 //     about 160 dp. Change one and change the other.
-//   - The avatar is 460x460 and GitHub will not serve it larger -- `?size=1024`
-//     returns the same 460 px image. Nothing generated here can be sharper than
-//     that, which is what `SLOT_SIZE` is about.
+//   - The logo is a near-black tile with round corners, pure black outside
+//     them, and more room round the mark than an icon wants. `frameMark` cuts
+//     a square inside the round corners that gives the mark `MARK_WIDTH`.
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
@@ -45,32 +49,21 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const ASSET_DIR = path.join(ROOT, 'assets')
 const PUBLIC_DIR = path.join(ROOT, 'public')
 
-// The org avatar. The org has no repository, so this is the source of truth for
-// the mark -- it changes in GitHub's org settings, not by a commit anywhere.
-// Unsized on purpose: this is the one caller that wants every pixel GitHub has,
-// where `lib/brand-marks.ts` asks for `?size=144` to keep the request of the
-// site small.
-const AVATAR_URL = 'https://avatars.githubusercontent.com/rootnative'
+// The org logo: 1254 px, 8-bit RGB. The site still shows the GitHub org avatar
+// at view time (`MARK_ORG` in lib/brand-marks.ts, `ORG_LOGO` in lib/site.ts).
+const LOGO = path.join(ROOT, 'brand', 'logo.png')
 
 /**
  * Edge length of the three app-icon slots.
  *
- * 512, not the 1024 the placeholders were and not the 1024 Apple asks of a
- * store submission, because the source avatar is 460 px and GitHub will not
- * serve it larger. Every pixel past 460 is invented by the resampler, and at
- * 1024 those three slots cost 810 KB of committed binary against 318 KB at 512
- * -- two and a half times the weight, for detail that is not in the source and
- * cannot be.
+ * 512, not the 1024 Apple asks of a store submission. Only the web build is
+ * deployed (see CLAUDE.md), so no visitor sees these three: they exist so
+ * `app.json` does not point at blank placeholders. The logo carries noise that
+ * no PNG filter helps with, so at 1024 the three slots cost about two and a
+ * half times the committed binary of 512.
  *
- * That trade is only correct because of what this repo ships. Only the web
- * build is deployed (see CLAUDE.md), the top-level `splash` key is legacy on
- * SDK 57, and `favicon.png` -- the one slot a visitor actually sees -- is 64 px
- * and unaffected either way. These three exist so `app.json` does not point at
- * blank placeholders.
- *
- * If a real store build ever needs 1024, the fix is to upload a
- * higher-resolution avatar to the GitHub org and re-run this. Do NOT raise this
- * constant on its own: that only makes the resampler invent more.
+ * The logo has the detail for 1024 now. If a real store build needs it, raise
+ * this constant and re-run.
  */
 const SLOT_SIZE = 512
 
@@ -79,7 +72,7 @@ const SLOT_SIZE = 512
 /**
  * Decode a non-interlaced 8-bit RGB or RGBA PNG to a flat RGBA buffer.
  *
- * Deliberately narrow. GitHub serves the avatar as 8-bit RGB, and a decoder
+ * Deliberately narrow. The logo is 8-bit RGB, and a decoder
  * that quietly mishandled a palette or a 16-bit source would produce a wrong
  * icon rather than an error, so anything else throws by name.
  */
@@ -175,7 +168,7 @@ function decodePng(buf) {
  * Box-average when shrinking and bilinear when growing, because neither filter
  * is right in both directions: a box average degenerates to nearest-neighbour
  * once each destination pixel covers less than one source pixel, and bilinear
- * shrinking by 7x -- which is the favicon -- samples four of every fifty source
+ * shrinking by 18x -- which is the favicon -- samples four of every fifty source
  * pixels and aliases the monogram into noise.
  */
 function resample(src, size) {
@@ -269,7 +262,7 @@ function tile(size, ground, source, inset) {
     rgba[i * 4 + 3] = 255
   }
 
-  // The avatar is fully opaque, so this is a copy rather than a blend.
+  // The logo is fully opaque, so this is a copy rather than a blend.
   for (let y = 0; y < artSize; y++) {
     for (let x = 0; x < artSize; x++) {
       const from = (y * artSize + x) * 4
@@ -318,13 +311,13 @@ function pngChunk(type, data) {
  * The sibling `build-brand.mjs` scripts get away with filter 0 for every row,
  * because they draw flat-toned geometry where a whole row is one repeated
  * colour and deflate already reduces it to nothing. This one resamples a
- * photographic avatar, so its rows are ramps and noise.
+ * raster logo, so its rows are ramps and noise.
  *
- * Measured, not assumed: across these four slots adaptive filtering is worth
- * about 9% (918 KB to 836 KB at 1024 px). Real but modest -- the avatar carries
- * sensor-style noise that no predictor helps with, and that noise, not the
- * filter choice, is what sets the file size. The `SLOT_SIZE` note below is
- * where the actual weight was dealt with.
+ * Measured on the old source, the org avatar: across these four slots adaptive
+ * filtering is worth about 9% (918 KB to 836 KB at 1024 px). Real but modest --
+ * the logo carries noise that no predictor helps with, and that noise, not the
+ * filter choice, is what sets the file size. The `SLOT_SIZE` note above is
+ * where the actual weight is dealt with.
  */
 function filterScanline(line, previous, bpp) {
   const stride = line.length
@@ -395,18 +388,95 @@ function encodePng({ width, height, rgba }) {
 
 const hex = ([r, g, b]) => '#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('')
 
-async function main() {
-  const response = await fetch(AVATAR_URL)
-  if (!response.ok) {
-    throw new Error(`${AVATAR_URL} answered ${response.status}`)
+/** The mean colour of a `size` x `size` patch with its top-left pixel at `x`, `y`. */
+function meanColour(src, x, y, size) {
+  const sum = [0, 0, 0]
+  for (let dy = 0; dy < size; dy++) {
+    for (let dx = 0; dx < size; dx++) {
+      const o = ((y + dy) * src.width + (x + dx)) * 4
+      sum[0] += src.rgba[o]
+      sum[1] += src.rgba[o + 1]
+      sum[2] += src.rgba[o + 2]
+    }
   }
-  const source = decodePng(Buffer.from(await response.arrayBuffer()))
+  return sum.map((v) => Math.round(v / (size * size)))
+}
 
-  // The avatar's ground, read from a corner. Its lighter area is a radial glow
-  // behind the monogram, so the corners are the flat part -- which is what a
-  // slot has to extend when the art is inset.
-  const corner = source.rgba.subarray((2 * source.width + 2) * 4, (2 * source.width + 2) * 4 + 3)
-  const ground = [corner[0], corner[1], corner[2]]
+/**
+ * The width of the mark (the R, the N and the leaf) as a share of the icon
+ * width: 0.62, as on the old org avatar. The logo leaves more room round the
+ * mark (0.48), and at that size the favicon is hard to read.
+ */
+const MARK_WIDTH = 0.62
+
+/**
+ * The square of the logo that gives the mark its `MARK_WIDTH`, centred on the
+ * logo. The logo is a near-black tile with round corners, pure black outside
+ * them, and the square must stay inside those corners: a platform rounds the
+ * corners of an icon itself.
+ */
+function frameMark(src) {
+  if (src.width !== src.height) {
+    throw new Error(`the logo is ${src.width}x${src.height}, need a square`)
+  }
+  const n = src.width
+  // The tile colour, left of the mark, half way down.
+  const tileColour = meanColour(src, Math.round(n * 0.06), Math.round(n / 2), 8)
+  const at = (x, y) => (y * n + x) * 4
+  const near = (x, y) => {
+    const o = at(x, y)
+    return (
+      Math.abs(src.rgba[o] - tileColour[0]) +
+        Math.abs(src.rgba[o + 1] - tileColour[1]) +
+        Math.abs(src.rgba[o + 2] - tileColour[2]) <=
+      9
+    )
+  }
+  // The first pixel of the diagonal with the tile colour is on the arc of the
+  // corner: a square inset by that much has its corners on the arc. 10 px more
+  // clears the soft edge of the arc.
+  let edge = 0
+  while (edge < n / 4 && !(near(edge, edge) && near(edge + 2, edge + 2))) edge++
+  if (edge >= n / 4) {
+    throw new Error('found no tile colour on the diagonal of the logo')
+  }
+  const inset = edge === 0 ? 0 : edge + 10
+
+  // The mark is each pixel inside the tile with a channel above 60.
+  let left = n
+  let right = 0
+  for (let y = inset; y < n - inset; y++) {
+    for (let x = inset; x < n - inset; x++) {
+      const o = at(x, y)
+      if (Math.max(src.rgba[o], src.rgba[o + 1], src.rgba[o + 2]) > 60) {
+        left = Math.min(left, x)
+        right = Math.max(right, x)
+      }
+    }
+  }
+  const size = Math.round((right - left + 1) / MARK_WIDTH)
+  const offset = Math.round((n - size) / 2)
+  if (offset < inset) {
+    throw new Error(
+      `a mark width of ${MARK_WIDTH} needs a ${size} px square, which leaves the round corners of the logo`,
+    )
+  }
+
+  const rgba = Buffer.alloc(size * size * 4)
+  for (let y = 0; y < size; y++) {
+    const from = at(offset, y + offset)
+    src.rgba.copy(rgba, y * size * 4, from, from + size * 4)
+  }
+  return { square: { width: size, height: size, rgba }, offset }
+}
+
+function main() {
+  const logo = decodePng(readFileSync(LOGO))
+  const { square: source, offset } = frameMark(logo)
+
+  // The ground of the tile, which a slot has to extend when the art is inset:
+  // the mean of a patch in a corner, because the logo carries noise.
+  const ground = meanColour(source, 2, 2, 16)
 
   // `inset` is per slot. Full bleed for the favicon and the store icon, 0.66
   // for the Android foreground because anything outside the safe circle is
@@ -430,7 +500,9 @@ async function main() {
 
   mkdirSync(ASSET_DIR, { recursive: true })
   mkdirSync(PUBLIC_DIR, { recursive: true })
-  console.log(`Source: ${AVATAR_URL} at ${source.width}x${source.height}`)
+  console.log(
+    `Source: ${path.relative(ROOT, LOGO)} at ${logo.width}x${logo.height}, cut ${offset} px from each side to ${source.width}x${source.height}`,
+  )
   console.log(`Ground: ${hex(ground)}`)
   for (const [file, size] of siteIcons) {
     const png = encodePng(tile(size, ground, source, 1))
@@ -446,7 +518,7 @@ async function main() {
   }
 
   // The two background colours in app.json sit behind these icons, and nothing
-  // else keeps them in step with the avatar. Flag a mismatch rather than
+  // else keeps them in step with the logo. Flag a mismatch rather than
   // silently framing a near-black icon in a halo of the wrong colour.
   //
   // The splash colour is read out of the `expo-splash-screen` PLUGIN entry, not
@@ -473,14 +545,14 @@ async function main() {
     if (value?.toLowerCase() !== hex(ground)) {
       drifted = true
       console.warn(
-        `\n  app.json ${key} is ${value ?? 'unset'}, but the avatar's ground is ${hex(ground)}.` +
+        `\n  app.json ${key} is ${value ?? 'unset'}, but the logo's ground is ${hex(ground)}.` +
           `\n  Set it to ${hex(ground)} or the icon sits in a halo of the wrong colour.`,
       )
     }
   }
   if (!drifted) {
-    console.log(`\n  app.json agrees with the avatar's ground on both keys.`)
+    console.log(`\n  app.json agrees with the logo's ground on both keys.`)
   }
 }
 
-await main()
+main()
