@@ -164,22 +164,42 @@ export function ShowcaseCard({
 
           <Row align="center" gap="md" wrap style={styles.footer}>
             {links.web ? (
-              <LinkButton href={links.web} variant="tonal" trailingIcon="open-in-new">
+              <LinkButton
+                href={links.web}
+                variant="tonal"
+                trailingIcon="open-in-new"
+                accessibilityLabel={`Open the web app of ${name}`}
+              >
                 Open the web app
               </LinkButton>
             ) : null}
             {links.appStore ? (
-              <LinkButton href={links.appStore} variant="outlined" leadingIcon="apple">
+              <LinkButton
+                href={links.appStore}
+                variant="outlined"
+                leadingIcon="apple"
+                accessibilityLabel={`App Store page of ${name}`}
+              >
                 App Store
               </LinkButton>
             ) : null}
             {links.playStore ? (
-              <LinkButton href={links.playStore} variant="outlined" leadingIcon="google-play">
+              <LinkButton
+                href={links.playStore}
+                variant="outlined"
+                leadingIcon="google-play"
+                accessibilityLabel={`Google Play page of ${name}`}
+              >
                 Google Play
               </LinkButton>
             ) : null}
             {links.expoGo ? (
-              <LinkButton href={links.expoGo} variant="outlined" leadingIcon="cellphone">
+              <LinkButton
+                href={links.expoGo}
+                variant="outlined"
+                leadingIcon="cellphone"
+                accessibilityLabel={`Open in Expo Go: ${name}`}
+              >
                 Open in Expo Go
               </LinkButton>
             ) : null}
@@ -188,6 +208,7 @@ export function ShowcaseCard({
                 href={links.source}
                 variant="outlined"
                 leadingIcon={isGitHub(links.source) ? 'github' : 'source-branch'}
+                accessibilityLabel={`Source code of ${name}`}
               >
                 Source
               </LinkButton>
