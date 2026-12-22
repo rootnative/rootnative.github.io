@@ -80,12 +80,12 @@ export const LIBRARIES: Library[] = [
   {
     name: 'ui',
     kind: 'Interface',
-    tagline: 'Material Design 3 components that take any design system.',
+    tagline: 'Components in your design, Material Design 3 by default.',
     group: 'core',
     icon: 'checkbox-multiple-blank-outline',
     mark: MARK_UI,
     description:
-      'Material Design 3 components that take any design system. Swap the theme, keep the API.',
+      'Material Design 3 is the default look, not the only one. Change the theme, one component, or its source code.',
     status: 'stable',
     npmPackage: '@rootnative/components',
     install: 'npx rootnative create my-app',

@@ -23,7 +23,7 @@ A web runtime, components, animation and gestures: the interface and how it beha
 | Project | What it does | Install |
 | :-- | :-- | :-- |
 | [**web**](https://rootnative.org/web/)<br><img src="https://img.shields.io/npm/v/@rootnative/web?style=flat-square&label=&color=555" alt="npm version of @rootnative/web"> | A standalone web runtime for React Native. You write react-native, and it runs in the browser as a real web app. | `npm install @rootnative/web-expo` |
-| [**ui**](https://rootnative.org/ui/)<br><img src="https://img.shields.io/npm/v/@rootnative/components?style=flat-square&label=&color=555" alt="npm version of @rootnative/components"> | Material Design 3 components that take any design system. Swap the theme, keep the API. | `npx rootnative create my-app` |
+| [**ui**](https://rootnative.org/ui/)<br><img src="https://img.shields.io/npm/v/@rootnative/components?style=flat-square&label=&color=555" alt="npm version of @rootnative/components"> | Material Design 3 is the default look, not the only one. Change the theme, one component, or its source code. | `npx rootnative create my-app` |
 | [**inertia**](https://rootnative.org/inertia/)<br><img src="https://img.shields.io/npm/v/@rootnative/inertia?style=flat-square&label=&color=555" alt="npm version of @rootnative/inertia"> | Animations as props. No shared values, no worklets, no useAnimatedStyle to write. | `npx expo install @rootnative/inertia` |
 | [**impulse**](https://rootnative.org/impulse/)<br><img src="https://img.shields.io/npm/v/@rootnative/impulse?style=flat-square&label=&color=555" alt="npm version of @rootnative/impulse"> | Gestures as intents. You write a tap, a drag or a long press, not a builder chain. | `npx expo install @rootnative/impulse` |
 
