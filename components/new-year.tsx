@@ -26,17 +26,25 @@ import { wordmarkGeometry, type WordmarkSize } from './wordmark'
  * The bursts: the middle of each one in percent of the sky, its width in
  * points, its start on the clock, and its colours by index. They start one
  * after the other, so the sky never flashes. The spots are in the empty parts
- * of the sky, beside the text: below `expanded` the text is one column.
+ * of the sky, beside the text. The title of a tablet is wide and wraps in a
+ * different place at each width, so the bursts there stay below it.
  */
 const BURSTS = {
-  narrow: [
+  compact: [
     { x: 86, y: 25, size: 100, start: 0, colours: [1, 0] },
     { x: 14, y: 86, size: 64, start: 0.2, colours: [0, 1] },
     { x: 87, y: 50, size: 84, start: 0.4, colours: [2, 1] },
     { x: 66, y: 41, size: 70, start: 0.6, colours: [0, 2] },
     { x: 86, y: 76, size: 100, start: 0.8, colours: [1, 2] },
   ],
-  wide: [
+  medium: [
+    { x: 88, y: 45, size: 130, start: 0, colours: [1, 0] },
+    { x: 14, y: 85.5, size: 64, start: 0.2, colours: [0, 1] },
+    { x: 60, y: 74, size: 88, start: 0.4, colours: [2, 1] },
+    { x: 62, y: 47.4, size: 100, start: 0.6, colours: [0, 2] },
+    { x: 86, y: 75, size: 130, start: 0.8, colours: [1, 2] },
+  ],
+  expanded: [
     { x: 33, y: 73, size: 200, start: 0, colours: [1, 0] },
     { x: 89, y: 23, size: 150, start: 0.2, colours: [0, 1] },
     { x: 10, y: 63, size: 150, start: 0.4, colours: [2, 1] },
@@ -44,7 +52,12 @@ const BURSTS = {
     { x: 90, y: 66, size: 190, start: 0.8, colours: [1, 2] },
   ],
 } as const
-type BurstSpot = (typeof BURSTS)['narrow' | 'wide'][number]
+type BurstSpot = (typeof BURSTS)[keyof typeof BURSTS][number]
+
+function burstSpots(width: number): readonly BurstSpot[] {
+  if (width >= breakpoints.expanded) return BURSTS.expanded
+  return width >= breakpoints.medium ? BURSTS.medium : BURSTS.compact
+}
 
 /** The life of a burst, as shares of the clock: the rocket climbs, the burst opens fast, then it sinks and fades. */
 const LIFE = {
@@ -155,7 +168,7 @@ function FireworksShow() {
   const onScreen = useOnScreen(ref)
   const clock = useAnimation(onScreen ? 1 : 0, onScreen ? 'fireworks' : 'hover', { from: 0 })
   const [width, setWidth] = useState(0)
-  const spots = BURSTS[width < breakpoints.expanded ? 'narrow' : 'wide']
+  const spots = burstSpots(width)
 
   return (
     <View
