@@ -13,6 +13,12 @@ import { ThemeToggle } from './theme-toggle'
 
 const MARK_SIZE = 32
 
+/**
+ * The narrowest screen with room for the GitHub button. A narrower one has the
+ * same link in the hero of the home page and in the footer.
+ */
+const GITHUB_MIN_WIDTH = 360
+
 /** The bar at the top of each page: the way home, the showcase, GitHub, what the site is built with, and the theme. */
 export function SiteHeader() {
   const theme = useTheme()
@@ -29,14 +35,14 @@ export function SiteHeader() {
       role="banner"
       align="center"
       justify="space-between"
-      gap="md"
+      gap="sm"
       py="md"
       style={[styles.bar, { borderBottomColor: theme.colors.outlineVariant }]}
     >
       <Link href="/" asChild>
         <Pressable accessibilityLabel="Root Native home" style={styles.home}>
           <BrandMark uri={MARK_ORG} size={MARK_SIZE} radius={8} label="" />
-          <Typography variant="titleMedium" style={styles.name}>
+          <Typography variant="titleMedium" numberOfLines={1} style={styles.name}>
             Root Native
           </Typography>
         </Pressable>
@@ -48,9 +54,11 @@ export function SiteHeader() {
             <Button variant="text">Showcase</Button>
           </Link>
         </Box>
-        <LinkButton href={LINKS.org} variant="tonal" leadingIcon="github">
-          GitHub
-        </LinkButton>
+        <Box style={styles.github}>
+          <LinkButton href={LINKS.org} variant="tonal" leadingIcon="github">
+            GitHub
+          </LinkButton>
+        </Box>
         <Box style={roomy}>
           <BuiltWith variant="icon" />
         </Box>
@@ -68,12 +76,19 @@ const styles = StyleSheet.create({
     display: 'none',
     unstable_minWidth: { [breakpoints.medium]: { display: 'flex' } },
   },
+  github: {
+    display: 'none',
+    unstable_minWidth: { [GITHUB_MIN_WIDTH]: { display: 'flex' } },
+  },
+  // The name gets shorter before a button goes past the edge.
   home: {
+    flexShrink: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
   },
   name: {
+    flexShrink: 1,
     fontWeight: '800',
   },
 })
