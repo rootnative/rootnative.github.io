@@ -74,12 +74,22 @@ const clientChristmas = (): boolean => {
   return now.getMonth() === 11 && now.getDate() <= 25
 }
 
+/** The year that starts, from December 31 to the end of January 2, on the clock of the visitor. */
+const clientNewYear = (): number | null => {
+  const now = new Date()
+  if (now.getMonth() === 11 && now.getDate() === 31) {
+    return now.getFullYear() + 1
+  }
+  return now.getMonth() === 0 && now.getDate() <= 2 ? now.getFullYear() : null
+}
+
 // The export server has no clock of the visitor. It renders the light theme
 // and the summer, which has no art of its own, and the client hydrates on the
 // same two. React then renders again with the values of the client.
 const serverMode = (): Scheme => 'light'
 const serverSeason = (): Season => 'summer'
 const serverChristmas = () => false
+const serverNewYear = () => null
 
 /**
  * The theme of the page: the choice of the visitor, or else light by day and
@@ -98,6 +108,11 @@ export function useSeason(): Season {
 /** True while the wordmark wears its Christmas cap. The export has no cap. */
 export function useChristmas(): boolean {
   return useSyncExternalStore(subscribe, clientChristmas, serverChristmas)
+}
+
+/** The year that the page celebrates, or `null` on the other days. The export has none. */
+export function useNewYear(): number | null {
+  return useSyncExternalStore(subscribe, clientNewYear, serverNewYear)
 }
 
 /**

@@ -84,6 +84,9 @@ export type Ground = {
   /** What falls from the sky in a season. Each scheme has its own value, because each page has its own colour. */
   snow: string
   petal: string
+  /** The fireworks and the digits of the new year, in front of the page. */
+  fireworks: readonly [string, string, string]
+  year: string
   /** The art of the seasons on the ground: the snow, the leaves of autumn, the two ends of the sapling in autumn, and a flower with its middle. */
   season: {
     snowCover: string
@@ -188,6 +191,8 @@ export const GROUND: { light: Ground; dark: Ground } = {
     dust: SOIL.pebbles[2],
     snow: '#f7f9fa',
     petal: '#e58aa8',
+    fireworks: ['#c8312b', '#b87a12', '#507830'],
+    year: '#b3261e',
   },
   dark: {
     ...SOIL,
@@ -196,6 +201,8 @@ export const GROUND: { light: Ground; dark: Ground } = {
     dust: SOIL.onSoilMuted,
     snow: '#f7f9fa',
     petal: '#f2a7c0',
+    fireworks: ['#ff7a6b', '#ffd166', '#b0d058'],
+    year: '#ffd166',
   },
 }
 

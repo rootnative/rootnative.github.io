@@ -64,6 +64,13 @@ export const TRANSITIONS = {
     easing: cubicBezier('linear'),
     repeat: { count: 'infinite', alternate: false },
   },
+  /** The clock of the new year fireworks: one show of all the bursts, at one speed, with no end. */
+  fireworks: {
+    type: 'timing',
+    duration: 8000,
+    easing: cubicBezier('linear'),
+    repeat: { count: 'infinite', alternate: false },
+  },
   /** The clock of an animal in the soil: one run along its burrow, at one speed, with no end. Each animal sets the time of its own run. */
   crawl: {
     type: 'timing',
@@ -159,6 +166,7 @@ declare module '@rootnative/inertia' {
     hover: TransitionConfig
     orbit: TransitionConfig
     fall: TransitionConfig
+    fireworks: TransitionConfig
     crawl: TransitionConfig
     sway: TransitionConfig
     flow: TransitionConfig

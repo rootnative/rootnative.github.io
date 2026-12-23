@@ -25,6 +25,8 @@ const FONT_URL = 'https://unpkg.com/@fontsource/inter@5.1.0/files/inter-latin-90
 
 // The dotless i (U+0131) is on purpose: the leaf is its dot.
 const TEXT = 'Root Natıve'
+// The year beside the wordmark at the new year.
+const DIGITS = '0123456789'
 const SIZE = 100
 const TRACKING = -0.045
 
@@ -208,7 +210,7 @@ async function main() {
   const os2 = tables['OS/2']
 
   const glyphs = {}
-  for (const char of new Set(TEXT)) {
+  for (const char of new Set(TEXT + DIGITS)) {
     const index = glyphIndex(tables.cmap, char.codePointAt(0))
     const shape = contours(tables, index)
     const all = shape.flat()

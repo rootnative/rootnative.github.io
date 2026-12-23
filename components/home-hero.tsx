@@ -9,6 +9,7 @@ import { lightTheme } from '../lib/theme'
 import { BuiltWith } from './built-with'
 import { Button } from './button'
 import { LinkButton } from './link-button'
+import { Fireworks, NewYear } from './new-year'
 import { RootNetwork, type NetworkLayout } from './root-network'
 import { SeasonGround, SeasonSky } from './season'
 import { SiteHeader } from './site-header'
@@ -94,6 +95,7 @@ export function HomeHero({ onDigIn, onGroundLayout }: HomeHeroProps) {
     <>
       <Box>
         <SeasonSky />
+        <Fireworks />
         <PageWidth gap={space.page} style={phone && styles.widePage}>
           <SiteHeader />
           <Column gap={space.stack} style={phone ? styles.wideIntro : styles.top}>
@@ -184,6 +186,7 @@ export function HomeHero({ onDigIn, onGroundLayout }: HomeHeroProps) {
           <Box>
             <Sky size={wordmark} />
             <Wordmark size={wordmark} />
+            <NewYear size={wordmark} />
           </Box>
         </PageWidth>
       </Box>
