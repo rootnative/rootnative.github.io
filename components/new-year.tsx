@@ -22,41 +22,93 @@ import {
 } from '../lib/wordmark'
 import { wordmarkGeometry, type WordmarkSize } from './wordmark'
 
-/**
- * The bursts: the middle of each one in percent of the sky, its width in
- * points, its start on the clock, and its colours by index. They start one
- * after the other, so the sky never flashes. The spots are in the empty parts
- * of the sky, beside the text. The title of a tablet is wide and wraps in a
- * different place at each width, so the bursts there stay below it.
- */
-const BURSTS = {
-  compact: [
-    { x: 86, y: 25, size: 100, start: 0, colours: [1, 0] },
-    { x: 14, y: 86, size: 64, start: 0.2, colours: [0, 1] },
-    { x: 87, y: 50, size: 84, start: 0.4, colours: [2, 1] },
-    { x: 66, y: 41, size: 70, start: 0.6, colours: [0, 2] },
-    { x: 86, y: 76, size: 100, start: 0.8, colours: [1, 2] },
-  ],
-  medium: [
-    { x: 88, y: 45, size: 130, start: 0, colours: [1, 0] },
-    { x: 14, y: 85.5, size: 64, start: 0.2, colours: [0, 1] },
-    { x: 60, y: 74, size: 88, start: 0.4, colours: [2, 1] },
-    { x: 62, y: 47.4, size: 100, start: 0.6, colours: [0, 2] },
-    { x: 86, y: 75, size: 130, start: 0.8, colours: [1, 2] },
-  ],
-  expanded: [
-    { x: 33, y: 73, size: 200, start: 0, colours: [1, 0] },
-    { x: 89, y: 23, size: 150, start: 0.2, colours: [0, 1] },
-    { x: 10, y: 63, size: 150, start: 0.4, colours: [2, 1] },
-    { x: 46, y: 52, size: 160, start: 0.6, colours: [0, 2] },
-    { x: 90, y: 66, size: 190, start: 0.8, colours: [1, 2] },
-  ],
-} as const
-type BurstSpot = (typeof BURSTS)[keyof typeof BURSTS][number]
+interface BurstSpot {
+  /** The middle of the burst, in percent of the sky. */
+  x: number
+  y: number
+  /** The width, in points. */
+  size: number
+}
 
-function burstSpots(width: number): readonly BurstSpot[] {
-  if (width >= breakpoints.expanded) return BURSTS.expanded
-  return width >= breakpoints.medium ? BURSTS.medium : BURSTS.compact
+/**
+ * Where the bursts are, from each width of the sky up. The text wraps in a
+ * different place at each width, so each range has its own spots in the empty
+ * parts of the sky, and a size that stays clear of the text and the buttons.
+ */
+const SPOTS: { from: number; bursts: BurstSpot[] }[] = [
+  {
+    from: 0,
+    bursts: [
+      { x: 92, y: 43, size: 58 },
+      { x: 8, y: 88, size: 48 },
+      { x: 93, y: 76, size: 52 },
+      { x: 9, y: 15, size: 60 },
+      { x: 90, y: 86, size: 48 },
+    ],
+  },
+  {
+    from: 360,
+    bursts: [
+      { x: 90, y: 26, size: 80 },
+      { x: 8, y: 87, size: 56 },
+      { x: 89, y: 43, size: 84 },
+      { x: 94, y: 75, size: 42 },
+      { x: 86, y: 85, size: 84 },
+    ],
+  },
+  {
+    from: 392,
+    bursts: [
+      { x: 77, y: 83.5, size: 84 },
+      { x: 9, y: 86, size: 68 },
+      { x: 92, y: 45, size: 48 },
+      { x: 7, y: 16, size: 52 },
+      { x: 92, y: 72, size: 62 },
+    ],
+  },
+  {
+    from: breakpoints.medium,
+    bursts: [
+      { x: 88, y: 45, size: 130 },
+      { x: 14, y: 85.5, size: 64 },
+      { x: 60, y: 74, size: 88 },
+      { x: 62, y: 47.4, size: 100 },
+      { x: 86, y: 75, size: 130 },
+    ],
+  },
+  {
+    from: breakpoints.expanded,
+    bursts: [
+      { x: 31, y: 57, size: 170 },
+      { x: 86, y: 81, size: 110 },
+      { x: 10, y: 65, size: 150 },
+      { x: 51, y: 61, size: 145 },
+      { x: 25, y: 77, size: 150 },
+    ],
+  },
+  {
+    from: 1280,
+    bursts: [
+      { x: 33, y: 73, size: 200 },
+      { x: 89, y: 23, size: 150 },
+      { x: 10, y: 63, size: 150 },
+      { x: 46, y: 52, size: 160 },
+      { x: 90, y: 66, size: 190 },
+    ],
+  },
+]
+
+/** The start of each burst on the clock, and its colours by index. They start one after the other, so the sky never flashes. */
+const BURSTS = [
+  { start: 0, colours: [1, 0] },
+  { start: 0.2, colours: [0, 1] },
+  { start: 0.4, colours: [2, 1] },
+  { start: 0.6, colours: [0, 2] },
+  { start: 0.8, colours: [1, 2] },
+] as const
+
+function burstSpots(width: number): BurstSpot[] {
+  return SPOTS.filter(({ from }) => width >= from).pop()?.bursts ?? []
 }
 
 /** The life of a burst, as shares of the clock: the rocket climbs, the burst opens fast, then it sinks and fades. */
@@ -91,15 +143,17 @@ const TIPS = Array.from({ length: SPARKS }, (_, index) => {
 })
 
 interface BurstProps {
-  burst: BurstSpot
+  burst: (typeof BURSTS)[number]
+  spot: BurstSpot
   clock: SharedValue<number>
 }
 
 /** One rocket and its burst. */
-function Burst({ burst, clock }: BurstProps) {
+function Burst({ burst, spot, clock }: BurstProps) {
   const { fireworks } = useGround()
   const [outer, inner] = burst.colours
-  const { start, size } = burst
+  const { start } = burst
+  const { size } = spot
   const burstStyle = useAnimatedStyle(() => {
     const t = (clock.value + 1 - start) % 1
     return {
@@ -127,8 +181,8 @@ function Burst({ burst, clock }: BurstProps) {
       style={[
         styles.burst,
         {
-          left: `${burst.x}%`,
-          top: `${burst.y}%`,
+          left: `${spot.x}%`,
+          top: `${spot.y}%`,
           width: size,
           height: size,
           marginLeft: -size / 2,
@@ -178,7 +232,10 @@ function FireworksShow() {
       onLayout={({ nativeEvent }) => setWidth(nativeEvent.layout.width)}
     >
       {onScreen && width > 0
-        ? spots.map((burst) => <Burst key={burst.start} burst={burst} clock={clock} />)
+        ? BURSTS.map((burst, index) => {
+            const spot = spots[index]
+            return spot ? <Burst key={burst.start} burst={burst} spot={spot} clock={clock} /> : null
+          })
         : null}
     </View>
   )
