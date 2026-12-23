@@ -24,6 +24,23 @@ let lastMode: Scheme | undefined
 let midnightTimer: ReturnType<typeof setTimeout> | undefined
 /** This tab was open when the new year started. */
 let sawMidnight = false
+/** The time of the last look at the clock. */
+let lastLook: number | undefined
+
+/**
+ * Sees the start of the new year between two looks at the clock. A computer
+ * that sleeps near midnight can run the timer late, so a look up to a minute
+ * after midnight counts too, and a later one doesn't.
+ */
+function lookForMidnight() {
+  const now = new Date()
+  const newYear = new Date(now.getFullYear(), 0, 1).getTime()
+  const late = now.getTime() - newYear
+  if (lastLook !== undefined && lastLook < newYear && late < CLOCK_INTERVAL) {
+    sawMidnight = true
+  }
+  lastLook = now.getTime()
+}
 
 /** Sets a timer for the start of the new year when it is less than two looks at the clock away: the look itself can be a minute late. */
 function waitForMidnight() {
@@ -35,14 +52,12 @@ function waitForMidnight() {
   }
   midnightTimer = setTimeout(() => {
     midnightTimer = undefined
-    // A computer that slept through midnight runs the timer when it wakes.
-    const late = Date.now() - newYear
-    sawMidnight = late >= 0 && late < CLOCK_INTERVAL
     lookAtClock()
   }, wait + 20)
 }
 
 function lookAtClock() {
+  lookForMidnight()
   waitForMidnight()
   const mode = clientMode()
   if (lastMode !== undefined && mode !== lastMode) {
@@ -56,6 +71,7 @@ function subscribe(listener: () => void) {
   listeners.add(listener)
   lastMode ??= clientMode()
   timer ??= setInterval(lookAtClock, CLOCK_INTERVAL)
+  lastLook ??= Date.now()
   waitForMidnight()
   return () => {
     listeners.delete(listener)
