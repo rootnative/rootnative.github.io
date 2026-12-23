@@ -7,7 +7,7 @@ import {
   useAnimatedStyle,
   type SharedValue,
 } from '@rootnative/inertia/reanimated'
-import { useMemo, useRef } from 'react'
+import { useEffect, useEffectEvent, useMemo, useRef } from 'react'
 import { Pressable, StyleSheet, View, type ViewInstance, type ViewStyle } from 'react-native'
 import Svg, {
   Circle,
@@ -21,7 +21,7 @@ import Svg, {
 } from 'react-native-svg'
 
 import { useAccent, useGround } from '../lib/accent'
-import { useChristmas, useSeason } from '../lib/day-mode'
+import { useChristmas, useNewYearMidnight, useSeason } from '../lib/day-mode'
 import { LOG_DROP, type Impact, type LogTrack } from '../lib/log-drop'
 import { ENTRANCE, ENTRANCE_MARKER, GROW, GROWTH_START, POP } from '../lib/motion'
 import { useOnScreen } from '../lib/use-on-screen'
@@ -732,6 +732,17 @@ export function Wordmark({ size }: WordmarkProps) {
   const onScreen = useOnScreen(boxRef)
   const reduceMotion = useShouldReduceMotion()
   const swaying = onScreen && !reduceMotion
+  const midnight = useNewYearMidnight()
+  const celebrate = useEffectEvent(() => {
+    if (!reduceMotion) {
+      replay()
+    }
+  })
+  useEffect(() => {
+    if (midnight) {
+      celebrate()
+    }
+  }, [midnight])
   const saplingOrigin = `${(SAPLING_BOX.left / (SAPLING_BOX.left + SAPLING_BOX.right)) * 100}% 100%`
   const sapling = {
     x: leaf.x - SAPLING_BOX.left * u,

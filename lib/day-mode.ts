@@ -21,7 +21,29 @@ function emit() {
 /** The theme at the last look at the clock, to see a sunrise or a sunset in a tab that stays open. */
 let lastMode: Scheme | undefined
 
+let midnightTimer: ReturnType<typeof setTimeout> | undefined
+/** This tab was open when the new year started. */
+let sawMidnight = false
+
+/** Sets a timer for the start of the new year when it is less than two looks at the clock away: the look itself can be a minute late. */
+function waitForMidnight() {
+  const now = new Date()
+  const newYear = new Date(now.getFullYear() + 1, 0, 1).getTime()
+  const wait = newYear - now.getTime()
+  if (midnightTimer !== undefined || wait > CLOCK_INTERVAL * 2) {
+    return
+  }
+  midnightTimer = setTimeout(() => {
+    midnightTimer = undefined
+    // A computer that slept through midnight runs the timer when it wakes.
+    const late = Date.now() - newYear
+    sawMidnight = late >= 0 && late < CLOCK_INTERVAL
+    lookAtClock()
+  }, wait + 20)
+}
+
 function lookAtClock() {
+  waitForMidnight()
   const mode = clientMode()
   if (lastMode !== undefined && mode !== lastMode) {
     startThemeFade()
@@ -34,11 +56,14 @@ function subscribe(listener: () => void) {
   listeners.add(listener)
   lastMode ??= clientMode()
   timer ??= setInterval(lookAtClock, CLOCK_INTERVAL)
+  waitForMidnight()
   return () => {
     listeners.delete(listener)
     if (listeners.size === 0) {
       clearInterval(timer)
       timer = undefined
+      clearTimeout(midnightTimer)
+      midnightTimer = undefined
     }
   }
 }
@@ -90,6 +115,8 @@ const serverMode = (): Scheme => 'light'
 const serverSeason = (): Season => 'summer'
 const serverChristmas = () => false
 const serverNewYear = () => null
+const clientMidnight = () => sawMidnight
+const serverMidnight = () => false
 
 /**
  * The theme of the page: the choice of the visitor, or else light by day and
@@ -113,6 +140,11 @@ export function useChristmas(): boolean {
 /** The year that the page celebrates, or `null` on the other days. The export has none. */
 export function useNewYear(): number | null {
   return useSyncExternalStore(subscribe, clientNewYear, serverNewYear)
+}
+
+/** Turns true at the moment the new year starts, and stays true until the page closes. A page that opens later has false. */
+export function useNewYearMidnight(): boolean {
+  return useSyncExternalStore(subscribe, clientMidnight, serverMidnight)
 }
 
 /**

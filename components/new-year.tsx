@@ -11,7 +11,7 @@ import { StyleSheet, View, type ViewInstance } from 'react-native'
 import Svg, { Circle, G, Path } from 'react-native-svg'
 
 import { useGround } from '../lib/accent'
-import { useNewYear, useSeason } from '../lib/day-mode'
+import { useNewYear, useNewYearMidnight, useSeason } from '../lib/day-mode'
 import { GROWTH_START, POP, STAGGER_INTERVAL } from '../lib/motion'
 import { useOnScreen } from '../lib/use-on-screen'
 import {
@@ -98,14 +98,33 @@ const SPOTS: { from: number; bursts: BurstSpot[] }[] = [
   },
 ]
 
-/** The start of each burst on the clock, and its colours by index. They start one after the other, so the sky never flashes. */
-const BURSTS = [
-  { start: 0, colours: [1, 0] },
-  { start: 0.2, colours: [0, 1] },
-  { start: 0.4, colours: [2, 1] },
-  { start: 0.6, colours: [0, 2] },
-  { start: 0.8, colours: [1, 2] },
-] as const
+type Colour = 0 | 1 | 2
+
+interface BurstTime {
+  /** The index of its place in `bursts`. */
+  spot: number
+  start: number
+  /** The outer and the inner colour, by index. */
+  colours: readonly [Colour, Colour]
+}
+
+/** The show: the bursts start one after the other, so the sky never flashes. */
+const SHOW: BurstTime[] = [
+  { spot: 0, start: 0, colours: [1, 0] },
+  { spot: 1, start: 0.2, colours: [0, 1] },
+  { spot: 2, start: 0.4, colours: [2, 1] },
+  { spot: 3, start: 0.6, colours: [0, 2] },
+  { spot: 4, start: 0.8, colours: [1, 2] },
+]
+/** From midnight a second burst starts between each two, half a clock away from the first one in its place. */
+const MIDNIGHT_SHOW: BurstTime[] = [
+  ...SHOW,
+  ...SHOW.map(({ spot, start, colours: [outer, inner] }): BurstTime => ({
+    spot,
+    start: (start + 0.5) % 1,
+    colours: [inner, outer],
+  })),
+]
 
 function burstSpots(width: number): BurstSpot[] {
   return SPOTS.filter(({ from }) => width >= from).pop()?.bursts ?? []
@@ -143,7 +162,7 @@ const TIPS = Array.from({ length: SPARKS }, (_, index) => {
 })
 
 interface BurstProps {
-  burst: (typeof BURSTS)[number]
+  burst: BurstTime
   spot: BurstSpot
   clock: SharedValue<number>
 }
@@ -223,6 +242,7 @@ function FireworksShow() {
   const clock = useAnimation(onScreen ? 1 : 0, onScreen ? 'fireworks' : 'hover', { from: 0 })
   const [width, setWidth] = useState(0)
   const spots = burstSpots(width)
+  const show = useNewYearMidnight() ? MIDNIGHT_SHOW : SHOW
 
   return (
     <View
@@ -232,8 +252,8 @@ function FireworksShow() {
       onLayout={({ nativeEvent }) => setWidth(nativeEvent.layout.width)}
     >
       {onScreen && width > 0
-        ? BURSTS.map((burst, index) => {
-            const spot = spots[index]
+        ? show.map((burst) => {
+            const spot = spots[burst.spot]
             return spot ? <Burst key={burst.start} burst={burst} spot={spot} clock={clock} /> : null
           })
         : null}
@@ -264,6 +284,8 @@ export function NewYear({ size }: { size: WordmarkSize }) {
   const ground = useGround()
   const year = useNewYear()
   const winter = useSeason() === 'winter'
+  // A new key at midnight makes the digits pop again, after the logs land.
+  const midnight = useNewYearMidnight()
   const { width, height, lines } = wordmarkGeometry(size)
   const line = lines[0]
   if (year === null || !line) {
@@ -291,7 +313,7 @@ export function NewYear({ size }: { size: WordmarkSize }) {
     <View aria-hidden style={styles.year}>
       {digits.map((glyph, index) => (
         <Motion.View
-          key={index}
+          key={`${index}${midnight}`}
           initial={{ scale: 0 }}
           animate={{ scale: 1 }}
           transition={{ ...POP, delay: YEAR_DELAY + index * STAGGER_INTERVAL }}
