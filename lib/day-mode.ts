@@ -68,11 +68,18 @@ const clientMode = (): Scheme =>
   storedChoice() ?? (daylight(new Date(), timeZone()).night ? 'dark' : 'light')
 const clientSeason = (): Season => daylight(new Date(), timeZone()).season
 
+/** From December 1 to the end of December 25, on the clock of the visitor. */
+const clientChristmas = (): boolean => {
+  const now = new Date()
+  return now.getMonth() === 11 && now.getDate() <= 25
+}
+
 // The export server has no clock of the visitor. It renders the light theme
 // and the summer, which has no art of its own, and the client hydrates on the
 // same two. React then renders again with the values of the client.
 const serverMode = (): Scheme => 'light'
 const serverSeason = (): Season => 'summer'
+const serverChristmas = () => false
 
 /**
  * The theme of the page: the choice of the visitor, or else light by day and
@@ -86,6 +93,11 @@ export function useDayMode(): Scheme {
 /** The season of the visitor. See `daylight` for how the page finds it. */
 export function useSeason(): Season {
   return useSyncExternalStore(subscribe, clientSeason, serverSeason)
+}
+
+/** True while the wordmark wears its Christmas cap. The export has no cap. */
+export function useChristmas(): boolean {
+  return useSyncExternalStore(subscribe, clientChristmas, serverChristmas)
 }
 
 /**

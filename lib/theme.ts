@@ -91,6 +91,8 @@ export type Ground = {
     autumnLeaf: readonly [string, string]
     flowers: readonly [string, string]
     flowerMiddle: string
+    /** The Christmas cap on the R: the felt, its fold, the fur, and the edge that shows the fur on a white letter. */
+    cap: { felt: string; fold: string; fur: string; furEdge: string }
   }
   /** The soil of the hero, from the grass down. */
   soil: string
@@ -144,6 +146,7 @@ const SOIL = {
     autumnLeaf: ['#b4501f', '#eaa63a'],
     flowers: ['#f7f9fa', '#f2a7c0'],
     flowerMiddle: '#e9b23c',
+    cap: { felt: '#c8312b', fold: '#96201d', fur: '#f7f9fa', furEdge: '#c3ccd1' },
   },
   soil: '#3b2b1f',
   soilDeep: '#30241a',

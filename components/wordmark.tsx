@@ -21,9 +21,9 @@ import Svg, {
 } from 'react-native-svg'
 
 import { useAccent, useGround } from '../lib/accent'
-import { useSeason } from '../lib/day-mode'
+import { useChristmas, useSeason } from '../lib/day-mode'
 import { LOG_DROP, type Impact, type LogTrack } from '../lib/log-drop'
-import { ENTRANCE, ENTRANCE_MARKER, GROW, GROWTH_START } from '../lib/motion'
+import { ENTRANCE, ENTRANCE_MARKER, GROW, GROWTH_START, POP } from '../lib/motion'
 import { useOnScreen } from '../lib/use-on-screen'
 import {
   WORDMARK_CAP_HEIGHT,
@@ -87,6 +87,17 @@ const SHAKE = { hop: 0.16, tilt: 2, lean: 5 }
  * milliseconds later for each radius.
  */
 const SHAKE_FALLOFF = { near: 3, reach: 7, lag: 12 }
+
+/**
+ * The Christmas cap on the R, in glyph units from the origin of the letter:
+ * the box of the art, the middle of the brim, and the slant in degrees.
+ */
+const CAP_LETTER = 'R'
+const CAP_BOX = { x: -20, y: -122, width: 80, height: 66 }
+const CAP_BRIM = { x: 25, y: -74 }
+const CAP_SLANT = -13
+/** The cap comes when the letters are almost still. */
+const CAP_DELAY = GROWTH_START + 700
 
 /** One cloud of dust on a board of 100 by 60, with the ground at the bottom. It opens to the right. */
 const DUST_BOARD = { width: 100, height: 60 }
@@ -453,6 +464,36 @@ function letterShake(
   }
 }
 
+/** The cap, drawn around the middle of its brim. The tip hangs down on the left. */
+function ChristmasCap() {
+  const { cap } = useGround().season
+  return (
+    <Svg
+      width="100%"
+      height="100%"
+      viewBox={`${CAP_BOX.x} ${CAP_BOX.y} ${CAP_BOX.width} ${CAP_BOX.height}`}
+    >
+      <G transform={`translate(${CAP_BRIM.x} ${CAP_BRIM.y}) rotate(${CAP_SLANT})`}>
+        <Path
+          d="M20 0C20 -20 10 -37 -5 -38C-20 -39 -31 -31 -34 -18L-28 -16C-25 -22 -21 -24 -16 -22C-19 -15 -20 -8 -20 0Z"
+          fill={cap.felt}
+        />
+        <Path
+          d="M-16 -22C-12 -27 -7 -29 -1 -28"
+          stroke={cap.fold}
+          strokeWidth={1.8}
+          strokeLinecap="round"
+          fill="none"
+        />
+        <G fill={cap.fur} stroke={cap.furEdge} strokeWidth={0.8}>
+          <Circle cx={-32} cy={-14} r={5.5} />
+          <Path d="M-19 -5.5H19A5.5 5.5 0 0 1 19 5.5H-19A5.5 5.5 0 0 1 -19 -5.5Z" />
+        </G>
+      </G>
+    </Svg>
+  )
+}
+
 interface ShakenLetterProps {
   char: string
   x: number
@@ -464,6 +505,8 @@ interface ShakenLetterProps {
   clock: SharedValue<number>
   width: number
   height: number
+  /** The letter wears the Christmas cap, which moves with it. */
+  cap: boolean
 }
 
 /**
@@ -482,6 +525,7 @@ function ShakenLetter({
   clock,
   width,
   height,
+  cap,
 }: ShakenLetterProps) {
   const g = glyph(char)
   // One unit of room around the ink, so the edge of the letter stays smooth.
@@ -534,6 +578,25 @@ function ShakenLetter({
       <Svg width="100%" height="100%" viewBox={`${box.x} ${box.y} ${box.width} ${box.height}`}>
         <Path d={g.d} fill={fill} transform={`translate(${x} ${baseline}) scale(${scale})`} />
       </Svg>
+      {cap ? (
+        <Motion.View
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          transition={{ ...POP, delay: CAP_DELAY }}
+          style={[
+            styles.piece,
+            styles.onGround,
+            {
+              left: `${((x + CAP_BOX.x * scale - box.x) / box.width) * 100}%`,
+              top: `${((baseline + CAP_BOX.y * scale - box.y) / box.height) * 100}%`,
+              width: `${((CAP_BOX.width * scale) / box.width) * 100}%`,
+              height: `${((CAP_BOX.height * scale) / box.height) * 100}%`,
+            },
+          ]}
+        >
+          <ChristmasCap />
+        </Motion.View>
+      ) : null}
     </Motion.View>
   )
 }
@@ -648,6 +711,7 @@ export function Wordmark({ size }: WordmarkProps) {
   const small = size === 'small'
   // The sapling turns in autumn. The export has the green of the summer.
   const leafColours = useSeason() === 'autumn' ? ground.season.autumnLeaf : ground.leaf
+  const christmas = useChristmas()
   const logs = logPlaces(lines)
   const logRadius = logs[0] && logs[1] ? (logs[1].cx - logs[0].cx) / 2 : 0
   /** The middle of the two logs, and where a log touches the ground. */
@@ -733,6 +797,7 @@ export function Wordmark({ size }: WordmarkProps) {
                 clock={clock}
                 width={width}
                 height={height}
+                cap={christmas && char === CAP_LETTER}
               />
             ) : null
           }),
