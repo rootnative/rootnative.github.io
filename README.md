@@ -29,10 +29,11 @@ A web runtime, components, animation and gestures: the interface and how it beha
 
 ### More from Root Native
 
-Tools for your builds and your layout checks, and games.
+Tools for your builds, your layout checks and your app size, and games.
 
 | Project | What it does | Install |
 | :-- | :-- | :-- |
 | [**devhub**](https://rootnative.org/devhub/)<br><img src="https://img.shields.io/npm/v/@rootnative/devhub?style=flat-square&label=&color=555" alt="npm version of @rootnative/devhub"> | Keep every Expo dev build on your machine. Find the one that matches your code, and launch it. | `npm install --global @rootnative/devhub` |
 | [**loupe**](https://github.com/rootnative/loupe)<br><img src="https://img.shields.io/npm/v/@rootnative/loupe?style=flat-square&label=&color=555" alt="npm version of @rootnative/loupe"> | Layout checks for iOS and Android, built for AI agents. Your agent gets exact numbers, not a guess from a screenshot. | `npx -y @rootnative/loupe mcp` |
+| [**deadwood**](https://github.com/rootnative/deadwood) | Finds the code and assets that your React Native or Expo app ships but never uses, and tells you how to cut them. | Not on npm yet |
 | [**game&#8209;engine**](https://github.com/rootnative/game-engine)<br><img src="https://img.shields.io/npm/v/@rootnative/game-engine?style=flat-square&label=&color=555" alt="npm version of @rootnative/game-engine"> | A 2D and 3D engine that runs inside Expo Go. No custom native build, no eject. | `npx expo install @rootnative/game-engine` |

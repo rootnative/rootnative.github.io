@@ -1,4 +1,5 @@
 import {
+  MARK_DEADWOOD,
   MARK_DEVHUB,
   MARK_GAME_ENGINE,
   MARK_IMPULSE,
@@ -156,6 +157,19 @@ export const LIBRARIES: Library[] = [
     githubUrl: 'https://github.com/rootnative/loupe',
   },
   {
+    name: 'deadwood',
+    kind: 'App size',
+    tagline: 'Finds what your app ships but never uses.',
+    group: 'more',
+    icon: 'axe',
+    mark: MARK_DEADWOOD,
+    description:
+      'Finds the code and assets that your React Native or Expo app ships but never uses, and tells you how to cut them.',
+    status: 'in the lab',
+    meta: 'A CLI that reads your Expo export',
+    githubUrl: 'https://github.com/rootnative/deadwood',
+  },
+  {
     name: 'game-engine',
     kind: 'Games',
     tagline: 'A 2D and 3D engine that runs inside Expo Go.',
@@ -188,7 +202,7 @@ export const GROUPS: LibraryGroupInfo[] = [
   {
     group: 'more',
     title: 'More from Root Native',
-    description: 'Tools for your builds and your layout checks, and games.',
+    description: 'Tools for your builds, your layout checks and your app size, and games.',
   },
 ]
 

@@ -46,4 +46,7 @@ export const MARK_GAME_ENGINE = `${RAW}/rootnative/game-engine/main/assets/brand
 
 export const MARK_DEVHUB = `${RAW}/rootnative/devhub/main/assets/brand/devhub-mark.png`
 
+/** The version for a dark surface: the bark of the light one is hard to see on the soil. */
+export const MARK_DEADWOOD = `${RAW}/rootnative/deadwood/main/assets/brand/deadwood-mark-dark.png`
+
 export const MARK_WEB = `${RAW}/rootnative/web/main/assets/brand/web-mark.png`

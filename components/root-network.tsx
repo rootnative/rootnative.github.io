@@ -40,7 +40,7 @@ type Node = { name: string; x: number; y: number; r: number; parent?: string }
 
 /**
  * The wide network. The four core projects, in the order of the site, hang
- * from the main roots under the i. The other three hang from the core project
+ * from the main roots under the i. The other four hang from the core project
  * they work with, and the taproot goes down from the last core project.
  */
 const WIDE_NODES: Node[] = [
@@ -52,6 +52,7 @@ const WIDE_NODES: Node[] = [
   { name: 'devhub', x: 130, y: 400, r: 32, parent: 'web' },
   { name: 'loupe', x: 450, y: 430, r: 32, parent: 'ui' },
   { name: 'game-engine', x: 760, y: 440, r: 32, parent: 'inertia' },
+  { name: 'deadwood', x: 920, y: 400, r: 32, parent: 'impulse' },
 ]
 
 /**
@@ -78,7 +79,7 @@ const TALL = {
   /** How far the crossing bends before it goes straight. */
   bend: 40,
   /** From the last core project to the bottom of the network. */
-  bottom: 80,
+  bottom: 124,
 }
 
 /** The core projects from the top, and the project that hangs from each. */
@@ -86,7 +87,7 @@ const TALL_CORE: { name: string; side?: string }[] = [
   { name: 'web', side: 'devhub' },
   { name: 'ui', side: 'loupe' },
   { name: 'inertia', side: 'game-engine' },
-  { name: 'impulse' },
+  { name: 'impulse', side: 'deadwood' },
 ]
 
 const TALL_HEIGHT = TALL.top + (TALL_CORE.length - 1) * TALL.pitch + TALL.bottom
@@ -152,6 +153,7 @@ const WIDE_SIDE_ROOTS = [
   'M300 200 C230 260 170 320 130 400',
   'M590 260 C540 330 490 380 450 430',
   'M826 252 C784 300 770 380 760 440',
+  'M984 192 C950 250 930 320 920 400',
 ]
 // From the right side of impulse, so it passes its label, then down to the layers.
 const WIDE_TAPROOT = 'M1058 186 C1080 250 1074 330 1060 420 C1048 490 1040 540 1040 600'
@@ -164,6 +166,7 @@ const WIDE_THREADS = [
   'M590 260 C690 240 780 220 860 220',
   'M860 220 C920 196 975 174 1020 160',
   'M760 440 C780 500 800 560 810 600',
+  'M760 440 C820 465 870 450 920 400',
   'M130 400 C80 380 40 390 0 410',
   'M300 200 C220 170 120 160 0 175',
 ]
@@ -176,10 +179,12 @@ function tallThreads(at: Record<string, Node>): string[] {
   const { loupe, impulse } = at as Record<'loupe' | 'impulse', Node>
   const games = at['game-engine'] as Node
   const edge = TALL.left - 14
+  // Under inertia, so the thread stays clear of the name of deadwood at 320 wide.
+  const out = games.x + TALL.side.dx
   return [
     `M${loupe.x} ${loupe.y + loupe.r} C${loupe.x - 30} ${loupe.y + 70} ${edge} ${loupe.y + 70} ${edge} ${loupe.y + 140} ` +
       `C${edge} ${impulse.y - 90} ${impulse.x} ${impulse.y - 70} ${impulse.x} ${impulse.y - impulse.r}`,
-    `M${games.x} ${games.y + games.r} C${games.x} ${games.y + 70} ${games.x + 30} ${TALL_HEIGHT - 60} ${games.x + 30} ${TALL_HEIGHT}`,
+    `M${games.x} ${games.y + games.r} C${games.x} ${games.y + 70} ${out} ${TALL_HEIGHT - 60} ${out} ${TALL_HEIGHT}`,
   ]
 }
 
