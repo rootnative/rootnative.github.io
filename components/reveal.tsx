@@ -5,7 +5,7 @@ import type { StyleProp, ViewInstance, ViewStyle } from 'react-native'
 import { ENTRANCE, ENTRANCE_MARKER, IN_VIEW } from '../lib/motion'
 
 /** How far a block travels on its way in, in points. The same as a library card. */
-const REVEAL_TRAVEL = 28
+export const REVEAL_TRAVEL = 28
 
 interface RevealProps {
   /** Milliseconds to wait after the block is in view: for blocks in one row, so they come in one by one. */

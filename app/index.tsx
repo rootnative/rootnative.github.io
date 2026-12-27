@@ -3,12 +3,19 @@ import { Motion, useScroll, useValueChange } from '@rootnative/inertia'
 import { useDerivedValue } from '@rootnative/inertia/reanimated'
 import { toMetadata, type PageMeta } from '@rootnative/seo'
 import { PageHead } from '@rootnative/seo/expo-router'
-import { useMemo, useRef, useState } from 'react'
-import { StyleSheet, View, type ScrollViewInstance } from 'react-native'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import {
+  Dimensions,
+  Platform,
+  StyleSheet,
+  View,
+  type ScrollViewInstance,
+  type ViewInstance,
+} from 'react-native'
 
 import { DepthGauge, gaugeRoom, type DepthZone } from '../components/depth-gauge'
 import { HomeHero } from '../components/home-hero'
-import { ProjectCard } from '../components/project-card'
+import { CARD_MARGIN, ProjectCard } from '../components/project-card'
 import { type NetworkLayout } from '../components/root-network'
 import { SeedBank } from '../components/seed-bank'
 import { SiteFooter } from '../components/site-footer'
@@ -38,6 +45,9 @@ export function generateMetadata() {
 /** The depth label of each layer, from the top down. */
 const DEPTHS = ['01 · TOPSOIL', '02 · SUBSOIL', '03 · SEED BANK']
 
+/** How long the card of a pressed node keeps its ring, in milliseconds. The scroll to the card is in that time. */
+const HIGHLIGHT_TIME = 2800
+
 export default function HomeScreen() {
   const layout = useBreakpointValue<NetworkLayout>({ compact: 'tall', expanded: 'wide' })
   const scrollRef = useRef<ScrollViewInstance>(null)
@@ -63,6 +73,32 @@ export default function HomeScreen() {
   // first render agree.
   const [pageWidth, setPageWidth] = useState(0)
   const gauge = layout === 'wide' ? 'large' : 'small'
+  // A press on a node of the root network scrolls to the card of the project.
+  const layersRef = useRef<ViewInstance>(null)
+  const cards = useRef<Record<string, ViewInstance | null>>({})
+  const [opened, setOpened] = useState<{ name: string } | null>(null)
+  useEffect(() => {
+    if (!opened) {
+      return
+    }
+    const timer = setTimeout(() => setOpened(null), HIGHLIGHT_TIME)
+    return () => clearTimeout(timer)
+  }, [opened])
+  const openProject = (name: string) => {
+    const card = cards.current[name]
+    if (!card || !layersRef.current) {
+      return
+    }
+    card.measureLayout(layersRef.current, (_x, y, _width, height) => {
+      const above = Math.max(CARD_MARGIN, (Dimensions.get('window').height - height) / 2)
+      scrollRef.current?.scrollTo({ y: layers.y + y - above, animated: true })
+    })
+    if (Platform.OS === 'web') {
+      // The next Tab goes on from the card. A focus that scrolls would stop the smooth scroll.
+      ;(card as unknown as HTMLElement).focus({ preventScroll: true })
+    }
+    setOpened({ name })
+  }
   const setLayerTop = (index: number, y: number) =>
     setLayerTops((tops) => (tops[index] === y ? tops : Object.assign([...tops], { [index]: y })))
   const zones = useMemo<DepthZone[]>(
@@ -93,9 +129,11 @@ export default function HomeScreen() {
           onDigIn={() => scrollRef.current?.scrollTo({ y: layers.y, animated: true })}
           onGroundLayout={setGroundY}
           onTaprootGrown={() => setTaprootGrown(true)}
+          onOpenProject={openProject}
         />
 
         <View
+          ref={layersRef}
           onLayout={({ nativeEvent }) =>
             setLayers({ y: nativeEvent.layout.y, height: nativeEvent.layout.height })
           }
@@ -115,7 +153,14 @@ export default function HomeScreen() {
                 onLayout={({ nativeEvent }) => setLayerTop(index, nativeEvent.layout.y)}
               >
                 {libraries.map((library) => (
-                  <ProjectCard key={library.name} {...library} />
+                  <ProjectCard
+                    key={library.name}
+                    ref={(card) => {
+                      cards.current[library.name] = card
+                    }}
+                    highlighted={opened?.name === library.name}
+                    {...library}
+                  />
                 ))}
               </SoilLayer>
             )

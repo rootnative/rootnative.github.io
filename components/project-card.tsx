@@ -1,18 +1,22 @@
 import { Box, Column, Icon, Row, Typography } from '@rootnative/components'
-import { Motion, useGesture, useInterpolatedStyle } from '@rootnative/inertia'
+import { Motion, useAnimation, useGesture, useInterpolatedStyle } from '@rootnative/inertia'
 import { Link } from 'expo-router'
-import { Fragment } from 'react'
-import { StyleSheet, Text } from 'react-native'
+import { Fragment, type Ref } from 'react'
+import { StyleSheet, Text, type ViewInstance } from 'react-native'
 
 import { useGround } from '../lib/accent'
 import { statusFromVersion, type Library } from '../lib/libraries'
 import { MONO_FONT } from '../lib/typography'
 import { useNpmVersion } from '../lib/use-npm-version'
 import { BrandMark } from './brand-mark'
+import { REVEAL_TRAVEL } from './reveal'
 
 const NEW_TAB = { target: '_blank', rel: 'noopener' } as const
 
 const MARK_SIZE = 36
+
+/** The smallest space above a card that the page scrolls to. */
+export const CARD_MARGIN = 24
 
 /** How far a card rises under the pointer, in points. */
 const CARD_LIFT = 4
@@ -32,6 +36,12 @@ function SoilLink({ href, label, children }: { href: string; label: string; chil
   )
 }
 
+interface ProjectCardProps extends Library {
+  ref?: Ref<ViewInstance>
+  /** The visitor came here from the node of this project, so the card has a ring. */
+  highlighted?: boolean
+}
+
 /** A project in a layer of soil: what it is, how to install it, and where to read more. */
 export function ProjectCard({
   name,
@@ -44,7 +54,9 @@ export function ProjectCard({
   install,
   githubUrl,
   docsUrl,
-}: Library) {
+  ref,
+  highlighted = false,
+}: ProjectCardProps) {
   const ground = useGround()
   const { version } = useNpmVersion(npmPackage)
   const status = npmPackage ? statusFromVersion(version) : fallbackStatus
@@ -53,9 +65,20 @@ export function ProjectCard({
   const { hovered, pointerHandlers } = useGesture('hover')
   const lift = useInterpolatedStyle(hovered, { translateY: [0, -CARD_LIFT] })
   const fullRule = useInterpolatedStyle(hovered, { scaleX: [0, 1] })
+  const highlight = useAnimation(highlighted ? 1 : 0, 'entrance')
+  const ring = useInterpolatedStyle(highlight, { opacity: [0, 1] })
 
   return (
-    <Motion.View {...pointerHandlers} style={[styles.fill, lift]}>
+    // The id is the target of `/#name`, and the focus comes here from the network.
+    <Motion.View
+      ref={ref}
+      id={name}
+      role="group"
+      aria-label={name}
+      tabIndex={-1}
+      {...pointerHandlers}
+      style={[styles.root, lift]}
+    >
       <Column
         gap="sm"
         p="lg"
@@ -115,16 +138,31 @@ export function ProjectCard({
           </Row>
         </Row>
       </Column>
+      <Motion.View
+        aria-hidden
+        pointerEvents="none"
+        style={[styles.ring, { borderColor: ground.ring }, ring]}
+      />
     </Motion.View>
   )
 }
 
 const styles = StyleSheet.create({
-  fill: {
+  // For an address with `#name`: the card still moves up after the browser scrolls to it.
+  root: {
     flex: 1,
+    scrollMarginTop: CARD_MARGIN + REVEAL_TRAVEL,
   },
   card: {
     borderWidth: 1,
+  },
+  ring: {
+    position: 'absolute',
+    top: -4,
+    right: -4,
+    bottom: -4,
+    left: -4,
+    borderWidth: 3,
   },
   fullRule: {
     position: 'absolute',

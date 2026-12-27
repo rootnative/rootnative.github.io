@@ -70,6 +70,8 @@ interface HomeHeroProps {
   onGroundLayout?: (y: number) => void
   /** The taproot is at the bottom of the hero. */
   onTaprootGrown?: () => void
+  /** A press on a project of the root network. */
+  onOpenProject: (name: string) => void
 }
 
 /**
@@ -81,7 +83,12 @@ interface HomeHeroProps {
  * styles and `heroPrepaintCss` give it the layout of a wider screen until the
  * script runs.
  */
-export function HomeHero({ onDigIn, onGroundLayout, onTaprootGrown }: HomeHeroProps) {
+export function HomeHero({
+  onDigIn,
+  onGroundLayout,
+  onTaprootGrown,
+  onOpenProject,
+}: HomeHeroProps) {
   const theme = useTheme()
   const accent = useAccent()
   const titleVariant = useBreakpointValue(TITLE_VARIANT)
@@ -199,7 +206,12 @@ export function HomeHero({ onDigIn, onGroundLayout, onTaprootGrown }: HomeHeroPr
       <SoilBand>
         <SoilLife creatures={SOIL_LIFE.roots} lanes={ROOTS_LANES} />
         <PageWidth>
-          <RootNetwork layout={network} wordmark={wordmark} onTaprootGrown={onTaprootGrown} />
+          <RootNetwork
+            layout={network}
+            wordmark={wordmark}
+            onTaprootGrown={onTaprootGrown}
+            onOpenProject={onOpenProject}
+          />
         </PageWidth>
       </SoilBand>
     </>

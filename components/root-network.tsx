@@ -13,8 +13,15 @@ import {
   type SharedValue,
 } from '@rootnative/inertia/reanimated'
 import { MotionPath } from '@rootnative/inertia-svg'
+import { Link } from 'expo-router'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
-import { StyleSheet, View, type LayoutChangeEvent, type ViewInstance } from 'react-native'
+import {
+  Pressable,
+  StyleSheet,
+  View,
+  type LayoutChangeEvent,
+  type ViewInstance,
+} from 'react-native'
 import Svg, { Circle, G, Image as SvgImage, Path } from 'react-native-svg'
 
 import { useGround } from '../lib/accent'
@@ -388,6 +395,8 @@ function Thread({ d, flow }: { d: string; flow: SharedValue<number> }) {
   )
 }
 
+type KeyModifiers = Pick<MouseEvent, 'metaKey' | 'ctrlKey' | 'shiftKey' | 'altKey'>
+
 interface NetworkNodeProps {
   node: Node
   wide: boolean
@@ -400,15 +409,17 @@ interface NetworkNodeProps {
   delay: number
   /** The network is at rest, so the node mounts with no wait for its root. */
   grown: boolean
-  /** The pointer is on this node. */
+  /** The pointer or the keyboard focus is on this node. */
   active: boolean
-  onHover: (name: string | null) => void
+  onActive: (name: string | null) => void
+  onOpen: (name: string) => void
 }
 
 /**
- * A project on the network, and its name. Three layers, each with a transform
- * of its own: the node waits for the visitor to scroll to it, then for its
- * root to get to it, and it grows under the pointer.
+ * A project on the network, and its name: a link to the card of the project.
+ * Three layers, each with a transform of its own: the node waits for the
+ * visitor to scroll to it, then for its root to get to it, and it grows under
+ * the pointer.
  */
 function NetworkNode({
   node,
@@ -419,7 +430,8 @@ function NetworkNode({
   delay,
   grown,
   active,
-  onHover,
+  onActive,
+  onOpen,
 }: NetworkNodeProps) {
   const ground = useGround()
   const { name, x, y, r } = node
@@ -432,19 +444,42 @@ function NetworkNode({
     { extrapolate: 'extend' },
   )
   const labelSeen = useInterpolatedStyle(seen, { opacity: [0, 1] })
+  // A node that is still hidden takes no clicks.
+  const [popped, setPopped] = useState(grown)
+  useEffect(() => {
+    if (!growing) {
+      return
+    }
+    const timer = setTimeout(() => setPopped(true), delay)
+    return () => clearTimeout(timer)
+  }, [growing, delay])
   // The box of the node: its circle, the ring around it, and the stroke of the ring.
   const half = r + (wide ? 8 : 6) + 1
   // In the tall layout a name is on the inner side of its node.
   const nameOnLeft = !wide && x > width / 2
 
   return (
-    <>
-      <Motion.View
-        ref={ref}
-        dataSet={ENTRANCE_MARKER}
-        onPointerEnter={() => onHover(name)}
-        onPointerLeave={() => onHover(null)}
-        style={[
+    <Link
+      href={`/#${name}`}
+      asChild
+      onPress={(event) => {
+        // With a modifier key the browser opens the link in a new tab or window.
+        const { metaKey, ctrlKey, shiftKey, altKey } = event as Partial<KeyModifiers>
+        if (metaKey || ctrlKey || shiftKey || altKey) {
+          return
+        }
+        event.preventDefault()
+        onOpen(name)
+      }}
+    >
+      <Pressable
+        accessibilityLabel={`${name}: ${library.kind}`}
+        onHoverIn={() => onActive(name)}
+        onHoverOut={() => onActive(null)}
+        onFocus={() => onActive(name)}
+        onBlur={() => onActive(null)}
+        pointerEvents={popped ? 'auto' : 'none'}
+        style={StyleSheet.flatten([
           styles.node,
           wide
             ? {
@@ -453,94 +488,90 @@ function NetworkNode({
                 width: `${((half * 2) / width) * 100}%`,
               }
             : { left: x - half, top: y - half, width: half * 2 },
-          nodeSeen,
-        ]}
+        ])}
       >
-        <Motion.View
-          initial={grown ? false : { opacity: 0, scale: 0.6 }}
-          animate={growing ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.6 }}
-          transition={{ ...POP, delay }}
-          style={styles.fill}
-        >
+        <Motion.View ref={ref} dataSet={ENTRANCE_MARKER} style={[styles.fill, nodeSeen]}>
           <Motion.View
-            animate={{ scale: active ? NODE_HOVER_SCALE : 1 }}
-            transition="hover"
+            initial={grown ? false : { opacity: 0, scale: 0.6 }}
+            animate={growing ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.6 }}
+            transition={{ ...POP, delay }}
             style={styles.fill}
           >
-            <Svg
-              width="100%"
-              height="100%"
-              viewBox={`${x - half} ${y - half} ${half * 2} ${half * 2}`}
+            <Motion.View
+              animate={{ scale: active ? NODE_HOVER_SCALE : 1 }}
+              transition="hover"
+              style={styles.fill}
             >
-              <Circle
-                cx={x}
-                cy={y}
-                r={r + (wide ? 8 : 6)}
-                stroke={ground.ring}
-                opacity={0.4}
-                fill="none"
-              />
-              <Circle
-                cx={x}
-                cy={y}
-                r={r}
-                fill={ground.node}
-                stroke={ground.ring}
-                strokeWidth={r > 30 ? 3 : 2}
-              />
-              {library.mark ? (
-                <SvgImage
-                  href={library.mark}
-                  x={x - r * 0.575}
-                  y={y - r * 0.575}
-                  width={r * 1.15}
-                  height={r * 1.15}
+              <Svg
+                width="100%"
+                height="100%"
+                viewBox={`${x - half} ${y - half} ${half * 2} ${half * 2}`}
+              >
+                <Circle
+                  cx={x}
+                  cy={y}
+                  r={r + (wide ? 8 : 6)}
+                  stroke={ground.ring}
+                  opacity={0.4}
+                  fill="none"
                 />
-              ) : (
-                <LoupeIcon x={x} y={y} size={r * 1.1} color={ground.onSoil} />
-              )}
-            </Svg>
+                <Circle
+                  cx={x}
+                  cy={y}
+                  r={r}
+                  fill={ground.node}
+                  stroke={ground.ring}
+                  strokeWidth={r > 30 ? 3 : 2}
+                />
+                {library.mark ? (
+                  <SvgImage
+                    href={library.mark}
+                    x={x - r * 0.575}
+                    y={y - r * 0.575}
+                    width={r * 1.15}
+                    height={r * 1.15}
+                  />
+                ) : (
+                  <LoupeIcon x={x} y={y} size={r * 1.1} color={ground.onSoil} />
+                )}
+              </Svg>
+            </Motion.View>
           </Motion.View>
         </Motion.View>
-      </Motion.View>
 
-      {/* The label is text over the art, not SVG text. Its size stays the
-          same at any width, and on @rootnative/web 0.1.0 an SVG text makes the
-          server write a style element inside the <svg>, which breaks hydration
-          of the static export (React error #418). */}
-      <Motion.View
-        dataSet={ENTRANCE_MARKER}
-        style={[
-          styles.label,
-          wide
-            ? [
-                styles.labelWide,
-                {
-                  left: `${(x / width) * 100}%` as const,
-                  top: `${((y + r + 14) / height) * 100}%` as const,
-                },
-              ]
-            : nameOnLeft
-              ? { right: width - (x - r - 16), top: y - 19 }
-              : { left: x + r + 16, top: y - 19 },
-          labelSeen,
-        ]}
-      >
+        {/* The label is text over the art, not SVG text. Its size stays the
+            same at any width, and on @rootnative/web 0.1.0 an SVG text makes the
+            server write a style element inside the <svg>, which breaks hydration
+            of the static export (React error #418). Its place is from the box of
+            the node, and only its text takes the pointer. */}
         <Motion.View
-          initial={grown ? false : { opacity: 0 }}
-          animate={{ opacity: growing ? 1 : 0 }}
-          transition={{ ...ENTRANCE, delay: delay + LABEL_AFTER }}
-          style={wide ? styles.labelCentre : nameOnLeft ? styles.labelEnd : undefined}
+          dataSet={ENTRANCE_MARKER}
+          pointerEvents="box-none"
+          style={[
+            styles.label,
+            wide
+              ? [styles.labelWide, { top: `${((half + r + 14) / (half * 2)) * 100}%` as const }]
+              : { [nameOnLeft ? 'right' : 'left']: half + r + 16, top: half - 19 },
+            labelSeen,
+          ]}
         >
-          <Typography variant="titleSmall" style={[styles.name, { color: ground.onSoil }]}>
-            {name}
-          </Typography>
-          <Typography variant="labelSmall" style={[styles.kind, { color: ground.onSoilMuted }]}>
-            {library.kind.toUpperCase()}
-          </Typography>
+          <Motion.View
+            initial={grown ? false : { opacity: 0 }}
+            animate={{ opacity: growing ? 1 : 0 }}
+            transition={{ ...ENTRANCE, delay: delay + LABEL_AFTER }}
+            pointerEvents="box-none"
+            style={wide ? styles.labelCentre : nameOnLeft ? styles.labelEnd : styles.labelStart}
+          >
+            <Typography variant="titleSmall" style={[styles.name, { color: ground.onSoil }]}>
+              {name}
+            </Typography>
+            <Typography variant="labelSmall" style={[styles.kind, { color: ground.onSoilMuted }]}>
+              {library.kind.toUpperCase()}
+            </Typography>
+          </Motion.View>
         </Motion.View>
-      </Motion.View>
-    </>
+      </Pressable>
+    </Link>
   )
 }
 
@@ -550,14 +581,16 @@ interface RootNetworkProps {
   wordmark: WordmarkSize
   /** The taproot is at the bottom, where the layers below carry it on. */
   onTaprootGrown?: () => void
+  /** A press on a node: shows the card of this project. */
+  onOpenProject: (name: string) => void
 }
 
 /**
- * The projects as a root system under the wordmark. Decoration that repeats
- * the layers below, so it is hidden from a screen reader; the layers have the
- * names, the text and the links.
+ * The projects as a root system under the wordmark. Each node is a link to the
+ * card of its project in the layers below. The roots and the threads are
+ * decoration, so a screen reader doesn't see them.
  */
-export function RootNetwork({ layout, wordmark, onTaprootGrown }: RootNetworkProps) {
+export function RootNetwork({ layout, wordmark, onTaprootGrown, onOpenProject }: RootNetworkProps) {
   const ground = useGround()
   const boxRef = useRef<ViewInstance>(null)
   const seenAt = useFirstSeen(boxRef, NETWORK_IN_VIEW)
@@ -578,7 +611,7 @@ export function RootNetwork({ layout, wordmark, onTaprootGrown }: RootNetworkPro
     ]
     return () => timers.forEach(clearTimeout)
   }, [growing, wait, layout])
-  const [hovered, setHovered] = useState<string | null>(null)
+  const [activeNode, setActiveNode] = useState<string | null>(null)
   // The dashes of the threads move only while the network is on the screen.
   // At the end of a run the pattern is where it started, so a stop shows no jump.
   const flowing = useOnScreen(boxRef)
@@ -643,7 +676,8 @@ export function RootNetwork({ layout, wordmark, onTaprootGrown }: RootNetworkPro
   return (
     <View
       ref={boxRef}
-      aria-hidden
+      role="navigation"
+      aria-label="Projects"
       onLayout={
         wide
           ? undefined
@@ -655,6 +689,7 @@ export function RootNetwork({ layout, wordmark, onTaprootGrown }: RootNetworkPro
           they can't grow by a stroke offset as the roots do. */}
       <Motion.View
         key={`threads-${layout}`}
+        aria-hidden
         initial={grown ? false : { opacity: 0 }}
         animate={{ opacity: growing ? 1 : 0 }}
         transition={{ ...ENTRANCE, delay: lastPop + 200 }}
@@ -671,7 +706,7 @@ export function RootNetwork({ layout, wordmark, onTaprootGrown }: RootNetworkPro
 
       {/* Each root has its path as its key: a new path, at a new width or in
           the other layout, is a new root. */}
-      <Svg width="100%" height="100%" viewBox={`0 0 ${width} ${height}`}>
+      <Svg aria-hidden width="100%" height="100%" viewBox={`0 0 ${width} ${height}`}>
         <G stroke={ground.root} fill="none" strokeLinecap="round">
           {mark.groundLetters.map((x, index) => {
             const d = hairRoot(x * toWidth, index)
@@ -698,7 +733,7 @@ export function RootNetwork({ layout, wordmark, onTaprootGrown }: RootNetworkPro
               delay={growing ? delay : ROOTS_START}
               duration={schedule.mainRoot}
               grown={grown}
-              active={node !== undefined && hovered === node}
+              active={node !== undefined && activeNode === node}
             />
           ))}
           {sideRoots.map((d, index) => (
@@ -713,7 +748,7 @@ export function RootNetwork({ layout, wordmark, onTaprootGrown }: RootNetworkPro
               }
               duration={schedule.sideRoot}
               grown={grown}
-              active={hovered === sideNodes[index]?.name}
+              active={activeNode === sideNodes[index]?.name}
             />
           ))}
           {wide ? (
@@ -738,17 +773,18 @@ export function RootNetwork({ layout, wordmark, onTaprootGrown }: RootNetworkPro
           width={width}
           height={height}
           growing={growing}
-          delay={popDelay(node)}
+          delay={reduceMotion ? 0 : popDelay(node)}
           grown={grown}
-          active={hovered === node.name}
-          onHover={setHovered}
+          active={activeNode === node.name}
+          onActive={setActiveNode}
+          onOpen={onOpenProject}
         />
       ))}
     </View>
   )
 }
 
-/** The width of a centred label in the wide layout. */
+/** The width of the box of a label. The text in it can be shorter. */
 const LABEL_WIDTH = 160
 
 const styles = StyleSheet.create({
@@ -779,22 +815,28 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
   },
+  // The radius keeps the pointer area and the focus ring round.
   node: {
     position: 'absolute',
     aspectRatio: 1,
+    borderRadius: 9999,
   },
   fill: {
     flex: 1,
   },
   label: {
     position: 'absolute',
+    width: LABEL_WIDTH,
   },
   labelWide: {
-    width: LABEL_WIDTH,
+    left: '50%',
     marginLeft: -LABEL_WIDTH / 2,
   },
   labelCentre: {
     alignItems: 'center',
+  },
+  labelStart: {
+    alignItems: 'flex-start',
   },
   labelEnd: {
     alignItems: 'flex-end',

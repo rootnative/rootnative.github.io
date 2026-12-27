@@ -23,6 +23,11 @@ declare module 'react-native' {
     dataSet?: Record<string, string | number | undefined>
   }
 
+  interface ViewStyle {
+    /** The space that the browser keeps above an element when an address with its `#id` opens. */
+    scrollMarginTop?: number
+  }
+
   interface TextProps {
     /** The same for a text, as the title of `components/home-hero.tsx`. */
     dataSet?: Record<string, string | number | undefined>
