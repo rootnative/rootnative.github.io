@@ -1,20 +1,26 @@
 import { Typography } from '@rootnative/components'
 import { breakpoints } from '@rootnative/core'
-import { Motion, useAnimation, useInterpolatedStyle, useInView } from '@rootnative/inertia'
+import {
+  Motion,
+  useAnimation,
+  useInterpolatedStyle,
+  useInView,
+  useShouldReduceMotion,
+} from '@rootnative/inertia'
 import {
   createAnimatedComponent,
   useAnimatedProps,
   type SharedValue,
 } from '@rootnative/inertia/reanimated'
 import { MotionPath } from '@rootnative/inertia-svg'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { StyleSheet, View, type LayoutChangeEvent, type ViewInstance } from 'react-native'
 import Svg, { Circle, G, Image as SvgImage, Path } from 'react-native-svg'
 
 import { useGround } from '../lib/accent'
 import { LIBRARIES, type Library } from '../lib/libraries'
-import { ENTRANCE, ENTRANCE_MARKER, GROW, GROWTH_START, HOVER, POP } from '../lib/motion'
-import { useOnScreen } from '../lib/use-on-screen'
+import { ENTRANCE, ENTRANCE_MARKER, HOVER, POP, ROOT, ROOTS_START } from '../lib/motion'
+import { useFirstSeen, useOnScreen } from '../lib/use-on-screen'
 import { MONO_FONT } from '../lib/typography'
 import { wordmarkGeometry, type WordmarkSize } from './wordmark'
 
@@ -189,14 +195,15 @@ function tallThreads(at: Record<string, Node>): string[] {
 }
 
 /**
- * When each part of the network starts, in milliseconds after the main roots
- * start. A main root is at its node before its curve ends, so the node pops
- * while the tip still moves.
+ * When each node pops, in milliseconds after the main roots start, and how
+ * long a main root and a side root grow. A root is at its node before its
+ * curve ends, so the node pops while the tip still moves.
  */
 const SCHEDULE = {
-  wide: { firstNode: 750, nextNode: 110, sideNode: 800 },
-  // A piece of the tall taproot starts at the node above, as a side root does.
-  tall: { firstNode: 300, nextNode: 500, sideNode: 600 },
+  wide: { firstNode: 1400, nextNode: 160, sideNode: 1050, mainRoot: 2000, sideRoot: 1400 },
+  // The pieces of the tall taproot grow one after the other, so each one is
+  // quicker. A piece starts at the node above, as a side root does.
+  tall: { firstNode: 680, nextNode: 760, sideNode: 760, mainRoot: 900, sideRoot: 900 },
 } as const
 /** A side root starts a moment after the node it hangs from. */
 const SIDE_ROOT_AFTER = 120
@@ -205,22 +212,28 @@ const LABEL_AFTER = 150
 const HAIR_ROOT_STAGGER = 45
 /**
  * When the taproot of the network is at the bottom of the soil, in
- * milliseconds from the mount. The first layer below starts its own taproot
- * no sooner, also when a high screen shows that layer at the load.
+ * milliseconds after the main roots start.
  */
-export const TAPROOT_ARRIVES = {
-  wide: GROWTH_START + SCHEDULE.wide.firstNode + 3 * SCHEDULE.wide.nextNode + 900,
-  // The last piece starts at the last core node, and it is short.
+const TAPROOT_ARRIVES = {
+  wide: SCHEDULE.wide.firstNode + 3 * SCHEDULE.wide.nextNode + SIDE_ROOT_AFTER + 1400,
   tall:
-    GROWTH_START +
     SCHEDULE.tall.firstNode +
     (TALL_CORE.length - 1) * SCHEDULE.tall.nextNode +
     SIDE_ROOT_AFTER +
-    400,
+    600,
 }
 
-/** After this time the network is at rest: a part that mounts later doesn't grow again. */
-const GROWN_AFTER = GROWTH_START + 4000
+/** This long after the main roots start, the network is at rest: a part that mounts later doesn't grow again. */
+const GROWN_AFTER = 5000
+
+/**
+ * The network grows when this share of it is in view. On a laptop and on a
+ * phone the first screen ends just below the grass, so a network that grows at
+ * the load is complete before the visitor scrolls to it.
+ */
+const NETWORK_IN_VIEW = 0.25
+/** Until then a main root shows this much of its length, as a hint to scroll. */
+const HINT_LENGTH = 110
 
 /** A node waits for most of itself to be in view. It goes past its size, as `pop` does. */
 const NODE_IN_VIEW = { amount: 0.6, transition: 'pop' } as const
@@ -290,7 +303,10 @@ interface RootProps {
   d: string
   strokeWidth: number
   opacity: number
+  /** How much of the root shows now. The rest waits. */
+  shown: number
   delay: number
+  duration: number
   /** The network is at rest, so this root mounts at its full length. */
   grown: boolean
   /** The pointer is on the node of this root. */
@@ -298,7 +314,16 @@ interface RootProps {
 }
 
 /** One root that grows from its start to its tip. It is thicker while the pointer is on its node. */
-function Root({ d, strokeWidth, opacity, delay, grown, active = false }: RootProps) {
+function Root({
+  d,
+  strokeWidth,
+  opacity,
+  shown,
+  delay,
+  duration,
+  grown,
+  active = false,
+}: RootProps) {
   const length = pathLength(d)
   return (
     <MotionPath
@@ -310,11 +335,15 @@ function Root({ d, strokeWidth, opacity, delay, grown, active = false }: RootPro
       strokeDasharray={[length, length * 2]}
       initial={grown ? false : { strokeDashoffset: length }}
       animate={{
-        strokeDashoffset: 0,
+        strokeDashoffset: Math.max(0, length - shown),
         strokeWidth: active ? strokeWidth * ROOT_HOVER_WIDTH : strokeWidth,
         opacity: active ? 1 : opacity,
       }}
-      transition={{ strokeDashoffset: { ...GROW, delay }, strokeWidth: HOVER, opacity: HOVER }}
+      transition={{
+        strokeDashoffset: { ...ROOT, duration, delay },
+        strokeWidth: HOVER,
+        opacity: HOVER,
+      }}
     />
   )
 }
@@ -365,7 +394,9 @@ interface NetworkNodeProps {
   /** The size of the art board of the network. */
   width: number
   height: number
-  /** When the root of the node gets to it, in milliseconds from the mount. */
+  /** The network grows. Before that the node is hidden. */
+  growing: boolean
+  /** When the root of the node gets to it, in milliseconds after `growing`. */
   delay: number
   /** The network is at rest, so the node mounts with no wait for its root. */
   grown: boolean
@@ -384,6 +415,7 @@ function NetworkNode({
   wide,
   width,
   height,
+  growing,
   delay,
   grown,
   active,
@@ -426,7 +458,7 @@ function NetworkNode({
       >
         <Motion.View
           initial={grown ? false : { opacity: 0, scale: 0.6 }}
-          animate={{ opacity: 1, scale: 1 }}
+          animate={growing ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.6 }}
           transition={{ ...POP, delay }}
           style={styles.fill}
         >
@@ -496,7 +528,7 @@ function NetworkNode({
       >
         <Motion.View
           initial={grown ? false : { opacity: 0 }}
-          animate={{ opacity: 1 }}
+          animate={{ opacity: growing ? 1 : 0 }}
           transition={{ ...ENTRANCE, delay: delay + LABEL_AFTER }}
           style={wide ? styles.labelCentre : nameOnLeft ? styles.labelEnd : undefined}
         >
@@ -516,6 +548,8 @@ interface RootNetworkProps {
   layout: NetworkLayout
   /** The size of the wordmark above, so the main roots start under its i. */
   wordmark: WordmarkSize
+  /** The taproot is at the bottom, where the layers below carry it on. */
+  onTaprootGrown?: () => void
 }
 
 /**
@@ -523,17 +557,30 @@ interface RootNetworkProps {
  * the layers below, so it is hidden from a screen reader; the layers have the
  * names, the text and the links.
  */
-export function RootNetwork({ layout, wordmark }: RootNetworkProps) {
+export function RootNetwork({ layout, wordmark, onTaprootGrown }: RootNetworkProps) {
   const ground = useGround()
+  const boxRef = useRef<ViewInstance>(null)
+  const seenAt = useFirstSeen(boxRef, NETWORK_IN_VIEW)
+  // With reduced motion nothing grows, so there is nothing to wait for.
+  const reduceMotion = useShouldReduceMotion()
+  const growing = reduceMotion || seenAt !== null
+  // The rest of the log drop, when the visitor sees the network before its end.
+  const wait = Math.max(0, ROOTS_START - (seenAt ?? 0))
   const [grown, setGrown] = useState(false)
+  const reportTaproot = useEffectEvent(() => onTaprootGrown?.())
   useEffect(() => {
-    const timer = setTimeout(() => setGrown(true), GROWN_AFTER)
-    return () => clearTimeout(timer)
-  }, [])
+    if (!growing) {
+      return
+    }
+    const timers = [
+      setTimeout(() => reportTaproot(), wait + TAPROOT_ARRIVES[layout]),
+      setTimeout(() => setGrown(true), wait + GROWN_AFTER),
+    ]
+    return () => timers.forEach(clearTimeout)
+  }, [growing, wait, layout])
   const [hovered, setHovered] = useState<string | null>(null)
   // The dashes of the threads move only while the network is on the screen.
   // At the end of a run the pattern is where it started, so a stop shows no jump.
-  const boxRef = useRef<ViewInstance>(null)
   const flowing = useOnScreen(boxRef)
   const flow = useAnimation(flowing ? 1 : 0, flowing ? 'flow' : { type: 'no-animation' }, {
     from: 0,
@@ -555,29 +602,34 @@ export function RootNetwork({ layout, wordmark }: RootNetworkProps) {
   // A core node pops when its main root gets to it, and a side node after
   // its side root, which starts at the core node it hangs from.
   const schedule = SCHEDULE[layout]
+  // The hint is the full first piece of the tall taproot, so a visitor who
+  // comes later doesn't wait for it again.
+  const hintLead = wide ? 0 : Math.min(schedule.firstNode, Math.max(0, (seenAt ?? 0) - ROOTS_START))
   const coreNames = cores.map((node) => node.name)
   const popDelay = ({ name, parent }: Node): number =>
     parent
       ? popDelay(at[parent] as Node) + schedule.sideNode
-      : GROWTH_START + schedule.firstNode + coreNames.indexOf(name) * schedule.nextNode
+      : wait + schedule.firstNode - hintLead + coreNames.indexOf(name) * schedule.nextNode
   const lastPop = Math.max(...nodes.map(popDelay))
 
   // In the wide layout a main root leaves the i straight down, then bends
   // toward its node, and all of them grow at once. In the tall layout the main
   // roots are the pieces of the taproot, and each one waits for the node above
   // it. A main root is thicker while the pointer is on the node at its end.
-  const mainRoots: { d: string; delay: number; node?: string }[] = wide
+  const mainRoots: { d: string; delay: number; node?: string; hint: number }[] = wide
     ? cores.map(({ name, x, y, r }) => ({
         d: `M${ox} 0 C${ox} 70 ${x + (ox - x) * 0.35} ${y - 90} ${x} ${y - r}`,
-        delay: GROWTH_START,
+        delay: wait,
         node: name,
+        hint: HINT_LENGTH,
       }))
     : tallTaproot(ox, cores).map((d, index) => {
         const above = cores[index - 1]
         return {
           d,
-          delay: above ? popDelay(above) + SIDE_ROOT_AFTER : GROWTH_START,
+          delay: above ? popDelay(above) + SIDE_ROOT_AFTER : wait,
           node: cores[index]?.name,
+          hint: above ? 0 : HINT_LENGTH,
         }
       })
   const sideRoots = wide
@@ -604,7 +656,7 @@ export function RootNetwork({ layout, wordmark }: RootNetworkProps) {
       <Motion.View
         key={`threads-${layout}`}
         initial={grown ? false : { opacity: 0 }}
-        animate={{ opacity: 1 }}
+        animate={{ opacity: growing ? 1 : 0 }}
         transition={{ ...ENTRANCE, delay: lastPop + 200 }}
         style={styles.layer}
       >
@@ -629,18 +681,22 @@ export function RootNetwork({ layout, wordmark }: RootNetworkProps) {
                 d={d}
                 strokeWidth={2.5}
                 opacity={0.55}
-                delay={GROWTH_START + index * HAIR_ROOT_STAGGER}
+                shown={Infinity}
+                delay={ROOTS_START + index * HAIR_ROOT_STAGGER}
+                duration={schedule.sideRoot}
                 grown={grown}
               />
             )
           })}
-          {mainRoots.map(({ d, delay, node }) => (
+          {mainRoots.map(({ d, delay, node, hint }) => (
             <Root
               key={d}
               d={d}
               strokeWidth={wide ? 8 : 6}
               opacity={0.92}
-              delay={delay}
+              shown={growing ? Infinity : hint}
+              delay={growing ? delay : ROOTS_START}
+              duration={schedule.mainRoot}
               grown={grown}
               active={node !== undefined && hovered === node}
             />
@@ -651,9 +707,11 @@ export function RootNetwork({ layout, wordmark }: RootNetworkProps) {
               d={d}
               strokeWidth={wide ? 4 : 3}
               opacity={0.92}
+              shown={growing ? Infinity : 0}
               delay={
                 popDelay(at[(sideNodes[index] as Node).parent as string] as Node) + SIDE_ROOT_AFTER
               }
+              duration={schedule.sideRoot}
               grown={grown}
               active={hovered === sideNodes[index]?.name}
             />
@@ -663,7 +721,9 @@ export function RootNetwork({ layout, wordmark }: RootNetworkProps) {
               d={WIDE_TAPROOT}
               strokeWidth={9}
               opacity={0.92}
+              shown={growing ? Infinity : 0}
               delay={popDelay(at.impulse as Node) + SIDE_ROOT_AFTER}
+              duration={schedule.mainRoot}
               grown={grown}
             />
           ) : null}
@@ -677,6 +737,7 @@ export function RootNetwork({ layout, wordmark }: RootNetworkProps) {
           wide={wide}
           width={width}
           height={height}
+          growing={growing}
           delay={popDelay(node)}
           grown={grown}
           active={hovered === node.name}

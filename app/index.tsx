@@ -1,5 +1,6 @@
 import { useBreakpointValue } from '@rootnative/core'
-import { Motion, useScroll } from '@rootnative/inertia'
+import { Motion, useScroll, useValueChange } from '@rootnative/inertia'
+import { useDerivedValue } from '@rootnative/inertia/reanimated'
 import { toMetadata, type PageMeta } from '@rootnative/seo'
 import { PageHead } from '@rootnative/seo/expo-router'
 import { useMemo, useRef, useState } from 'react'
@@ -48,6 +49,15 @@ export default function HomeScreen() {
   // soil of the hero, each layer, then the bedrock of the footer.
   const [groundY, setGroundY] = useState(0)
   const [layerTops, setLayerTops] = useState<number[]>([])
+  // The layers carry on the taproot of the hero, so they wait for it. A visitor
+  // who jumps past the hero never sees that root grow, so then they don't wait.
+  const [taprootGrown, setTaprootGrown] = useState(false)
+  const pastGround = useDerivedValue(() => groundY > 0 && scrollY.value > groundY, [groundY])
+  useValueChange(pastGround, (past) => {
+    if (past) {
+      setTaprootGrown(true)
+    }
+  })
   // The footer stops short of the depth gauge where the page has no margin for
   // it. The width is 0 until the first layout, so the static export and the
   // first render agree.
@@ -82,6 +92,7 @@ export default function HomeScreen() {
         <HomeHero
           onDigIn={() => scrollRef.current?.scrollTo({ y: layers.y, animated: true })}
           onGroundLayout={setGroundY}
+          onTaprootGrown={() => setTaprootGrown(true)}
         />
 
         <View
@@ -99,6 +110,7 @@ export default function HomeScreen() {
                 title={title}
                 description={description}
                 layout={layout}
+                taprootGrown={taprootGrown}
                 columns={libraries.length > 3 ? 2 : libraries.length}
                 onLayout={({ nativeEvent }) => setLayerTop(index, nativeEvent.layout.y)}
               >
@@ -114,6 +126,7 @@ export default function HomeScreen() {
             title="Built with Root Native"
             description="Apps that grew from these roots. Add your app with a pull request."
             layout={layout}
+            taprootGrown={taprootGrown}
             columns={1}
             onLayout={({ nativeEvent }) => setLayerTop(GROUPS.length, nativeEvent.layout.y)}
           >

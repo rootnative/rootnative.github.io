@@ -1,6 +1,6 @@
 import { Column, Grid, Row, Typography } from '@rootnative/components'
 import { breakpoints } from '@rootnative/core'
-import { Motion, useInterpolatedStyle, useInView } from '@rootnative/inertia'
+import { Motion, useAnimation, useInterpolatedStyle } from '@rootnative/inertia'
 import {
   Extrapolation,
   interpolate,
@@ -12,18 +12,13 @@ import { StyleSheet, View, type ViewInstance, type ViewProps, type ViewStyle } f
 import Svg from 'react-native-svg'
 
 import { useGround } from '../lib/accent'
-import { ENTRANCE_MARKER, GROW, STAGGER_INTERVAL } from '../lib/motion'
+import { ENTRANCE_MARKER, STAGGER_INTERVAL } from '../lib/motion'
 import { lightTheme } from '../lib/theme'
 import { MONO_FONT } from '../lib/typography'
+import { useFirstSeen } from '../lib/use-on-screen'
 import { GAUGE_ROOM } from './depth-gauge'
 import { Reveal } from './reveal'
-import {
-  AnimatedPath,
-  pathLength,
-  TAPROOT_ARRIVES,
-  TAPROOT_X,
-  type NetworkLayout,
-} from './root-network'
+import { AnimatedPath, pathLength, TAPROOT_X, type NetworkLayout } from './root-network'
 import { PageWidth, WaveEdge } from './soil'
 import { SOIL_LIFE, SoilLife } from './soil-life'
 
@@ -81,7 +76,7 @@ const TALL_INDENT = TAPROOT_X.tall + 16
  * The taproot starts to grow when this share of the layer is in view. A layer
  * is higher than most screens, so the share is small.
  */
-const DIG = { amount: 0.08, transition: 'grow' } as const
+const LAYER_IN_VIEW = 0.08
 
 interface SideRootProps {
   d: string
@@ -121,6 +116,8 @@ interface SoilLayerProps {
   title: string
   description: string
   layout: NetworkLayout
+  /** The taproot of the hero is at the first layer, so the taproot of a layer can grow. */
+  taprootGrown: boolean
   /** The cards in a row on a wide screen. */
   columns?: number
   /** Reports the place of the layer, for the depth gauge. */
@@ -142,13 +139,15 @@ export function SoilLayer({
   title,
   description,
   layout,
+  taprootGrown,
   columns = 3,
   onLayout,
   children,
 }: SoilLayerProps) {
   const ground = useGround()
   const layerRef = useRef<ViewInstance>(null)
-  const dig = useInView(layerRef, DIG)
+  const seen = useFirstSeen(layerRef, LAYER_IN_VIEW) !== null
+  const dig = useAnimation(seen && taprootGrown ? 1 : 0, 'grow', { from: 0 })
   // The taproot is a view, not a path, so it grows by its scale from the top.
   const taprootGrowth = useInterpolatedStyle(dig, { scaleY: [0, 1] })
   const tone = ground.layers[index % ground.layers.length] ?? ground.layers[0]
@@ -185,21 +184,12 @@ export function SoilLayer({
       {/* Above the wavy edge, so the taproot runs on over it from the layer above. */}
       <PageWidth style={styles.content}>
         <View style={wide ? styles.innerWide : styles.innerTall}>
-          {/* Two layers, each with a scale of its own. The outer one waits for
-              the taproot of the hero, which matters only when a high screen
-              shows this layer at the load. The inner one waits for the scroll. */}
-          <Motion.View
-            aria-hidden
-            initial={{ scaleY: 0 }}
-            animate={{ scaleY: 1 }}
-            transition={{ ...GROW, delay: TAPROOT_ARRIVES[layout] }}
-            style={[styles.taproot, taproot]}
-          >
+          <View aria-hidden style={[styles.taproot, taproot]}>
             <Motion.View
               dataSet={ENTRANCE_MARKER}
               style={[styles.taprootFill, { backgroundColor: ground.root }, taprootGrowth]}
             />
-          </Motion.View>
+          </View>
           {wide ? (
             <View aria-hidden style={[styles.sideRoots, { left: `${TAPROOT_X.wide * 100}%` }]}>
               <Svg width="100%" height="100%" viewBox="0 0 120 240">
@@ -281,7 +271,6 @@ const styles = StyleSheet.create({
     top: -24,
     bottom: -14,
     zIndex: 2,
-    transformOrigin: 'top',
   },
   taprootFill: {
     flex: 1,

@@ -33,11 +33,17 @@ export const TRANSITIONS = {
     duration: LOG_DROP.duration,
     easing: cubicBezier('linear'),
   },
-  /** A root or a stem that grows: fast at first, slow at the tip. */
+  /** A stem, or the taproot of a layer, that grows: fast at first, slow at the tip. */
   grow: {
     type: 'timing',
     duration: 1400,
     easing: cubicBezier('cubic-bezier(0.2, 0.7, 0.2, 1)'),
+  },
+  /** A root of the network: an even speed, so a visitor can follow the tip. */
+  root: {
+    type: 'timing',
+    duration: 2000,
+    easing: cubicBezier('cubic-bezier(0.35, 0.15, 0.35, 1)'),
   },
   /** A node at the end of its root: it goes past its size, then back. */
   pop: {
@@ -103,6 +109,7 @@ export const ENTRANCE: TimingTransition = TRANSITIONS.entrance
 
 /** The grow and pop curves as configs, for the same reason. */
 export const GROW: TimingTransition = TRANSITIONS.grow
+export const ROOT: TimingTransition = TRANSITIONS.root
 export const POP: TimingTransition = TRANSITIONS.pop
 export const HOVER: TimingTransition = TRANSITIONS.hover
 export const CRAWL: TimingTransition = TRANSITIONS.crawl
@@ -116,10 +123,17 @@ export const CRAWL: TimingTransition = TRANSITIONS.crawl
 export const THEME_FADE = { duration: 450, curve: 'cubic-bezier(0.2, 0, 0, 1)' }
 
 /**
- * When the sapling and the roots start to grow, in milliseconds from the
- * mount of the hero: the moment the first log hits the ground.
+ * When the sapling starts to grow, in milliseconds from the mount of the hero:
+ * the moment the first log hits the ground.
  */
 export const GROWTH_START = LOG_DROP.firstImpact
+
+/**
+ * When the roots start to grow, in milliseconds from the mount of the hero:
+ * the second log is almost at rest. A root that grows while a log still
+ * bounces gets no attention.
+ */
+export const ROOTS_START = GROWTH_START + 1100
 
 /** The gap between two entrance slots of a page heading, in milliseconds. */
 export const STAGGER_INTERVAL = 70
@@ -162,6 +176,7 @@ declare module '@rootnative/inertia' {
     entrance: TransitionConfig
     drop: TransitionConfig
     grow: TransitionConfig
+    root: TransitionConfig
     pop: TransitionConfig
     hover: TransitionConfig
     orbit: TransitionConfig
