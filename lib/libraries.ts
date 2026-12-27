@@ -31,7 +31,7 @@ export interface Library {
   mark?: string
   /** What the project is for, in one or two words: the label of its node and its card. */
   kind: string
-  /** One short sentence, for the README tiles (`scripts/build-cards.mjs`). The card has the longer `description`. */
+  /** One short sentence, for the hover card of its node. The card in the layers has the longer `description`. */
   tagline: string
   description: string
   /** The status of a library with no `npmPackage`. A published library takes its status from its npm version. */

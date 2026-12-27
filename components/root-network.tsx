@@ -1,7 +1,8 @@
-import { Typography } from '@rootnative/components'
+import { Column, Typography } from '@rootnative/components'
 import { breakpoints } from '@rootnative/core'
 import {
   Motion,
+  Presence,
   useAnimation,
   useInterpolatedStyle,
   useInView,
@@ -16,6 +17,7 @@ import { MotionPath } from '@rootnative/inertia-svg'
 import { Link } from 'expo-router'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import {
+  Platform,
   Pressable,
   StyleSheet,
   View,
@@ -48,8 +50,19 @@ export const WIDE = { width: 1120, height: 600 }
  */
 export const TAPROOT_X = { wide: 1040 / WIDE.width, tall: 4 }
 
-/** A project on the network: its centre, its radius, and the node it hangs from. */
-type Node = { name: string; x: number; y: number; r: number; parent?: string }
+/**
+ * A project on the network: its centre, its radius, and the node it hangs from.
+ * `tip` is the edge of the node that its hover card lines up with, to keep the
+ * card on the screen and off the other nodes. Without it the card is centred.
+ */
+type Node = {
+  name: string
+  x: number
+  y: number
+  r: number
+  parent?: string
+  tip?: 'left' | 'right'
+}
 
 /**
  * The wide network. The four core projects, in the order of the site, hang
@@ -59,11 +72,11 @@ type Node = { name: string; x: number; y: number; r: number; parent?: string }
 const WIDE_NODES: Node[] = [
   { name: 'web', x: 300, y: 200, r: 46 },
   { name: 'ui', x: 590, y: 260, r: 46 },
-  { name: 'inertia', x: 860, y: 220, r: 46 },
+  { name: 'inertia', x: 860, y: 220, r: 46, tip: 'right' },
   // Far enough in that its name stays clear of the depth gauge at 840 wide.
-  { name: 'impulse', x: 1020, y: 160, r: 46 },
-  { name: 'devhub', x: 130, y: 400, r: 32, parent: 'web' },
-  { name: 'loupe', x: 450, y: 430, r: 32, parent: 'ui' },
+  { name: 'impulse', x: 1020, y: 160, r: 46, tip: 'right' },
+  { name: 'devhub', x: 130, y: 400, r: 32, parent: 'web', tip: 'left' },
+  { name: 'loupe', x: 450, y: 430, r: 32, parent: 'ui', tip: 'right' },
   { name: 'game-engine', x: 760, y: 440, r: 32, parent: 'inertia' },
   { name: 'deadwood', x: 920, y: 400, r: 32, parent: 'impulse' },
 ]
@@ -116,7 +129,8 @@ function tallNodes(width: number): Node[] {
     const onRight = index % 2 === 0
     const x = onRight ? right : TALL.left
     const y = TALL.top + index * TALL.pitch
-    const core: Node = { name, x, y, r: TALL.coreRadius }
+    const tip = onRight ? 'right' : 'left'
+    const core: Node = { name, x, y, r: TALL.coreRadius, tip }
     if (!side) {
       return [core]
     }
@@ -129,6 +143,7 @@ function tallNodes(width: number): Node[] {
         y: y + TALL.side.dy,
         r: TALL.side.radius,
         parent: name,
+        tip,
       },
     ]
   })
@@ -247,6 +262,16 @@ const NODE_IN_VIEW = { amount: 0.6, transition: 'pop' } as const
 /** Under the pointer a node is this much larger, and its root this much thicker. */
 const NODE_HOVER_SCALE = 1.1
 const ROOT_HOVER_WIDTH = 1.35
+
+/** The width of the card of a node, and the gap between the two. */
+const TIP_WIDTH = 236
+const TIP_GAP = 10
+/** The card is above its node when the screen has this much space there. */
+const TIP_SPACE = 104
+/** How far a card beside its node starts above the middle of the node. */
+const TIP_RISE = 62
+/** How far the card moves as it fades in. */
+const TIP_TRAVEL = 6
 
 /** The dash and the gap of a thread, and their sum: one step of the pattern. */
 const THREAD_DASH = [3, 6]
@@ -395,6 +420,62 @@ function Thread({ d, flow }: { d: string; flow: SharedValue<number> }) {
   )
 }
 
+/**
+ * Where the card of a node is. With no space above, a core node has it below.
+ * A side node has it beside, because the next layer would cover a card below.
+ */
+type TipPlace = 'above' | 'below' | 'besideLeft' | 'besideRight'
+
+interface NodeTipProps {
+  library: Library
+  place: TipPlace
+  align: Node['tip']
+}
+
+/**
+ * What a project is, in one sentence, while the pointer or the focus is on its
+ * node. It is in the link of the node: the pointer can move onto it, and a
+ * press on it opens the project. The gap to the node is its padding, or the
+ * pointer would leave the link on its way. The layers below have the same
+ * facts, so a screen reader doesn't need it.
+ */
+function NodeTip({ library, place, align }: NodeTipProps) {
+  const ground = useGround()
+  const above = place === 'above'
+  const beside = place === 'besideLeft' || place === 'besideRight'
+  const hidden = { opacity: 0, translateY: above ? TIP_TRAVEL : -TIP_TRAVEL }
+  return (
+    <Motion.View
+      aria-hidden
+      initial={hidden}
+      animate={{ opacity: 1, translateY: 0 }}
+      exit={hidden}
+      transition="hover"
+      style={[styles.tip, TIP_PLACE[place], beside ? null : TIP_ALIGN[align ?? 'centre']]}
+    >
+      <Column
+        gap="xs"
+        px="md"
+        py="sm"
+        style={[styles.tipCard, { backgroundColor: ground.node, borderColor: ground.ring }]}
+      >
+        {/* Here the card can cover the name of the node. */}
+        {above ? null : (
+          <Typography variant="titleSmall" style={[styles.name, { color: ground.onSoil }]}>
+            {library.name}
+          </Typography>
+        )}
+        <Typography variant="bodyMedium" style={{ color: ground.onSoil }}>
+          {library.tagline}
+        </Typography>
+        <Typography variant="labelLarge" style={{ color: ground.link }}>
+          See details ↓
+        </Typography>
+      </Column>
+    </Motion.View>
+  )
+}
+
 type KeyModifiers = Pick<MouseEvent, 'metaKey' | 'ctrlKey' | 'shiftKey' | 'altKey'>
 
 interface NetworkNodeProps {
@@ -434,7 +515,7 @@ function NetworkNode({
   onOpen,
 }: NetworkNodeProps) {
   const ground = useGround()
-  const { name, x, y, r } = node
+  const { name, x, y, r, parent, tip } = node
   const library = LIBRARIES.find((entry) => entry.name === name) as Library
   const ref = useRef<ViewInstance>(null)
   const seen = useInView(ref, NODE_IN_VIEW)
@@ -444,7 +525,9 @@ function NetworkNode({
     { extrapolate: 'extend' },
   )
   const labelSeen = useInterpolatedStyle(seen, { opacity: [0, 1] })
-  // A node that is still hidden takes no clicks.
+  // A node that is still hidden takes no pointer. It shows when it is in view
+  // and its root is there, in either order.
+  const inView = useFirstSeen(ref, NODE_IN_VIEW.amount) !== null
   const [popped, setPopped] = useState(grown)
   useEffect(() => {
     if (!growing) {
@@ -457,6 +540,13 @@ function NetworkNode({
   const half = r + (wide ? 8 : 6) + 1
   // In the tall layout a name is on the inner side of its node.
   const nameOnLeft = !wide && x > width / 2
+  const [tipPlace, setTipPlace] = useState<TipPlace>('above')
+  const activate = () => {
+    const toRight = tip ? tip === 'left' : x < width / 2
+    const noSpaceAbove = parent ? (toRight ? 'besideRight' : 'besideLeft') : 'below'
+    ref.current?.measureInWindow((_x, top) => setTipPlace(top < TIP_SPACE ? noSpaceAbove : 'above'))
+    onActive(name)
+  }
 
   return (
     <Link
@@ -474,11 +564,11 @@ function NetworkNode({
     >
       <Pressable
         accessibilityLabel={`${name}: ${library.kind}`}
-        onHoverIn={() => onActive(name)}
+        onHoverIn={activate}
         onHoverOut={() => onActive(null)}
-        onFocus={() => onActive(name)}
+        onFocus={activate}
         onBlur={() => onActive(null)}
-        pointerEvents={popped ? 'auto' : 'none'}
+        pointerEvents={popped && inView ? 'auto' : 'none'}
         style={StyleSheet.flatten([
           styles.node,
           wide
@@ -488,6 +578,7 @@ function NetworkNode({
                 width: `${((half * 2) / width) * 100}%`,
               }
             : { left: x - half, top: y - half, width: half * 2 },
+          active && styles.nodeActive,
         ])}
       >
         <Motion.View ref={ref} dataSet={ENTRANCE_MARKER} style={[styles.fill, nodeSeen]}>
@@ -570,6 +661,10 @@ function NetworkNode({
             </Typography>
           </Motion.View>
         </Motion.View>
+
+        <Presence>
+          {active ? <NodeTip key="tip" library={library} place={tipPlace} align={tip} /> : null}
+        </Presence>
       </Pressable>
     </Link>
   )
@@ -612,6 +707,19 @@ export function RootNetwork({ layout, wordmark, onTaprootGrown, onOpenProject }:
     return () => timers.forEach(clearTimeout)
   }, [growing, wait, layout])
   const [activeNode, setActiveNode] = useState<string | null>(null)
+  // The card of a node can cover the node next to it, so Escape closes it.
+  useEffect(() => {
+    if (!activeNode || Platform.OS !== 'web') {
+      return
+    }
+    const close = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setActiveNode(null)
+      }
+    }
+    document.addEventListener('keydown', close)
+    return () => document.removeEventListener('keydown', close)
+  }, [activeNode])
   // The dashes of the threads move only while the network is on the screen.
   // At the end of a run the pattern is where it started, so a stop shows no jump.
   const flowing = useOnScreen(boxRef)
@@ -824,6 +932,17 @@ const styles = StyleSheet.create({
   fill: {
     flex: 1,
   },
+  // The card of a node is over the nodes that come after it.
+  nodeActive: {
+    zIndex: 1,
+  },
+  tip: {
+    position: 'absolute',
+    width: TIP_WIDTH,
+  },
+  tipCard: {
+    borderWidth: 1,
+  },
   label: {
     position: 'absolute',
     width: LABEL_WIDTH,
@@ -849,4 +968,30 @@ const styles = StyleSheet.create({
     letterSpacing: 1.5,
     fontSize: 10,
   },
+})
+
+const TIP_PLACE = StyleSheet.create({
+  above: { bottom: '100%', paddingBottom: TIP_GAP },
+  below: { top: '100%', paddingTop: TIP_GAP },
+  besideLeft: {
+    top: '50%',
+    marginTop: -TIP_RISE,
+    right: '100%',
+    width: TIP_WIDTH + TIP_GAP,
+    paddingRight: TIP_GAP,
+  },
+  besideRight: {
+    top: '50%',
+    marginTop: -TIP_RISE,
+    left: '100%',
+    width: TIP_WIDTH + TIP_GAP,
+    paddingLeft: TIP_GAP,
+  },
+})
+
+/** For a card above or below its node. */
+const TIP_ALIGN = StyleSheet.create({
+  left: { left: 0 },
+  centre: { left: '50%', marginLeft: -TIP_WIDTH / 2 },
+  right: { right: 0 },
 })
