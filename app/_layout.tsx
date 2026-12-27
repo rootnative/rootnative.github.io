@@ -1,5 +1,4 @@
 import { PortalHost } from '@rootnative/components'
-import { mdiResolver } from '@rootnative/components/mdi'
 import { ThemeProvider, useTheme, useThemeMode } from '@rootnative/core'
 import { MotionConfig } from '@rootnative/inertia'
 import { SeoProvider, useBrowserThemeColor } from '@rootnative/seo/react'
@@ -15,6 +14,7 @@ import { useMemo } from 'react'
 import { StyleSheet, View } from 'react-native'
 
 import { chooseMode, useDayMode } from '../lib/day-mode'
+import { iconResolver } from '../lib/icons'
 import { TRANSITIONS } from '../lib/motion'
 import { site } from '../lib/site'
 import { darkTheme, lightTheme } from '../lib/theme'
@@ -66,7 +66,7 @@ export default function RootLayout() {
   const mode = useDayMode()
 
   return (
-    <ThemeProvider theme={THEMES} iconResolver={mdiResolver} mode={mode} onModeChange={chooseMode}>
+    <ThemeProvider theme={THEMES} iconResolver={iconResolver} mode={mode} onModeChange={chooseMode}>
       {/* `reducedMotion="user"` is the default. It is written out because this
           site animates on load, and a visitor who asks the OS for less motion
           must get the page with no cascade at all. */}

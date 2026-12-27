@@ -27,7 +27,6 @@
           "backgroundColor": "#0a0a0c"
         }
       ],
-      "@react-native-vector-icons/material-design-icons",
       "expo-font",
       "expo-status-bar"
     ],
