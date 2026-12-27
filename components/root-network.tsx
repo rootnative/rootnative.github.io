@@ -28,7 +28,7 @@ import Svg, { Circle, G, Image as SvgImage, Path } from 'react-native-svg'
 
 import { useGround } from '../lib/accent'
 import { LIBRARIES, type Library } from '../lib/libraries'
-import { ENTRANCE, ENTRANCE_MARKER, HOVER, POP, ROOT, ROOTS_START } from '../lib/motion'
+import { DASH_STEP, ENTRANCE, ENTRANCE_MARKER, HOVER, POP, ROOT, ROOTS_START } from '../lib/motion'
 import { useFirstSeen, useOnScreen } from '../lib/use-on-screen'
 import { MONO_FONT } from '../lib/typography'
 import { wordmarkGeometry, type WordmarkSize } from './wordmark'
@@ -407,7 +407,7 @@ function LoupeIcon({ x, y, size, color }: { x: number; y: number; size: number; 
 /** A dashed thread between two projects. Its dashes move along it while `flow` runs from 0 to 1. */
 function Thread({ d, flow }: { d: string; flow: SharedValue<number> }) {
   const animatedProps = useAnimatedProps(() => ({
-    strokeDashoffset: -flow.value * THREAD_STEP,
+    strokeDashoffset: -Math.round((flow.value * THREAD_STEP) / DASH_STEP) * DASH_STEP,
   }))
   return (
     <AnimatedPath

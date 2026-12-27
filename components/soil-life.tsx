@@ -5,7 +5,7 @@ import { StyleSheet, View, type ViewInstance } from 'react-native'
 import Svg, { Circle, Path } from 'react-native-svg'
 
 import { useGround } from '../lib/accent'
-import { CRAWL } from '../lib/motion'
+import { CRAWL, DASH_STEP, OWN_LAYER } from '../lib/motion'
 import { useOnScreen } from '../lib/use-on-screen'
 import { AnimatedPath, pathLength } from './root-network'
 
@@ -50,6 +50,9 @@ export const SOIL_LIFE: { roots: SoilCreature[]; layers: SoilCreature[][] } = {
 /** A burrow is a wave: this long for one bend, in points. */
 const BEND = 90
 
+/** The strip around a burrow has this much room over and under its bends, for the width of an animal. */
+const STRIP_ROOM = 6
+
 /** A wave across the band at the height `y`, as a path of curves. `pathLength` reads only `M`, `C` and `L`. */
 function burrow(width: number, y: number, bend: number, toLeft: boolean) {
   const bends = Math.max(1, Math.ceil(width / BEND))
@@ -90,7 +93,9 @@ interface DashProps {
 function Dash({ d, part, burrowLength, body, progress, start }: DashProps) {
   const animatedProps = useAnimatedProps(() => {
     const head = ((progress.value + start) % 1) * (burrowLength + body)
-    return { strokeDashoffset: -(head - part.behind - part.length) }
+    return {
+      strokeDashoffset: -Math.round((head - part.behind - part.length) / DASH_STEP) * DASH_STEP,
+    }
   })
   return (
     <AnimatedPath
@@ -189,7 +194,7 @@ function Ants({
   )
   const walk = useAnimation(moving ? 1 : 0, moving ? 'crawl' : 'hover', { from: 0 })
   const animatedProps = useAnimatedProps(() => ({
-    strokeDashoffset: -walk.value * ANT_STEP * ANT_STEPS,
+    strokeDashoffset: -Math.round((walk.value * ANT_STEP * ANT_STEPS) / DASH_STEP) * DASH_STEP,
   }))
   return (
     <AnimatedPath
@@ -254,7 +259,9 @@ export function SoilLife({ creatures, lanes }: SoilLifeProps) {
   const moving = onScreen && !still
   const [box, setBox] = useState({ width: 0, height: 0 })
   const laneY = (lane: Lane) => (lane === 'top' ? lanes.top : box.height - lanes.bottom)
-  const mover = { width: box.width, bend: lanes.bend, moving, still }
+  // Each burrow has a small drawing of its own, so a step of its animal paints only that.
+  const strip = (lanes.bend + STRIP_ROOM) * 2
+  const mover = { width: box.width, y: strip / 2, bend: lanes.bend, moving, still }
 
   return (
     <View
@@ -265,18 +272,8 @@ export function SoilLife({ creatures, lanes }: SoilLifeProps) {
         setBox({ width: nativeEvent.layout.width, height: nativeEvent.layout.height })
       }
     >
-      {box.width > 0 ? (
-        <>
-          <Svg width="100%" height="100%">
-            {creatures.map((creature, index) =>
-              creature.kind === 'grub' ? null : creature.kind === 'ants' ? (
-                <Ants key={index} creature={creature} y={laneY(creature.lane)} {...mover} />
-              ) : (
-                <Crawler key={index} creature={creature} y={laneY(creature.lane)} {...mover} />
-              ),
-            )}
-          </Svg>
-          {creatures.map((creature, index) =>
+      {box.width > 0
+        ? creatures.map((creature, index) =>
             creature.kind === 'grub' ? (
               <Grub
                 key={index}
@@ -284,10 +281,22 @@ export function SoilLife({ creatures, lanes }: SoilLifeProps) {
                 y={laneY(creature.lane)}
                 moving={moving}
               />
-            ) : null,
-          )}
-        </>
-      ) : null}
+            ) : (
+              <View
+                key={index}
+                style={[styles.strip, { top: laneY(creature.lane) - strip / 2, height: strip }]}
+              >
+                <Svg width="100%" height="100%">
+                  {creature.kind === 'ants' ? (
+                    <Ants creature={creature} {...mover} />
+                  ) : (
+                    <Crawler creature={creature} {...mover} />
+                  )}
+                </Svg>
+              </View>
+            ),
+          )
+        : null}
     </View>
   )
 }
@@ -302,7 +311,14 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     pointerEvents: 'none',
   },
+  strip: {
+    ...OWN_LAYER,
+    position: 'absolute',
+    left: 0,
+    right: 0,
+  },
   grub: {
+    ...OWN_LAYER,
     position: 'absolute',
     width: GRUB_SIZE,
     height: GRUB_SIZE,

@@ -7,6 +7,7 @@ import Svg, { Circle, Path } from 'react-native-svg'
 import { useGround } from '../lib/accent'
 import { useSeason } from '../lib/day-mode'
 import type { Season } from '../lib/daylight'
+import { OWN_LAYER } from '../lib/motion'
 import { useOnScreen } from '../lib/use-on-screen'
 
 /** What falls in a season. The summer has a clear sky. */
@@ -291,6 +292,7 @@ const styles = StyleSheet.create({
     pointerEvents: 'none',
   },
   piece: {
+    ...OWN_LAYER,
     position: 'absolute',
     top: 0,
   },

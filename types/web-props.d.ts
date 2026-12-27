@@ -26,6 +26,8 @@ declare module 'react-native' {
   interface ViewStyle {
     /** The space that the browser keeps above an element when an address with its `#id` opens. */
     scrollMarginTop?: number
+    /** Gives an element a layer of its own in the browser. See `OWN_LAYER` in `lib/motion.ts`. */
+    willChange?: 'transform'
   }
 
   interface TextProps {

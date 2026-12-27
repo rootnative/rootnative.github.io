@@ -115,6 +115,18 @@ export const HOVER: TimingTransition = TRANSITIONS.hover
 export const CRAWL: TimingTransition = TRANSITIONS.crawl
 
 /**
+ * For a part that moves in a loop with no end. Safari paints a part with no
+ * layer of its own together with the still art around it, in each frame.
+ */
+export const OWN_LAYER = { willChange: 'transform' } as const
+
+/**
+ * A slow dash moves by this part of a point, so the browser paints it only when
+ * a visitor can see a change: a thread about 17 times in a second, not 60.
+ */
+export const DASH_STEP = 1 / 3
+
+/**
  * The fade of the page colours when the theme changes: the standard curve, a
  * little slower than `hover`. This is the one curve that CSS runs and not
  * inertia: a change of the theme changes each coloured element in one render,
