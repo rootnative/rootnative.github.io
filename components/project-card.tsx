@@ -1,7 +1,8 @@
 import { Box, Column, Icon, Row, Typography } from '@rootnative/components'
 import { Motion, useGesture, useInterpolatedStyle } from '@rootnative/inertia'
 import { Link } from 'expo-router'
-import { StyleSheet } from 'react-native'
+import { Fragment } from 'react'
+import { StyleSheet, Text } from 'react-native'
 
 import { useGround } from '../lib/accent'
 import { statusFromVersion, type Library } from '../lib/libraries'
@@ -87,7 +88,15 @@ export function ProjectCard({
               { color: ground.onSoil, backgroundColor: ground.code, borderLeftColor: ground.ring },
             ]}
           >
-            {install}
+            {/* A line breaks only at a space. The browser can also break after a hyphen,
+              and `@rootnative/web-` above `expo` reads as two words. On the web a nested
+              `Text` with `numberOfLines={1}` is a span with `white-space: nowrap`. */}
+            {install.split(' ').map((word, index) => (
+              <Fragment key={index}>
+                {index === 0 ? null : ' '}
+                <Text numberOfLines={1}>{word}</Text>
+              </Fragment>
+            ))}
           </Typography>
         ) : null}
         <Row align="center" justify="space-between" wrap gap="sm" style={styles.footer}>
