@@ -1,6 +1,6 @@
 # Root Native
 
-> Root Native is a set of open-source libraries and tools for React Native and Expo apps. Each package works alone, and they work best together.
+> Root Native is a set of open-source libraries and tools for React Native and Expo apps. Take the packages that you need: only Root Native UI needs another project, `@rootnative/inertia`, for its motion.
 
 Every package is on npm under the `@rootnative` scope, with the MIT license. Each project has its own docs and its own `llms.txt` with the full API. Read that file before you write code with a package.
 

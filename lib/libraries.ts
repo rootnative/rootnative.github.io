@@ -197,7 +197,7 @@ export const GROUPS: LibraryGroupInfo[] = [
     group: 'core',
     title: 'The core',
     description:
-      'A web runtime, components, animation and gestures: the interface and how it behaves. Each one works alone, and they work best together.',
+      'A web runtime, components, animation and gestures: the interface and how it behaves. Take what you need: only ui needs another one, inertia, for its motion.',
   },
   {
     group: 'more',
