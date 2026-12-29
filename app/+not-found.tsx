@@ -37,7 +37,7 @@ export default function NotFoundScreen() {
         <Column gap="xl" px="lg" style={styles.page}>
           <SiteHeader />
 
-          <Column gap="lg" justify="center" style={styles.message}>
+          <Column role="main" gap="lg" justify="center" style={styles.message}>
             <Stagger interval={STAGGER_INTERVAL}>
               <Rise>
                 <Row align="center" gap="sm">

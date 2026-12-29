@@ -9,10 +9,9 @@ import { lightTheme } from '../lib/theme'
 import { BuiltWith } from './built-with'
 import { Button } from './button'
 import { LinkButton } from './link-button'
-import { Fireworks, NewYear } from './new-year'
+import { NewYear } from './new-year'
 import { RootNetwork, type NetworkLayout } from './root-network'
-import { SeasonGround, SeasonSky } from './season'
-import { SiteHeader } from './site-header'
+import { SeasonGround } from './season'
 import { Sky } from './sky'
 import { Grass, PageWidth, SoilBand } from './soil'
 import { SOIL_LIFE, SoilLife } from './soil-life'
@@ -66,7 +65,7 @@ const ROOTS_LANES = { top: 16, bottom: 0, bend: 3 }
 interface HomeHeroProps {
   /** Scrolls to the layers below the hero. */
   onDigIn: () => void
-  /** Reports where the ground line is, in points from the top of the page. */
+  /** Reports where the ground line is, in points from the top of the parent. */
   onGroundLayout?: (y: number) => void
   /** The taproot is at the bottom of the hero. */
   onTaprootGrown?: () => void
@@ -75,8 +74,8 @@ interface HomeHeroProps {
 }
 
 /**
- * The top of the home page: the tagline, the wordmark on the ground, and the
- * projects as roots in the soil under it.
+ * The top of the home page, below the header: the tagline, the wordmark on the
+ * ground, and the projects as roots in the soil under it.
  *
  * Rule 2 of the static-export rules: each breakpoint value starts at its
  * `compact` entry, so the static HTML has the phone layout. The `wide`
@@ -103,10 +102,7 @@ export function HomeHero({
   return (
     <>
       <Box>
-        <SeasonSky />
-        <Fireworks />
-        <PageWidth gap={space.page} style={phone && styles.widePage}>
-          <SiteHeader />
+        <PageWidth gap={space.page} style={phone ? styles.widePage : styles.page}>
           <Column gap={space.stack} style={phone ? styles.wideIntro : styles.top}>
             <Row align="center" gap="sm">
               <Box style={[styles.rule, { backgroundColor: accent.text }]} />
@@ -229,6 +225,10 @@ const TITLE_FONT = typography[TITLE_VARIANT.medium]
 const fromMedium = (style: TextStyle) => ({ unstable_minWidth: { [MEDIUM]: style } })
 
 const styles = StyleSheet.create({
+  // The space below the header is one more gap of the page.
+  page: {
+    paddingTop: spacing[SPACE.roomy.page],
+  },
   top: {
     paddingTop: TOP_PADDING,
   },
@@ -255,7 +255,10 @@ const styles = StyleSheet.create({
     ...LEDE.phone,
     ...fromMedium({ fontSize: typography.titleMedium.fontSize, lineHeight: LEDE.lineHeight }),
   },
-  widePage: fromMedium({ gap: spacing[SPACE.roomy.page] }),
+  widePage: {
+    paddingTop: spacing[SPACE.phone.page],
+    ...fromMedium({ gap: spacing[SPACE.roomy.page], paddingTop: spacing[SPACE.roomy.page] }),
+  },
   wideIntro: fromMedium({ gap: spacing[SPACE.roomy.stack], paddingTop: TOP_PADDING }),
   wideGrid: fromMedium({
     rowGap: spacing[SPACE.roomy.grid],

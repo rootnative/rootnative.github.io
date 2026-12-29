@@ -15,10 +15,14 @@ import {
 
 import { DepthGauge, gaugeRoom, type DepthZone } from '../components/depth-gauge'
 import { HomeHero } from '../components/home-hero'
+import { Fireworks } from '../components/new-year'
 import { CARD_MARGIN, ProjectCard } from '../components/project-card'
 import { type NetworkLayout } from '../components/root-network'
+import { SeasonSky } from '../components/season'
 import { SeedBank } from '../components/seed-bank'
 import { SiteFooter } from '../components/site-footer'
+import { SiteHeader } from '../components/site-header'
+import { PageWidth } from '../components/soil'
 import { SoilLayer } from '../components/soil-layer'
 import { GROUPS, LIBRARIES } from '../lib/libraries'
 import { PAGE_DESCRIPTION, PAGE_TITLE, SHARE_CARD, site } from '../lib/site'
@@ -54,10 +58,18 @@ export default function HomeScreen() {
   const { scrollY, maxScrollY, onScroll } = useScroll()
   // "Dig in" scrolls to the layers. The page scrolls inside a `ScrollView`, not
   // the document, so an `#anchor` link would not move it.
-  const [layers, setLayers] = useState({ y: 0, height: 0 })
+  // A layout position is from the top of the parent, and `main` starts below the
+  // header. So each position in `main` gets the top of `main` added.
+  const [mainY, setMainY] = useState(0)
+  const [layersInMain, setLayersInMain] = useState({ y: 0, height: 0 })
+  const layers = useMemo(
+    () => ({ y: mainY + layersInMain.y, height: layersInMain.height }),
+    [mainY, layersInMain],
+  )
   // The depth gauge names the part of the ground that is on the screen: the
   // soil of the hero, each layer, then the bedrock of the footer.
-  const [groundY, setGroundY] = useState(0)
+  const [groundInMain, setGroundInMain] = useState(0)
+  const groundY = groundInMain > 0 ? mainY + groundInMain : 0
   const [layerTops, setLayerTops] = useState<number[]>([])
   // The layers carry on the taproot of the hero, so they wait for it. A visitor
   // who jumps past the hero never sees that root grow, so then they don't wait.
@@ -125,58 +137,68 @@ export default function HomeScreen() {
         scrollEventThrottle={16}
         contentContainerStyle={styles.scroll}
       >
-        <HomeHero
-          onDigIn={() => scrollRef.current?.scrollTo({ y: layers.y, animated: true })}
-          onGroundLayout={setGroundY}
-          onTaprootGrown={() => setTaprootGrown(true)}
-          onOpenProject={openProject}
-        />
+        {/* Behind the header and the hero, down to the ground. */}
+        <View style={[styles.sky, { height: groundY }]}>
+          <SeasonSky />
+          <Fireworks />
+        </View>
+        <PageWidth>
+          <SiteHeader />
+        </PageWidth>
+        <View role="main" onLayout={({ nativeEvent }) => setMainY(nativeEvent.layout.y)}>
+          <HomeHero
+            onDigIn={() => scrollRef.current?.scrollTo({ y: layers.y, animated: true })}
+            onGroundLayout={setGroundInMain}
+            onTaprootGrown={() => setTaprootGrown(true)}
+            onOpenProject={openProject}
+          />
 
-        <View
-          ref={layersRef}
-          onLayout={({ nativeEvent }) =>
-            setLayers({ y: nativeEvent.layout.y, height: nativeEvent.layout.height })
-          }
-        >
-          {GROUPS.map(({ group, title, description }, index) => {
-            const libraries = LIBRARIES.filter((library) => library.group === group)
-            return (
-              <SoilLayer
-                key={group}
-                index={index}
-                depth={DEPTHS[index] ?? ''}
-                title={title}
-                description={description}
-                layout={layout}
-                taprootGrown={taprootGrown}
-                columns={libraries.length > 3 ? 2 : libraries.length}
-                onLayout={({ nativeEvent }) => setLayerTop(index, nativeEvent.layout.y)}
-              >
-                {libraries.map((library) => (
-                  <ProjectCard
-                    key={library.name}
-                    ref={(card) => {
-                      cards.current[library.name] = card
-                    }}
-                    highlighted={opened?.name === library.name}
-                    {...library}
-                  />
-                ))}
-              </SoilLayer>
-            )
-          })}
-          <SoilLayer
-            index={GROUPS.length}
-            depth={DEPTHS[GROUPS.length] ?? ''}
-            title="Built with Root Native"
-            description="Apps that grew from these roots. Add your app with a pull request."
-            layout={layout}
-            taprootGrown={taprootGrown}
-            columns={1}
-            onLayout={({ nativeEvent }) => setLayerTop(GROUPS.length, nativeEvent.layout.y)}
+          <View
+            ref={layersRef}
+            onLayout={({ nativeEvent }) =>
+              setLayersInMain({ y: nativeEvent.layout.y, height: nativeEvent.layout.height })
+            }
           >
-            <SeedBank />
-          </SoilLayer>
+            {GROUPS.map(({ group, title, description }, index) => {
+              const libraries = LIBRARIES.filter((library) => library.group === group)
+              return (
+                <SoilLayer
+                  key={group}
+                  index={index}
+                  depth={DEPTHS[index] ?? ''}
+                  title={title}
+                  description={description}
+                  layout={layout}
+                  taprootGrown={taprootGrown}
+                  columns={libraries.length > 3 ? 2 : libraries.length}
+                  onLayout={({ nativeEvent }) => setLayerTop(index, nativeEvent.layout.y)}
+                >
+                  {libraries.map((library) => (
+                    <ProjectCard
+                      key={library.name}
+                      ref={(card) => {
+                        cards.current[library.name] = card
+                      }}
+                      highlighted={opened?.name === library.name}
+                      {...library}
+                    />
+                  ))}
+                </SoilLayer>
+              )
+            })}
+            <SoilLayer
+              index={GROUPS.length}
+              depth={DEPTHS[GROUPS.length] ?? ''}
+              title="Built with Root Native"
+              description="Apps that grew from these roots. Add your app with a pull request."
+              layout={layout}
+              taprootGrown={taprootGrown}
+              columns={1}
+              onLayout={({ nativeEvent }) => setLayerTop(GROUPS.length, nativeEvent.layout.y)}
+            >
+              <SeedBank />
+            </SoilLayer>
+          </View>
         </View>
 
         <SiteFooter gaugeRoom={gaugeRoom(gauge, pageWidth)} />
@@ -189,5 +211,12 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   scroll: {
     flexGrow: 1,
+  },
+  sky: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    pointerEvents: 'none',
   },
 })

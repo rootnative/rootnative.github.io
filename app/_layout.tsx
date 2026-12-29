@@ -74,11 +74,11 @@ export default function RootLayout() {
         <SeoProvider site={site}>
           <NavigationTheme>
             {/* The popup of `BuiltWith` renders in the layer of this host,
-                over the page and outside `<main>`. */}
+                over the page. */}
             <PortalHost>
-              {/* `main` renders `<main>` on the web, one per page, around the
-                  screen. The footer of the home page is the `contentinfo`. */}
-              <View role="main" style={styles.main}>
+              {/* Each page has its own `main`, between the header and the footer:
+                  the two are landmarks of the page only outside `main`. */}
+              <View style={styles.screen}>
                 <Stack screenOptions={{ headerShown: false }} />
               </View>
             </PortalHost>
@@ -91,7 +91,7 @@ export default function RootLayout() {
 }
 
 const styles = StyleSheet.create({
-  main: {
+  screen: {
     flex: 1,
   },
 })

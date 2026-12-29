@@ -61,44 +61,46 @@ export default function ShowcaseScreen() {
         <Column gap="xl" px="lg" style={styles.page}>
           <SiteHeader />
 
-          <Column gap="md">
-            <Stagger interval={STAGGER_INTERVAL}>
-              <Rise fade={false}>
-                <Typography
-                  level={1}
-                  variant={titleVariant}
-                  {...firstPaint('text')}
-                  style={[
-                    styles.title,
-                    titleVariant === TITLE_VARIANT.compact && styles.titleWidths,
-                  ]}
-                >
-                  Built with Root Native
-                </Typography>
-              </Rise>
-              <Rise fade={false}>
-                <Typography
-                  variant="titleLarge"
-                  {...firstPaint('muted')}
-                  style={[styles.lead, { color: theme.colors.onSurfaceVariant }]}
-                >
-                  Apps that use the Root Native projects. The developer of each app added it with a
-                  pull request.
-                </Typography>
-              </Rise>
-            </Stagger>
-          </Column>
+          <Column role="main" gap="xl">
+            <Column gap="md">
+              <Stagger interval={STAGGER_INTERVAL}>
+                <Rise fade={false}>
+                  <Typography
+                    level={1}
+                    variant={titleVariant}
+                    {...firstPaint('text')}
+                    style={[
+                      styles.title,
+                      titleVariant === TITLE_VARIANT.compact && styles.titleWidths,
+                    ]}
+                  >
+                    Built with Root Native
+                  </Typography>
+                </Rise>
+                <Rise fade={false}>
+                  <Typography
+                    variant="titleLarge"
+                    {...firstPaint('muted')}
+                    style={[styles.lead, { color: theme.colors.onSurfaceVariant }]}
+                  >
+                    Apps that use the Root Native projects. The developer of each app added it with
+                    a pull request.
+                  </Typography>
+                </Rise>
+              </Stagger>
+            </Column>
 
-          <Grid columns={GRID_COLUMNS} gap="lg">
-            {SHOWCASE_APPS.map((app) => (
-              <Grid.Cell key={app.slug} span={SPAN}>
-                <ShowcaseCard {...app} />
+            <Grid columns={GRID_COLUMNS} gap="lg">
+              {SHOWCASE_APPS.map((app) => (
+                <Grid.Cell key={app.slug} span={SPAN}>
+                  <ShowcaseCard {...app} />
+                </Grid.Cell>
+              ))}
+              <Grid.Cell span={SPAN}>
+                <AddYourAppCard />
               </Grid.Cell>
-            ))}
-            <Grid.Cell span={SPAN}>
-              <AddYourAppCard />
-            </Grid.Cell>
-          </Grid>
+            </Grid>
+          </Column>
         </Column>
         <SiteFooter />
       </Motion.ScrollView>
