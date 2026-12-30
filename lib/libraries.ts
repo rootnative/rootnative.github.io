@@ -4,6 +4,7 @@ import {
   MARK_GAME_ENGINE,
   MARK_IMPULSE,
   MARK_INERTIA,
+  MARK_LOUPE,
   MARK_UI,
   MARK_WEB,
 } from './brand-marks'
@@ -148,6 +149,7 @@ export const LIBRARIES: Library[] = [
     tagline: 'Exact layout numbers for your AI agent.',
     group: 'more',
     icon: 'magnify-scan',
+    mark: MARK_LOUPE,
     description:
       'Layout checks for iOS and Android, built for AI agents. Your agent gets exact numbers, not a guess from a screenshot.',
     status: 'experimental',

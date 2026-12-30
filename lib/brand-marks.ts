@@ -49,4 +49,7 @@ export const MARK_DEVHUB = `${RAW}/rootnative/devhub/main/assets/brand/devhub-ma
 /** The version for a dark surface: the bark of the light one is hard to see on the soil. */
 export const MARK_DEADWOOD = `${RAW}/rootnative/deadwood/main/assets/brand/deadwood-mark-dark.png`
 
+/** The version for a dark surface: the glass of the light one is hard to see on the soil. */
+export const MARK_LOUPE = `${RAW}/rootnative/loupe/main/assets/brand/loupe-mark-dark.png`
+
 export const MARK_WEB = `${RAW}/rootnative/web/main/assets/brand/web-mark.png`

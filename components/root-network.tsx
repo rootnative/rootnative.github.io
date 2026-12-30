@@ -387,23 +387,6 @@ function hairRoot(x: number, index: number) {
   return `M${x} 0 C${x} ${length * 0.5} ${x + bend} ${length * 0.7} ${x + bend * 1.4} ${length}`
 }
 
-/** loupe has no brand mark: a magnifier inside the four corners of a scan frame. */
-function LoupeIcon({ x, y, size, color }: { x: number; y: number; size: number; color: string }) {
-  const s = size / 24
-  return (
-    <G
-      transform={`translate(${x - size / 2} ${y - size / 2}) scale(${s})`}
-      fill="none"
-      stroke={color}
-      strokeWidth={2}
-    >
-      <Path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5" />
-      <Circle cx={11.5} cy={11.5} r={3.5} />
-      <Path d="M14.2 14.2L17 17" />
-    </G>
-  )
-}
-
 /** A dashed thread between two projects. Its dashes move along it while `flow` runs from 0 to 1. */
 function Thread({ d, flow }: { d: string; flow: SharedValue<number> }) {
   const animatedProps = useAnimatedProps(() => ({
@@ -622,9 +605,7 @@ function NetworkNode({
                     width={r * 1.15}
                     height={r * 1.15}
                   />
-                ) : (
-                  <LoupeIcon x={x} y={y} size={r * 1.1} color={ground.onSoil} />
-                )}
+                ) : null}
               </Svg>
             </Motion.View>
           </Motion.View>
