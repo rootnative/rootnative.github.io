@@ -1,9 +1,10 @@
 {
-  "@rootnative/web": "0.3.0",
-  "@rootnative/components": "0.1.3",
-  "@rootnative/inertia": "0.1.3",
-  "@rootnative/impulse": "0.0.4",
+  "@rootnative/web": "0.3.1",
+  "@rootnative/components": "0.2.3",
+  "@rootnative/inertia": "0.1.5",
+  "@rootnative/impulse": "0.0.6",
   "@rootnative/devhub": "0.0.0-alpha.1",
-  "@rootnative/loupe": "0.0.3",
+  "@rootnative/loupe": "0.1.4",
+  "@rootnative/deadwood": "0.0.0-alpha.2",
   "@rootnative/game-engine": "0.0.0-alpha.2"
 }

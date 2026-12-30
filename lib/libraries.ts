@@ -167,9 +167,12 @@ export const LIBRARIES: Library[] = [
     mark: MARK_DEADWOOD,
     description:
       'Finds the code and assets that your React Native or Expo app ships but never uses, and tells you how to cut them.',
-    status: 'in the lab',
+    status: 'experimental',
+    npmPackage: '@rootnative/deadwood',
+    install: 'npx @rootnative/deadwood check dist',
     meta: 'A CLI that reads your Expo export',
     githubUrl: 'https://github.com/rootnative/deadwood',
+    docsUrl: 'https://rootnative.org/deadwood/',
   },
   {
     name: 'game-engine',
