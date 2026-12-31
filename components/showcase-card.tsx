@@ -36,6 +36,10 @@ function isGitHub(url: string) {
  * One screenshot at a fixed height. The file is on the host of the app, so its
  * size is known only after it loads: it starts at the shape of a phone screen,
  * which most entries are. A file that fails to load takes no space.
+ *
+ * Each image of a card is `lazy`: React then adds no preload link for it to the
+ * server HTML. A card shows only after the JavaScript runs, and each preload
+ * link made the first paint of the page later.
  */
 function Screenshot({ uri, alt }: { uri: string; alt: string }) {
   const [ratio, setRatio] = useState(PHONE_RATIO)
@@ -60,6 +64,7 @@ function Screenshot({ uri, alt }: { uri: string; alt: string }) {
     <Image
       source={{ uri }}
       accessibilityLabel={alt}
+      loading="lazy"
       resizeMode="cover"
       style={[styles.screenshot, { width: SCREENSHOT_HEIGHT * ratio }]}
     />
@@ -83,7 +88,7 @@ function BuiltWithPill({ name, mark, icon }: BuiltWith) {
     >
       <Row align="center" gap="xs">
         {mark ? (
-          <Image source={{ uri: mark }} style={styles.pillMark} />
+          <Image source={{ uri: mark }} loading="lazy" style={styles.pillMark} />
         ) : (
           <Icon source={icon} size={16} color={theme.colors.onSurfaceVariant} />
         )}
@@ -131,13 +136,18 @@ export function ShowcaseCard({
 
         <Column p="lg" gap="md" flex={1}>
           <Row align="center" gap="md">
-            <Image source={{ uri: icon }} accessibilityLabel={`${name} icon`} style={styles.icon} />
+            <Image
+              source={{ uri: icon }}
+              accessibilityLabel={`${name} icon`}
+              loading="lazy"
+              style={styles.icon}
+            />
             <Column gap="xs" flex={1}>
               <Typography level={2} variant="headlineSmall">
                 {name}
               </Typography>
               <Row align="center" gap="xs">
-                <Image source={{ uri: avatarUrl(author) }} style={styles.avatar} />
+                <Image source={{ uri: avatarUrl(author) }} loading="lazy" style={styles.avatar} />
                 <Typography variant="labelLarge" style={muted}>
                   by {author}
                 </Typography>
