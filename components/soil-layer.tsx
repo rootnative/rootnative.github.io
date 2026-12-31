@@ -63,7 +63,7 @@ const TAPROOTS = TAPROOT_WIDTH.wide.map((wideWidth, index) => {
  */
 const LANES = {
   wide: { top: 38, bottom: 54, bend: 7 },
-  tall: { top: 18, bottom: 33, bend: 4 },
+  tall: { top: 18, bottom: 29, bend: 4 },
 }
 
 /**
