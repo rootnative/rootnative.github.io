@@ -251,9 +251,11 @@ const GROWN_AFTER = 5000
 /**
  * The network grows when this share of it is in view. On a laptop and on a
  * phone the first screen ends just below the grass, so a network that grows at
- * the load is complete before the visitor scrolls to it.
+ * the load is complete before the visitor scrolls to it. The first screen of a
+ * desktop shows about a third of the wide network, so that one waits for more:
+ * for "Dig in", or for a scroll that brings most of it into view.
  */
-const NETWORK_IN_VIEW = 0.25
+const NETWORK_IN_VIEW = { wide: 0.6, tall: 0.25 }
 /** Until then a main root shows this much of its length, as a hint to scroll. */
 const HINT_LENGTH = 110
 
@@ -669,7 +671,11 @@ interface RootNetworkProps {
 export function RootNetwork({ layout, wordmark, onTaprootGrown, onOpenProject }: RootNetworkProps) {
   const ground = useGround()
   const boxRef = useRef<ViewInstance>(null)
-  const seenAt = useFirstSeen(boxRef, NETWORK_IN_VIEW)
+  // One watch for each layout: the page starts in the tall layout on each
+  // screen, and a sight of that one must not start the wide one.
+  const seenWideAt = useFirstSeen(boxRef, NETWORK_IN_VIEW.wide)
+  const seenTallAt = useFirstSeen(boxRef, NETWORK_IN_VIEW.tall)
+  const seenAt = layout === 'wide' ? seenWideAt : seenTallAt
   // With reduced motion nothing grows, so there is nothing to wait for.
   const reduceMotion = useShouldReduceMotion()
   const growing = reduceMotion || seenAt !== null
