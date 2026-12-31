@@ -63,7 +63,7 @@ const MEDIUM_BUTTON = { height: 56, paddingVertical: 15, icon: 24 }
 const ROOTS_LANES = { top: 16, bottom: 0, bend: 3 }
 
 interface HomeHeroProps {
-  /** Scrolls to the layers below the hero. */
+  /** Scrolls to the root network, at the ground line. */
   onDigIn: () => void
   /** Reports where the ground line is, in points from the top of the parent. */
   onGroundLayout?: (y: number) => void

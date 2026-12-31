@@ -56,8 +56,9 @@ export default function HomeScreen() {
   const layout = useBreakpointValue<NetworkLayout>({ compact: 'tall', expanded: 'wide' })
   const scrollRef = useRef<ScrollViewInstance>(null)
   const { scrollY, maxScrollY, onScroll } = useScroll()
-  // "Dig in" scrolls to the layers. The page scrolls inside a `ScrollView`, not
-  // the document, so an `#anchor` link would not move it.
+  // "Dig in" scrolls to the ground line, so the visitor sees the roots grow. The
+  // page scrolls inside a `ScrollView`, not the document, so an `#anchor` link
+  // would not move it.
   // A layout position is from the top of the parent, and `main` starts below the
   // header. So each position in `main` gets the top of `main` added.
   const [mainY, setMainY] = useState(0)
@@ -147,7 +148,7 @@ export default function HomeScreen() {
         </PageWidth>
         <View role="main" onLayout={({ nativeEvent }) => setMainY(nativeEvent.layout.y)}>
           <HomeHero
-            onDigIn={() => scrollRef.current?.scrollTo({ y: layers.y, animated: true })}
+            onDigIn={() => scrollRef.current?.scrollTo({ y: groundY, animated: true })}
             onGroundLayout={setGroundInMain}
             onTaprootGrown={() => setTaprootGrown(true)}
             onOpenProject={openProject}
