@@ -14,16 +14,23 @@ interface BrandMarkProps {
    * and needs one, or it draws as a black box on a light page.
    */
   radius?: number
+  /**
+   * For a mark below the first screen. React then writes no preload link for it
+   * in the server HTML. Many of these links make the first paint of a page
+   * later on a desktop.
+   */
+  lazy?: boolean
 }
 
 /** Draws a brand mark from its source on GitHub. */
-export function BrandMark({ uri, size, label, radius }: BrandMarkProps) {
+export function BrandMark({ uri, size, label, radius, lazy = false }: BrandMarkProps) {
   return (
     <Image
       source={{ uri }}
       style={{ width: size, height: size, borderRadius: radius }}
       resizeMode="contain"
       accessibilityLabel={label}
+      loading={lazy ? 'lazy' : undefined}
     />
   )
 }

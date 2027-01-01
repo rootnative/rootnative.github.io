@@ -90,7 +90,7 @@ export function ProjectCard({
           a second rule over it, which grows from the left edge. */}
         <Motion.View style={[styles.fullRule, { backgroundColor: ground.ring }, fullRule]} />
         {mark ? (
-          <BrandMark uri={mark} size={MARK_SIZE} label={`${name} logo`} />
+          <BrandMark uri={mark} size={MARK_SIZE} label={`${name} logo`} lazy />
         ) : (
           <Icon source={icon} size={MARK_SIZE} color={ground.onSoil} />
         )}
