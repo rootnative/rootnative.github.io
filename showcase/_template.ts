@@ -6,7 +6,7 @@ export default {
   name: 'Your app',
   tagline: 'One sentence that says what the app does.',
   author: 'your-github-user-name',
-  packages: ['@rootnative/components', '@rootnative/core'],
+  packages: ['@rootnative/core', '@rootnative/material3'],
   platforms: ['ios', 'android'],
   links: {
     source: 'https://github.com/your-github-user-name/your-app',

@@ -34,6 +34,7 @@ const LIBRARY_OF: Record<ShowcasePackage, string> = {
   '@rootnative/components': 'ui',
   '@rootnative/core': 'ui',
   '@rootnative/icons': 'ui',
+  '@rootnative/material3': 'ui',
   '@rootnative/seo': 'seo',
   '@rootnative/inertia': 'inertia',
   '@rootnative/impulse': 'impulse',

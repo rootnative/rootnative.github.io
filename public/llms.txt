@@ -7,7 +7,7 @@ Every package is on npm under the `@rootnative` scope, with the MIT license. Eac
 ## Projects
 
 - [@rootnative/web](https://rootnative.org/web/): A web runtime for React Native apps, in place of react-native-web. The app imports `react-native` and runs in the browser as a real web app, with semantic HTML, atomic CSS and server rendering.
-- [Root Native UI](https://rootnative.org/ui/): Material Design 3 components for React Native that run in Expo Go. A theme engine takes any other design system. Packages: `@rootnative/components`, `@rootnative/core`, `@rootnative/icons` and the `rootnative` CLI.
+- [Root Native UI](https://rootnative.org/ui/): Components for React Native that run in Expo Go. Material Design 3 is the default look, and the theme engine takes any other design system. Packages: `@rootnative/core` (the theme engine), `@rootnative/material3` (the Material Design 3 components and themes), `@rootnative/icons` and the `rootnative` CLI.
 - [@rootnative/inertia](https://rootnative.org/inertia/): Declarative animations for React Native, built on Reanimated. An animation is a prop on a component, with no shared values or worklets to write. Add-ons: `@rootnative/inertia-gestures`, `@rootnative/inertia-gradients`, `@rootnative/inertia-svg`.
 - [@rootnative/impulse](https://rootnative.org/impulse/): Declarative gestures for React Native, built on Gesture Handler. You write one hook for each intent, such as a tap, a drag or a long press, in place of a builder chain.
 - [@rootnative/devhub](https://rootnative.org/devhub/): Keep every Expo development build, and open any one on a simulator. A CLI and a local page download your EAS builds, find the build that matches your native code, and install it.

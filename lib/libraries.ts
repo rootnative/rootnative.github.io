@@ -89,7 +89,7 @@ export const LIBRARIES: Library[] = [
     description:
       'Material Design 3 is the default look, not the only one. Change the theme, one component, or its source code.',
     status: 'stable',
-    npmPackage: '@rootnative/components',
+    npmPackage: '@rootnative/core',
     install: 'npx rootnative create my-app',
     meta: 'Components, theme engine, icons and a CLI',
     githubUrl: 'https://github.com/rootnative/ui',

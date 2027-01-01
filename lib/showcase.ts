@@ -7,6 +7,7 @@ export type ShowcasePackage =
   | '@rootnative/icons'
   | '@rootnative/impulse'
   | '@rootnative/inertia'
+  | '@rootnative/material3'
   | '@rootnative/seo'
   | '@rootnative/web'
   | '@rootnative/web-expo'
