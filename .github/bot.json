@@ -3,5 +3,8 @@
     "repro": false,
     "version": false,
     "sdk": false
+  },
+  "pr": {
+    "template": false
   }
 }
