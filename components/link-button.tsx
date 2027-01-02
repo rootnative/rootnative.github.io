@@ -1,4 +1,4 @@
-import type { ButtonProps } from '@rootnative/components'
+import type { ButtonProps } from '@rootnative/material3'
 import { Link } from 'expo-router'
 
 import { Button } from './button'
@@ -11,7 +11,7 @@ interface LinkButtonProps extends ButtonProps {
 /**
  * The rel and target of an anchor that opens in a new tab.
  *
- * `hrefAttrs` is the prop that `@rootnative/components` documents for a new tab,
+ * `hrefAttrs` is the prop that `@rootnative/material3` documents for a new tab,
  * and the web runtime writes it onto the `<a>`. With a target set, Expo Router
  * leaves the click to the browser.
  */

@@ -1,4 +1,4 @@
-import { IconButton } from '@rootnative/components'
+import { IconButton } from '@rootnative/material3'
 import { useThemeMode } from '@rootnative/core'
 import { StyleSheet } from 'react-native'
 

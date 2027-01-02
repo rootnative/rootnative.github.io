@@ -1,4 +1,4 @@
-import { Column, Dialog, IconButton, Row, Typography } from '@rootnative/components'
+import { Column, Dialog, IconButton, Row, Typography } from '@rootnative/material3'
 import { useTheme } from '@rootnative/core'
 import { Motion } from '@rootnative/inertia'
 import { useState } from 'react'
@@ -26,7 +26,7 @@ const LAYERS = [
   {
     name: 'ui',
     own: true,
-    dep: '@rootnative/components',
+    dep: '@rootnative/material3',
     role: 'The buttons, the cards, the text and the theme. This popup too.',
   },
   {
@@ -77,7 +77,7 @@ interface SampleProps {
   onDismiss: () => void
 }
 
-/** The popup: a `Dialog` of `@rootnative/components`, so the popup is a sample of the library too. */
+/** The popup: a `Dialog` of `@rootnative/material3`, so the popup is a sample of the library too. */
 function Sample({ visible, onDismiss }: SampleProps) {
   const theme = useTheme()
   const accent = useAccent()

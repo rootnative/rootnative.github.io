@@ -1,4 +1,4 @@
-import { Box, Column, Grid, Row, Typography } from '@rootnative/components'
+import { Box, Column, Grid, Row, Typography } from '@rootnative/material3'
 import { breakpoints, useBreakpointValue, useTheme } from '@rootnative/core'
 import { StyleSheet, Text, type TextStyle } from 'react-native'
 
@@ -52,7 +52,7 @@ const TOP_PADDING = 24
 const LEDE = { lineHeight: 28, phone: { fontSize: 14, lineHeight: 21 } }
 
 /**
- * The medium `Button` of `@rootnative/components` in the site button: 56
+ * The medium `Button` of `@rootnative/material3` in the site button: 56
  * points tall, a 24-point icon and the `titleMedium` label. The library
  * exports no size tokens, so these are copies. Check them after an update of
  * the library.

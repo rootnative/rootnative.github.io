@@ -1,4 +1,4 @@
-import { Box, Row, Typography } from '@rootnative/components'
+import { Box, Row, Typography } from '@rootnative/material3'
 import { breakpoints, useBreakpointValue, useTheme } from '@rootnative/core'
 import { Link } from 'expo-router'
 import { Pressable, StyleSheet } from 'react-native'

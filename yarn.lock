@@ -1528,15 +1528,10 @@
     invariant "^2.2.4"
     nullthrows "^1.1.1"
 
-"@rootnative/components@0.1.0":
-  version "0.1.0"
-  resolved "https://registry.yarnpkg.com/@rootnative/components/-/components-0.1.0.tgz#be040dd1934dbdb16cfc9ea694a12fb8e08945ed"
-  integrity sha512-24znPtfAe3rOlxs7dlGy9kwGSfxJJ0He8YbmqbOnYxHruUBDNhqBWcjk7ryTcKWitWeaugwTMFQm+oAhu9M3Qg==
-
-"@rootnative/core@0.1.0":
-  version "0.1.0"
-  resolved "https://registry.yarnpkg.com/@rootnative/core/-/core-0.1.0.tgz#64edceb2d33853268bca4bd5ed005e8b9af75a5a"
-  integrity sha512-sVRjIJq7xbKt54JxlKzS3shHzHznKiv3EYYE+RyXXEYZFHFz+E1hzKc6G8b2xr5A39JwLPuA/XU88+QqCN3eLA==
+"@rootnative/core@0.3.1":
+  version "0.3.1"
+  resolved "https://registry.yarnpkg.com/@rootnative/core/-/core-0.3.1.tgz#acd5a96b4348b70c3e7f3427e8dc1224e20de5d1"
+  integrity sha512-1ZfUC5LcRO+aL+1CNkMAMMHSUfgcnNaTQuq6f6My2JQ5maatlfFMbrz6Nc1a4mU7UOxXzxFndoVVGCwJaHrAyw==
 
 "@rootnative/inertia-svg@0.1.0":
   version "0.1.0"
@@ -1548,22 +1543,27 @@
   resolved "https://registry.yarnpkg.com/@rootnative/inertia/-/inertia-0.1.0.tgz#808d6085df3f44135f6e2a275854d343fb7ac347"
   integrity sha512-Lf/1hmNa2QpuD+7N92ldE0laBa42lszurt53LK4FouyyaT1sdplEjwGanTw6SqWjdKxNYdtKuvSzlvMr8f3hlg==
 
+"@rootnative/material3@0.3.1":
+  version "0.3.1"
+  resolved "https://registry.yarnpkg.com/@rootnative/material3/-/material3-0.3.1.tgz#e96d8094d953fc9e5d4585870d744d919aee2f90"
+  integrity sha512-GRpsujrGhOfBWCu0WfqxjKFwAdH0mM2DJ/nGeqUmDjv4SSkEomYFg9Ym8GxrKLVi7QNvXlMuepqP9qwSmSWyLg==
+
 "@rootnative/seo@0.3.1":
   version "0.3.1"
   resolved "https://registry.yarnpkg.com/@rootnative/seo/-/seo-0.3.1.tgz#1a58857859ffe994bd62bc49ead9ec8e4c3a57bf"
   integrity sha512-yAcDg4HuHSfXs5ihngg8oI17titnjG3Ug7jGHQWRXhhPSQ3Q1RIDhy+gS3346y0wKeQomKXWFfvlAm0zL+JCgg==
 
-"@rootnative/web-expo@0.3.2":
-  version "0.3.2"
-  resolved "https://registry.yarnpkg.com/@rootnative/web-expo/-/web-expo-0.3.2.tgz#8322424d9f3994ef73224b9d3b125bb14a9eb82c"
-  integrity sha512-ksrxod7c9Vf5co2I8WSps/WftKXlyif/Le/ZRjwJ0bGeW2w56CM+n5LM8JSoZ2NXiB3RmfIq860Vu0/rFNva5w==
+"@rootnative/web-expo@0.3.4":
+  version "0.3.4"
+  resolved "https://registry.yarnpkg.com/@rootnative/web-expo/-/web-expo-0.3.4.tgz#12edf1cda4d55dc4807fcd7747054d0d34086084"
+  integrity sha512-L44mOR6nET9GyQ9mzduIRI0xGRXG8fzZ8Ww2mvct1lReMBQn6FgP+bnIlSmi+Vg9WM9rQXTESxD/el1Dg/VE4w==
   dependencies:
-    "@rootnative/web" "0.3.2"
+    "@rootnative/web" "0.3.4"
 
-"@rootnative/web@0.3.2":
-  version "0.3.2"
-  resolved "https://registry.yarnpkg.com/@rootnative/web/-/web-0.3.2.tgz#e20dda155da44989fb63dfcd420e731ea94b5794"
-  integrity sha512-MNyhxJHMEGr8WQgHvXR3UT89xQghptb07pJ2DlynYV+vGOF/5XNNo7WwMw/RCPRH4oaydu7myzus+7HS8incuw==
+"@rootnative/web@0.3.4":
+  version "0.3.4"
+  resolved "https://registry.yarnpkg.com/@rootnative/web/-/web-0.3.4.tgz#884bf72fa182e416b67c63d743c6913b0bc04685"
+  integrity sha512-eR2PYvzpPq9hkQkmjnHUzZQ297U0wZnfiWX1FPWyrH3Xb1l/MNDot42Gbh4vwyA+WwjHy5lusndORcY5mBoZ+g==
   dependencies:
     "@react-native/normalize-colors" "^0.88.1"
 

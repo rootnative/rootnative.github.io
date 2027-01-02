@@ -1,4 +1,4 @@
-import { Column, Grid, Row, Typography } from '@rootnative/components'
+import { Column, Grid, Row, Typography } from '@rootnative/material3'
 import { breakpoints } from '@rootnative/core'
 import { Motion, useAnimation, useInterpolatedStyle } from '@rootnative/inertia'
 import {

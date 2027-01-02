@@ -1,4 +1,4 @@
-import { Button as BaseButton, type ButtonProps } from '@rootnative/components'
+import { Button as BaseButton, type ButtonProps } from '@rootnative/material3'
 import { useState } from 'react'
 import { StyleSheet } from 'react-native'
 

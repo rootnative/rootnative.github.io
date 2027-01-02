@@ -1,4 +1,4 @@
-import { Column, type ColumnProps } from '@rootnative/components'
+import { Column, type ColumnProps } from '@rootnative/material3'
 import type { ReactNode } from 'react'
 import { StyleSheet, View } from 'react-native'
 import Svg, { Circle, Defs, LinearGradient, Path, Pattern, Rect, Stop } from 'react-native-svg'

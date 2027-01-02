@@ -1,4 +1,4 @@
-import { Box, Column, Icon, Row, Typography } from '@rootnative/components'
+import { Box, Column, Icon, Row, Typography } from '@rootnative/material3'
 import { useTheme, useThemeMode } from '@rootnative/core'
 import { useEffect, useState } from 'react'
 import { Image, ScrollView, StyleSheet, View } from 'react-native'

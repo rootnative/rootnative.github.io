@@ -1,4 +1,4 @@
-import { PortalHost } from '@rootnative/components'
+import { PortalHost } from '@rootnative/material3'
 import { ThemeProvider, useTheme, useThemeMode } from '@rootnative/core'
 import { MotionConfig } from '@rootnative/inertia'
 import { SeoProvider, useBrowserThemeColor } from '@rootnative/seo/react'

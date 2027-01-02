@@ -1,4 +1,4 @@
-import { Typography } from '@rootnative/components'
+import { Typography } from '@rootnative/material3'
 import { Motion, useValueChange } from '@rootnative/inertia'
 import {
   Extrapolation,

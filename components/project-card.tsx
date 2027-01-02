@@ -1,4 +1,4 @@
-import { Box, Column, Icon, Row, Typography } from '@rootnative/components'
+import { Box, Column, Icon, Row, Typography } from '@rootnative/material3'
 import { Motion, useAnimation, useGesture, useInterpolatedStyle } from '@rootnative/inertia'
 import { Link } from 'expo-router'
 import { Fragment, type Ref } from 'react'

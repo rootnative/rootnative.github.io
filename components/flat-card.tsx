@@ -1,4 +1,4 @@
-import { Box, Card } from '@rootnative/components'
+import { Box, Card } from '@rootnative/material3'
 import { useTheme } from '@rootnative/core'
 import type { ReactNode } from 'react'
 import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native'

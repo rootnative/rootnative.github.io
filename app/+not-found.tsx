@@ -1,4 +1,4 @@
-import { Box, Column, Row, Typography } from '@rootnative/components'
+import { Box, Column, Row, Typography } from '@rootnative/material3'
 import { useBreakpointValue, useTheme } from '@rootnative/core'
 import { Motion, Stagger } from '@rootnative/inertia'
 import { PageHead } from '@rootnative/seo/expo-router'

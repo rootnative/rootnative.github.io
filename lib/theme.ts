@@ -1,4 +1,4 @@
-import { createMaterialTheme } from '@rootnative/core/create-theme'
+import { createMaterialTheme } from '@rootnative/material3/create-theme'
 
 /** The colours of the buttons, the links and the rules, in one scheme. See `useAccent` in `lib/accent.ts`. */
 export type Accent = {

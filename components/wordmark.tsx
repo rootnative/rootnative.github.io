@@ -1,4 +1,4 @@
-import { Typography } from '@rootnative/components'
+import { Typography } from '@rootnative/material3'
 import { breakpoints, useTheme } from '@rootnative/core'
 import { Motion, useAnimation, useAnimator, useShouldReduceMotion } from '@rootnative/inertia'
 import {

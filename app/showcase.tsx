@@ -1,4 +1,4 @@
-import { Column, Grid, Typography } from '@rootnative/components'
+import { Column, Grid, Typography } from '@rootnative/material3'
 import { useBreakpointValue, useTheme } from '@rootnative/core'
 import { Motion, Stagger } from '@rootnative/inertia'
 import { toMetadata, type PageMeta } from '@rootnative/seo'

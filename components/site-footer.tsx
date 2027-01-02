@@ -1,4 +1,4 @@
-import { Column, Row, Typography } from '@rootnative/components'
+import { Column, Row, Typography } from '@rootnative/material3'
 import { Link } from 'expo-router'
 import { StyleSheet, View } from 'react-native'
 import Svg, { Defs, Path, Pattern, Rect } from 'react-native-svg'
